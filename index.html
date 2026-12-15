@@ -698,7 +698,7 @@ article.tracked{box-shadow:inset 0 0 0 2px #466e47,0 2px 5px #5a572620;backgroun
 .marker.proposed .coins{color:#fff3ca}
 .marker.nudge{animation:invite 2.4s ease-in-out infinite}
 @keyframes invite{0%,55%,100%{transform:translate(-50%,-50%)}68%{transform:translate(-50%,-65%) scale(1.035)}}
-.to-fields{position:absolute;left:8px;top:50%;padding:0 7px}
+.to-fields{position:absolute;left:8px;top:50%;transform:translateY(-50%);padding:0 7px}
 .group-garden,.jobs-note{position:absolute;bottom:calc(var(--b) + 92px);left:50%;transform:translateX(-50%);white-space:nowrap}
 .homeline,.build-card,.crew-working{display:flex;width:100%;align-items:center;text-align:left;gap:11px;min-height:64px;padding:10px 2px;border-bottom:1px solid #806c3f28;line-height:1.17}
 .homeline .copy,.build-card div,.crew-working span{display:flex;min-width:0;flex:1;align-items:flex-start;flex-direction:column;gap:3px}
@@ -106995,6 +106995,44 @@ const CountryMap=(()=>{
     }
     return tags.join('');
   }
+  // The static yard is denser than the atlas. Read sizes once per rebuild
+  // (never during a pan), then place only conflicting signs. Earlier field
+  // signs have priority over a cart or a workshop clamped to the viewport.
+  function spaceYard(hud){
+    const frame=hud.getBoundingClientRect();
+    const rect=el=>{
+      const r=el.getBoundingClientRect();
+      return {el,x:r.left-frame.left+r.width/2,y:r.top-frame.top+r.height/2,w:r.width/2,h:r.height/2};
+    };
+    const fixed=Array.from(hud.querySelectorAll('.field-note,.to-fields'),rect);
+    const pins=Array.from(hud.querySelectorAll('.yard-pin'),rect);
+    const ceiling=hud.querySelector('.farm-head').getBoundingClientRect().bottom-frame.top+10;
+    const floor=hud.querySelector('.town-dock').getBoundingClientRect().top-frame.top-12;
+    const gap=12; // Two adjacent ::before hit areas extend by up to 6px each.
+    for(const a of pins){
+      const x0=a.x,y0=a.y;
+      const fitX=x=>clamp(x,a.w+6,frame.width-a.w-6);
+      const fitY=y=>clamp(y,ceiling+a.h,floor-a.h);
+      const clear=(x,y)=>fixed.every(b=>Math.abs(x-b.x)>=a.w+b.w+gap||Math.abs(y-b.y)>=a.h+b.h+gap);
+      a.x=fitX(x0);a.y=fitY(y0);
+      if(!clear(a.x,a.y)){
+        const xs=[a.x],ys=[a.y];
+        for(const b of fixed){
+          const dx=a.w+b.w+gap,dy=a.h+b.h+gap;
+          xs.push(fitX(b.x-dx),fitX(b.x+dx));ys.push(fitY(b.y-dy),fitY(b.y+dy));
+        }
+        let best=Infinity;
+        for(const x of xs)for(const y of ys){
+          const cost=(x-x0)**2*1.35+(y-y0)**2;
+          if(cost<best&&clear(x,y)){a.x=x;a.y=y;best=cost;}
+        }
+      }
+      fixed.push(a);
+      if(Math.abs(a.x-x0)>.1||Math.abs(a.y-y0)>.1){
+        a.el.style.left=a.x+'px';a.el.style.top=a.y+'px';
+      }
+    }
+  }
   // A bubble always reports the work at this position. On the distant
   // map the most advanced live job represents its district.
   function gauges(f,hud){
@@ -107046,7 +107084,7 @@ const CountryMap=(()=>{
       else pin.removeAttribute('aria-description');
     }
   }
-  return {controls,accepts,district,short,labels,gauges};
+  return {controls,accepts,district,short,labels,gauges,spaceYard};
 })();
 
 </script>
@@ -108810,7 +108848,10 @@ const FarmUI=(()=>{
           keep.insertAdjacentHTML('beforebegin',headingHTML);
           keep.insertAdjacentHTML('afterend',dock);
         }else hud.innerHTML=headingHTML+row+dock;
-        if(map&&!view.flight){CountryMap.gauges(f,hud);gaugeTime=f.now;}
+        if(map&&!view.flight){
+          CountryMap.gauges(f,hud);gaugeTime=f.now;
+          if(site==='farm')CountryMap.spaceYard(hud);
+        }
         if(!map&&!busy&&!town.planning&&measure(f,site,tool)!=null){
           const box=hud.querySelector('.workdock .hint');
           if(box&&!box.querySelector('.doughTrack')){
