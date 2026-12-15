@@ -103490,9 +103490,11 @@ const FarmView=(()=>{
     function refresh(f,t,g,time,hint,cursor,sprout,preview=null){
       const moving=flight||g!=null||effects.busy;
       const cadence=rig.low?(moving?75:620):moving?32:255;
-      const shadows=lastShadow<time-cadence||tool!==t||lastPreview!==preview;
+      let shadows=lastShadow<time-cadence||tool!==t||lastPreview!==preview;
       rig.portable=!!areas[site]?.pier;ambience(f,site,time,reduced);
-      lastPreview=preview;
+      // The yard has no work area. Cache its empty tool too, so idle frames
+      // and camera flights can reuse shadows between scheduled updates.
+      tool=t;lastPreview=preview;
       if(flight){
         const s=clamp((time-began)/duration),crossing=from[9]!==to[9];
         const u=crossing?s*s*(3-2*s):s*s*s*(10-15*s+6*s*s);
@@ -103508,7 +103510,7 @@ const FarmView=(()=>{
           current[1]+=arc*2.35;current[3]=mix(current[3],Math.atan2(current[1],d),arc);
         }else current[1]+=Math.sin(u*Math.PI)*(to[9]?.087:.52);
         apply(current);
-        if(s===1){flight=false;log('fx.end','camera',String(site));}
+        if(s===1){flight=false;shadows=true;log('fx.end','camera',String(site));}
       }
       // Borrow the real meshes in place. Only the renderer sees this view,
       // never the simulation, hit tests, milestones or either saved farm.
@@ -103520,7 +103522,7 @@ const FarmView=(()=>{
       const area=areas[site];
       if(area&&!flight){
         if(!g)select(f,t,time);
-        tool=t;effects.tick(time,g,cursor);
+        effects.tick(time,g,cursor);
       }
       guide.set(area,flight?null:hint,time,rig,reduced);
       guide.aim(area,flight?null:cursor||sprout,rig,!!g||!!hint);
