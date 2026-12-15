@@ -662,6 +662,77 @@ article.tracked{box-shadow:inset 0 0 0 2px #466e47,0 2px 5px #5a572620;backgroun
   .stationLinks.sublinks:has([data-act="album:bread"]) button{font-size:12px;padding-inline:4px}
 }
 
+/* Readable while the tool is still under a finger. */
+#work-receipt{position:absolute;z-index:5;pointer-events:none;bottom:calc(var(--b) + 145px);left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:8px;white-space:nowrap;padding:6px 16px 6px 7px;border-radius:28px;background:#224936ed;color:#fff4d4;border:1px solid #fff0c370;box-shadow:0 3px 12px #291b0f40;font:900 17px Nunito,sans-serif;animation:seal .28s ease-out}
+#work-receipt i{display:grid;place-items:center;width:25px;height:25px;border-radius:50%;background:#ffe192;color:#254632;font-style:normal}
+#work-receipt.piece{bottom:calc(var(--b) + 124px);font-size:14px}
+@keyframes seal{0%{opacity:.52;transform:translate(-50%,7px) scale(.92)}65%{transform:translate(-50%,-2px) scale(1.035)}100%{transform:translate(-50%,0)}}
+@media (prefers-reduced-motion: reduce){#work-receipt{animation:none}}
+#frame.working .guide{opacity:.76}
+#hud .back{min-width:80px;min-height:44px;background:linear-gradient(#ffedb5,#f7c96b);color:#40391e;font-size:16px;border:1px solid #fff2c7;box-shadow:0 3px 0 #9c6037,0 5px 15px #24170d55}
+#hud .back span{display:inline}
+
+
+/* Farm daybook and wayfinding. Keep the centre available to the hand. */
+.farm-head .circle,.farm-head .back,.farm-head .wallet,.farm-head .rank,.crew-button{flex:none}
+.farm-head .title{overflow-wrap:normal;overflow:hidden;text-overflow:ellipsis;line-height:1.1;font-size:clamp(13px,3.98vw,16px);min-width:0}
+.farm-head .circle,.farm-head .wallet,.crew-button,.rank{background:linear-gradient(154deg,#315840f2,#173e32f7);border:1px solid #fff4bf72;box-shadow:inset 0 1px 0 #ffffe338,0 2px 0 #0f2920c9,0 4px 10px #2c311c3b}
+.farm-head .rank{display:grid;place-items:center;position:relative;width:45px;height:45px;border-radius:20px;overflow:hidden;font-size:18px;color:#ffe29e}
+.farm-head .rank:before{content:'★';font-size:11px;position:absolute;left:5px;top:3px;color:#ffd782}
+.farm-head .rank b{margin-left:3px}
+.rank i{position:absolute;height:5px;bottom:2px;left:0;background:#fbc75f;border-radius:4px}
+.crew-button{position:relative;width:44px;height:44px;border-radius:50%}
+.crew-button em{position:absolute;bottom:-4px;right:-1px;border-radius:9px;min-width:18px;line-height:18px;color:var(--moss);font-size:12px;background:#ffe799;font-style:normal}
+.town-dock{grid-template-columns:repeat(4,1fr);height:78px}
+.field-note,.map-tip{position:absolute;top:calc(var(--t) + 60px);left:50%;transform:translateX(-50%);white-space:nowrap;display:flex;align-items:center;gap:10px;padding:7px 15px 7px 9px;border-radius:21px;border:1px solid #ffe4ad92;color:#fff4d4;background:#143f2eea;box-shadow:0 2px 0 #1d3120b3,0 6px 13px #17150330}
+.field-note{max-width:94%;font-size:16px;text-align:left;line-height:1.15;font-weight:900}
+.field-note span small{display:flex;gap:4px;align-items:center;font-size:13px;font-weight:750;margin-top:3px}
+.field-note.invitation{background:linear-gradient(#fff8df,#ffedc5);border-color:#fff8db;color:#284f39;box-shadow:0 3px 0 #96683d,0 6px 16px #2e220e41}
+.field-note.invitation small{color:#765627}
+.field-note.invitation>.art{filter:drop-shadow(0 3px 2px #49310038)}
+.working .field-note{visibility:hidden}
+.map-tip{padding:9px 16px;font-size:13px;font-weight:800;top:auto;bottom:calc(var(--b) + 93px)}
+.map-scale{position:absolute;right:11px;bottom:calc(var(--b) + 96px);border-radius:18px;overflow:hidden;background:#1f4939e8;border:1px solid #fbe4ab77;box-shadow:0 3px 0 #122b1fa6}
+.map-scale button{display:flex;width:44px;height:44px;font-size:25px;line-height:1}
+.map-scale button+button{border-top:1px solid #fff3ce48}
+.atlas-pin,.yard-pin{touch-action:none;gap:4px;background:#fff8e6f7;color:#28452e;box-shadow:0 2px 0 #916133,0 5px 12px #291b0b4a;padding:5px 10px 5px 7px;min-height:34px;border:1px solid #fff4db;font-size:13px;font-weight:900}
+.yard-pin{font-size:14px;min-width:39px}
+.yard-pin:not(:has(span)):has(.art:only-child){padding:5px}
+.marker.bright,.marker.nudge{background:#ffde86;border-color:#fff0bd;color:#4d351b}
+.marker.muted{background:#f1e7dbee;color:#5a6456}
+.marker.proposed{background:#163d30ec;color:#ffdea0;border-style:dashed;border-color:#ffe48b}
+.marker.proposed .coins{color:#fff3ca}
+.marker.nudge{animation:invite 2.4s ease-in-out infinite}
+@keyframes invite{0%,55%,100%{transform:translate(-50%,-50%)}68%{transform:translate(-50%,-65%) scale(1.035)}}
+.to-fields{position:absolute;left:8px;top:50%;padding:0 7px}
+.panning .marker,.panning .map-tip,.panning .field-note,.panning .to-fields{visibility:hidden}
+.group-garden,.jobs-note{position:absolute;bottom:calc(var(--b) + 92px);left:50%;transform:translateX(-50%);white-space:nowrap}
+.homeline,.build-card,.crew-working{display:flex;width:100%;align-items:center;text-align:left;gap:11px;min-height:64px;padding:10px 2px;border-bottom:1px solid #806c3f28;line-height:1.17}
+.homeline .copy,.build-card div,.crew-working span{display:flex;min-width:0;flex:1;align-items:flex-start;flex-direction:column;gap:3px}
+.homeline strong,.build-card strong,.crew-working strong{font-size:16px;font-weight:900}
+.homeline.later{color:#495940}
+.homeline.offer{padding:10px;background:#f1e6c6;border-radius:17px;margin-bottom:9px}
+.homeline.assign-line{font-size:14px;color:#265539}
+#scroll .homeline small,#scroll .build-card small{font-size:13px;font-weight:700;line-height:1.27}
+.homeline .copy small .art{margin-right:3px}
+.build-card{padding:11px;background:linear-gradient(118deg,#f3e5bf,#faefcf);border-radius:18px;min-height:78px;margin:6px 0 13px}
+.crew-working{width:auto;min-width:90%;padding:10px 14px;background:#164333f2;border:1px solid #e6ce9c94;border-radius:22px}
+.crew-working small{font-weight:750}
+.farm-time{font-variant-numeric:tabular-nums;white-space:nowrap}
+.granary{justify-content:center;flex-wrap:wrap;margin:5px auto 10px}
+.granary button{flex:1;font-size:13px}
+.rank-line{display:flex;align-items:center;gap:11px;padding:6px 1px 12px;color:#34513a;font-weight:900}
+.rank-track{height:11px;border-radius:9px;overflow:hidden;flex:1;background:#e1d5b9;box-shadow:inset 0 2px 3px #8f734c45}
+.rank-track i{height:100%;display:block;background:linear-gradient(#83aa50,#578134);border-radius:10px}
+.source-link{display:inline-flex;align-items:center;gap:5px;min-width:66px;min-height:40px;padding:6px 12px;font-size:14px;border-radius:14px;background:#f8df99;color:#534122}
+.subcost{margin:0 0 4px 28px}
+.amount-line{padding:17px 0;font-weight:800}
+.order-note{margin-top:5px;margin-bottom:13px}
+.measure.short{background:#fff0c4;color:#75421e}
+@media (max-width:365px){#hud .farm-head{gap:4px;left:8px}.farm-head .circle,.farm-head .crew-button{width:37px;height:41px}.farm-head .title{font-size:13px}.yard-pin,.atlas-pin{font-size:12px;gap:2px}.map-tip{font-size:12px;left:44%}.field-note{font-size:14px}.field-note span small{font-size:12px}}
+@media (max-height:690px){.field-note{top:calc(var(--t) + 50px);padding:4px 10px}.field-note span small{margin-top:0}.town-dock{height:67px}}
+@media(prefers-reduced-motion:reduce){.marker.nudge{animation:none}}
+
 </style>
 <style>
 /* Only the DEV build reserves a space in the existing heading.
@@ -739,7 +810,7 @@ article.tracked{box-shadow:inset 0 0 0 2px #466e47,0 2px 5px #5a572620;backgroun
 // Bundled only in the standalone DEV file. The two profiles below
 // never open or import a regular save, even on the same origin.
 window.FarmDev=(()=>{
-  const COINS=1000,STOCK=20,SPEEDS=[.5,1,2,4],JUMPS=[1,6,60];
+  const COINS=1000,STOCK=20,SPEEDS=[.5,1,2,4],JUMPS=[1,6,60,480];
   const saveKey=key=>'dev.'+key;
   const grant=(f,amount)=>creditIncome(f,{amount,carry:f.carry});
 
@@ -868,7 +939,7 @@ window.FarmDev=(()=>{
             ${SPEEDS.map(n=>button('speed-'+n,n+'×')).join('')}
           </div>
           <div class="dev-row" role="group" aria-label="Skip time">
-            ${JUMPS.map(n=>button('skip-'+n,n===60?'+1 hour':'+'+n+' min')).join('')}
+            ${JUMPS.map(n=>button('skip-'+n,n>=60?'+'+n/60+' h':'+'+n+' min')).join('')}
           </div>
         </section>
         <section>
@@ -951,7 +1022,7 @@ window.FarmDev=(()=>{
       if(id==='erase')return reset();
       if(id==='unlock'){
         const active=game.unlockAll();
-        if(!active&&location.hash==='#unlock')clearShortcut();
+        if(!active&&location.hash.startsWith('#unlock'))clearShortcut();
         commit();
         return update(active?'All workshops ready.':'Standard DEV farm restored.');
       }
@@ -81053,14 +81124,14 @@ window.THREE=window.exports;
 /* ЯДРО */
 // Local x,z coordinates in metres. Positive z points towards the player.
 const CFG = Object.freeze({
-  SAVE:'asmr-farm.v3',         // The old linear game keeps its own save
+  SAVE:'asmr-farm.v4',         // Fresh playtest, shared by all new farm systems
   SEED:128237,                 // Stable scenery, tools and planting positions
-  START:16,                    // Coins before any sales
+  START:16,                    // Legacy simulator fixture. See ESTATE for a new game
   W:2.06,D:4.20,               // Cultivable rectangle inside the timber bed
   NX:22,NZ:42,                 // Contact cells in soil and moisture fields
   GROOVE:42,                   // Sections per furrow
   PITCH:.96,                  // Space between furrows
-  TILL:.362,                    // Hoe contact radius
+  TILL:.346,                    // Hoe contact radius
   CUT:.268,                     // Groove tool clearance
   PLANT:.324,                   // Seeds fall near a planting site
   WET:.39,                     // Shower head reach
@@ -81071,17 +81142,17 @@ const CFG = Object.freeze({
   TUMBLE_MS:248,               // The earth settles after the blade passes
   SETTLE_MS:960,               // Loose rims sink after a harvest
   DRY_MS:480000,               // Half-life of residual moisture, purely visual
-  TURN_MS:84,                  // Tool body response, independent of the contact point
-  LIFT_MS:305,                 // Follow-through never locks out another gesture
+  TURN_MS:106,                  // Tool body response, independent of the contact point
+  LIFT_MS:345,                 // Follow-through never locks out another gesture
   DROP_MS:254,                 // Fall from the packet to the furrow
   WEED_LEAVES:1500,            // First graspable pair of leaves
   WEED_FLOWER:5000,            // Time to unfold, independent of watering
   WASH_EDGE:.442,              // Outer bristles soften the dirt
-  WASH_CORE:.36,               // Compressed inner bristles remove the stain
-  WASH_DONE:.91,               // Rinse isolated specks with the last stroke
+  WASH_CORE:.325,               // Compressed inner bristles remove the stain
+  WASH_DONE:.931,               // Rinse isolated specks with the last stroke
   PICK:.36,                    // Hit radius around a root
-  PULL:.55,                    // Distance needed to loosen a root
-  DIG:.43,                     // Travel to unearth a potato
+  PULL:.613,                    // Distance needed to loosen a root
+  DIG:.49,                     // Travel to unearth a potato
   DRAG:.045,                   // Reject static taps in the work area
   STEP:.067,                   // Resampling for continuous strokes
   TILLED:.88,                  // Crumble the last loose crumbs at the edge
@@ -81090,8 +81161,8 @@ const CFG = Object.freeze({
   WATER_SKIP:.10,              // Fraction of growth contributed immediately by water
   WATER_RATE:2.00,             // Growth rate at a watered plant
   WELL_RATE:1.50,              // Natural growth with the well
-  AIM_GAIN:1.52,               // Relative displacement for large sweeps
-  CARE_GAIN:1.40,              // Slightly more thumb travel for the shower and brush
+  AIM_GAIN:1.36,               // Relative displacement for large sweeps
+  CARE_GAIN:1.25,              // Slightly more thumb travel for the shower and brush
   AIM_MARGIN:14,               // Keep the tip visible near screen edges in CSS px
   TOOL_SIZE:1.40,              // Working reach after upgrading the hoe
   CAN_SIZE:1.5,                // Shower width with a new spout
@@ -81100,10 +81171,10 @@ const CFG = Object.freeze({
   WOOL_MS:213000,              // Wool regrowth time
   FEED:3,                      // Grain used to regrow wool
   WOOL:4,                      // Bundles after shearing
-  MILL_TURN:.57,               // Rotations per sack
+  MILL_TURN:.738,               // Rotations per sack
   MILL_UP:.56,                 // Fraction of a rotation cost with a new gear
-  KNEAD:8.4,                   // Palm travel across the dough in board units
-  ROUND:4.7,                   // Tuck the edge into a loaf with a shorter roll
+  KNEAD:9.78,                   // Palm travel across the dough in board units
+  ROUND:5.46,                   // Tuck the edge into a loaf with a shorter roll
   SCORE:.46,                   // A short incision is enough to load the peel
   CUT_POINTS:96,               // Maximum samples in one personal line
   CUT_LINES:6,                 // Optional extra cuts before loading
@@ -81142,7 +81213,7 @@ const CFG = Object.freeze({
   WATER_BUTTER_MS:8700, WATER_THREAD_MS:6800,
   WATER_PRESS_MS:14700,         // A four-fruit loading, one jar or jug
   GRAFT_YIELD:4,               // One basket per new branch
-  PRESS_TURNS:1.13,            // At the moving crank handle
+  PRESS_TURNS:1.72,            // At the moving crank handle
   MASH_TRAVEL:3.64,
   CRIMPS:32,
   CRIMP_COVER:.78,
@@ -81233,6 +81304,7 @@ const raising=(f,site)=>{
 };
 const meadowMotor=(f,site)=>site&&drives(f).find(d=>MEADOW_DRIVE[d.run?.id]===site)?.run||null;
 function canConnect(f,id){
+  if(hiredAt(f,CATALOG[id]?.site)||!installed(f,AT_SITE[CATALOG[id]?.site]))return false;
   const site=MEADOW_DRIVE[id];
   return !site||!needsBuilding(f,site)&&!raising(f,site);
 }
@@ -81254,7 +81326,7 @@ function newMeadow(){
 const FRUIT=['apple','pear','plum'];
 const GROVES={grove:'apple',pearTree:'pear',plumTree:'plum'};
 const GROW_SITE={apple:'grove',pear:'pearTree',plum:'plumTree'};
-const VISTAS=['valley','slope','bank','meadow','pier','woodland','quarry','apiary','springs'];
+const VISTAS=['valley','fields','slope','bank','meadow','pier','woodland','quarry','apiary','springs'];
 // A route is identified by its return cargo. The glazier at the gate
 // deals in a single fitted window, never in the ferry's loose panes.
 const FREIGHT={
@@ -81355,7 +81427,7 @@ const BEND_TRACK={
   drawTube:[[-.951,.016],[.974,.016]],raiseTin:[[0,.841],[0,-.298]],
   fillJug:[[.599,.83],[-.617,-.456]]
 };
-const BEND_TURNS={mixGlass:.81,fluteLesson:.84,fluteRim:.88,fileGear:1.04,windCoil:1.65,crimpTin:1.03,closeRim:1.04};
+const BEND_TURNS={mixGlass:1.28,fluteLesson:1.02,fluteRim:1.12,fileGear:1.54,windCoil:2.1,crimpTin:1.32,closeRim:1.34};
 const BEND_DOTS={pressBrick:[[-.431,-.374],[.424,-.374],[.422,.358],[-.421,.358]],
   forgeBar:[[-.689,.05],[-.291,-.042],[.116,.043],[.634,-.024]],
   pierceRose:Array.from({length:7},(_,i)=>[.497*Math.cos(i*Math.PI*2/7),.497*Math.sin(i*Math.PI*2/7)])};
@@ -81445,7 +81517,7 @@ const WOOD_TRACK={
   fitTrough:[[.669,.951],[-.493,-.812]],seatCog:[[.682,.718],[-.363,-.263]],
   raiseTent:[[0,-.884],[0,.931]],liftFruitBox:[[.727,-.192],[.727,1.217]]
 };
-const WOOD_TURNS={gearTeeth:1.074,weaveRods:1.31,lathe:1.259};
+const WOOD_TURNS={gearTeeth:1.48,weaveRods:1.68,lathe:1.87};
 const WOOD_DOTS={
   hammer:[[-.681,.277],[-.362,-.282],[0,.257],[.368,-.274],[.709,.268]],
   strikeBar:[[0,-.41],[0,.412]],hinge:[[-.814,-.582],[-.814,.585],[.812,-.582],[.812,.585]],
@@ -81612,9 +81684,9 @@ const API_STEPS={
 const API_HEIGHT={
   sliceCitrus:.336,stirPeel:.495,fillJar:.593,fluteTart:.278,fillTart:.613,bakeTart:.322,
   twistLemon:.657,pourFizz:.671,crushBerry:.31,swirlMilk:.46,bindHerbs:.306,hangHerbs:.423,steepWax:.405,lightLavender:1.04,
-  setHive:.89,waterStrip:.35,liftComb:.74,uncap:.275,spinHoney:1.24,rubSeeds:.46,
-  pressSeeds:1.602,drawOil:.576,stirBalm:.43,tinBalm:.34,crushLeaf:.39,bottleOil:.5,buffSign:.2,
-  stringWick:.42,pourWax:.93,peelMould:.5,seatLight:.34,slidePane:.85,strikeLight:.83,
+  setHive:.89,waterStrip:.615,liftComb:.74,uncap:.275,spinHoney:1.24,rubSeeds:.46,
+  pressSeeds:1.602,drawOil:.264,stirBalm:.43,tinBalm:.34,crushLeaf:.39,bottleOil:.5,buffSign:.2,
+  stringWick:.42,pourWax:.34,peelMould:.5,seatLight:.34,slidePane:.85,strikeLight:.83,
   rollSpice:.237,stampSpice:.485,bakeSpice:.51,drizzle:.435,steep:.54,pourTea:.66
 };
 const API_TRACK={
@@ -81623,16 +81695,16 @@ const API_TRACK={
   pourFizz:[[-.751,-.546],[.098,.214]],crushBerry:[[0,.696],[0,-.725]],
   bindHerbs:[[-.808,.083],[.792,.083]],hangHerbs:[[.046,.821],[.046,-.713]],lightLavender:[[.839,.584],[0,.058]],
   setHive:[[0,-.941],[0,.543]],uncap:[[0,-.85],[0,.85]],pressSeeds:[[-.655,.049],[.655,.049]],
-  drawOil:[[-.586,.175],[.518,.175]],tinBalm:[[-.824,-.11],[.126,.2]],bottleOil:[[.891,-.62],[.051,.109]],
-  buffSign:[[-.931,0],[.931,0]],stringWick:[[0,.758],[0,-.782]],pourWax:[[-.932,-.493],[-.103,.201]],
+  drawOil:[[0,.693],[.504,-.831]],tinBalm:[[-.824,-.11],[.126,.2]],bottleOil:[[.891,-.62],[.051,.109]],
+  buffSign:[[-.931,0],[.931,0]],stringWick:[[0,.758],[0,-.782]],pourWax:[[-.63,.41],[-.2,-1.485]],
   peelMould:[[.226,.119],[.868,.119]],seatLight:[[-.951,.149],[0,.149]],slidePane:[[0,-.916],[0,.137]],
   strikeLight:[[.773,.716],[.013,.06]],rollSpice:[[0,.746],[0,-.745]],stampSpice:[[0,-.811],[0,.164]],
   bakeSpice:[[0,-.956],[0,.548]],pourTea:[[-.873,-.398],[-.075,.151]]
 };
 const TART_RIM=44;
-const API_ROTARY={stirPeel:[0,0,.49,1.14],fluteTart:[0,0,.755,1],twistLemon:[0,0,.332,.87],
-  swirlMilk:[0,0,.422,.98],steepWax:[0,0,.497,.96],spinHoney:[-.164,-.539,.602,1.56],stirBalm:[0,0,.485,1.02],
-  crushLeaf:[0,0,.414,.91],steep:[0,0,.473,1.08]};
+const API_ROTARY={stirPeel:[0,0,.49,1.51],fluteTart:[0,0,.755,1],twistLemon:[0,0,.332,1.22],
+  swirlMilk:[0,0,.422,1.35],steepWax:[0,0,.497,1.37],spinHoney:[-.164,-.539,.602,2.7],pressSeeds:[0,-.348,.766,2.5],stirBalm:[0,0,.485,1.42],
+  crushLeaf:[0,0,.414,1.21],steep:[0,0,.473,1.39]};
 const SOLAR=[[-.574,-.375],[.524,-.403],[.005,.54]];
 const SUN_SPOTS=SOLAR.flatMap(([x,z])=>Array.from({length:7},(_,j)=>j?[x+.222*Math.cos(j*Math.PI/3),z+.222*Math.sin(j*Math.PI/3)]:[x,z]));
 const apiarySite=s=>s==='flowers'||Object.hasOwn(API_MENU,s);
@@ -81651,6 +81723,24 @@ function newApiary(){
     jobs:keyed(Object.keys(API_MENU),()=>null),choice:keyed(Object.keys(API_MENU),s=>API_MENU[s][0]),
     styles:keyed(API_STYLES,()=>[])};
 }
+// The playable farm starts with two fields. Progress is derived from actual
+// deliveries, revenue and harvests so splitting a sale never farms reputation.
+const ESTATE={
+  coins:0,levels:[0,1,7,15,27,46,74,112,166,245,365,520],
+  packets:{carrot:1,wheat:1,potato:2,beet:2,onion:3,oats:3,flax:4},
+  hires:[40,160,480,1200,3000], benches:[2,4,6,8,10],
+  queues:[[1,1],[3,2],[5,3],[8,5]],
+  extraBeds:[{price:24,level:2},{price:60,level:3},{price:86,level:4},{price:118,level:4},
+    {price:160,level:5},{price:210,level:5},{price:275,level:6},{price:350,level:7},
+    {price:480,level:8},{price:625,level:9}],
+  // Minutes for a whole job. Only the mill works by measures.
+  minutes:{field:45,harvest:10,prepare:5,mill:20,bakery:30,kitchen:25,press:30,dryer:55,
+    frame:60,loom:80,dairy:40,default:35},
+  cellars:{agedCheese:{base:'cheese',hours:4,price:40,name:'Aged cheese'},
+    cider:{base:'juice',hours:6,price:46,name:'Orchard cider'},
+    velvetHoney:{base:'honey',hours:8,price:23,name:'Creamed honey'}},
+  away:7*86400000
+};
 const GOODS={
   ...CROPS, flour:{name:'Flour',icon:'sack',price:5},
   apple:{name:'Apples',icon:'apple',price:5},
@@ -81659,7 +81749,8 @@ const GOODS={
   sugar:{name:'Sugar',icon:'sugar',price:31},
   bun:{name:'Sweet bun',icon:'bun',price:54},
   pie:{name:'Carrot pie',icon:'pie',price:37},
-  dumplings:{name:'Dumplings',icon:'dumplings',price:47},...FRUIT_GOODS,...MEADOW_GOODS,...freightGoods,...WOOD_GOODS,...BEND_GOODS,...SPRING_GOODS,...API_GOODS
+  dumplings:{name:'Dumplings',icon:'dumplings',price:47},...FRUIT_GOODS,...MEADOW_GOODS,...freightGoods,...WOOD_GOODS,...BEND_GOODS,...SPRING_GOODS,...API_GOODS,
+  ...Object.fromEntries(Object.entries(ESTATE.cellars).map(([id,{name,base,price}])=>[id,{name,price,icon:base}])),
 };
 // One graph drives the pantry, the book, the seed tray and station costs.
 // Only goods that can be sold on the open market belong in GOODS.
@@ -81670,7 +81761,7 @@ const RECIPES={bread:{flour:3},sugar:{beet:3},bun:{flour:3,sugar:1},
   caramel:{apple:1,sugar:1},jam:{puree:1,sugar:1},galette:{jam:1,flour:3},toffee:{apple:1,sugar:1},poached:{pear:2,juice:1},fruitLoaf:{flour:3,dried:1},...MEADOW_COST,...WOOD_COST,...BEND_COST,...API_COST};
 const CATALOG={
   ...Object.fromEntries(Object.entries(GOODS).map(([id,item])=>[id,{...item,
-    site:SPRING_CROPS[id]||API_SITE[id]||WOOD_SITE[id]||BEND_SITE[id]||(Object.hasOwn(BUSHES,id)?'copse':id==='curl'?'sawmill':null)||(freight(id)?'ferry':BOARD.includes(id)?'bakery':MEADOW_SITES[id]||fruitStation(id)||({milk:'cow',egg:'coop',sugar:'kitchen',apple:'tree',pear:'pearTree',plum:'plumTree',wool:'sheep',flour:'mill'})[id]||'beds'),
+    site:ESTATE.cellars[id]?'cellar':SPRING_CROPS[id]||API_SITE[id]||WOOD_SITE[id]||BEND_SITE[id]||(Object.hasOwn(BUSHES,id)?'copse':id==='curl'?'sawmill':null)||(freight(id)?'ferry':BOARD.includes(id)?'bakery':MEADOW_SITES[id]||fruitStation(id)||({milk:'cow',egg:'coop',sugar:'kitchen',apple:'tree',pear:'pearTree',plum:'plumTree',wool:'sheep',flour:'mill'})[id]||'beds'),
     inputs:RECIPES[id]||(id==='flour'?{wheat:1}:{})}])),
   ...Object.fromEntries(Object.entries(BEND_PROJECTS).map(([id,r])=>[id,{name:r.name,site:'stoneRack',icon:r.icon,inputs:r.need}])),
   ration:{name:'Cow feed',site:'cow',inputs:{carrot:1,oats:1}},
@@ -81701,9 +81792,9 @@ const SHOP={
   tree:  {name:'Apple tree',icon:'apple',price:230,desc:'Orchard, press & drying racks'},
   well:  {name:'Spring',icon:'drop',price:265,desc:'50% faster growth'},
   sheep: {name:'Sheep pen',icon:'sheep',price:335,desc:'Sheep & felting frame'},
-  hand:  {name:'Misha',icon:'glove',price:410,desc:'Prepares beds for you'},
+  hand:  {name:'Helper',icon:'glove',price:410,desc:'Prepares beds for you'},
   stall: {name:'Farm stand',icon:'stall',price:490,desc:'+20% on all sales'},
-  power: {name:'Water drive',icon:'gears',price:85,desc:'One belt · five tools'},
+  power: {name:'Water drive',icon:'gears',price:85,desc:'Run a batch while you work'},
   loom:  {name:'Loom',icon:'linen',price:145,desc:'Weaving, dye & flax'},
   barn:  {name:'Cow stall',icon:'milk',price:210,desc:'Cow, churn & cheese'},
   coop:  {name:'Henhouse',icon:'egg',price:115,desc:'Collect three eggs'}
@@ -82029,6 +82120,376 @@ function useFruitAction(f,a){
   }
   return false;
 }
+const LOTS={
+  wash:{name:'Wash tub',icon:'drop',level:2,price:18,site:'wash',why:'Rinse 6 carrots for 31 coins'},
+  mill:{name:'Millstones',icon:'sack',level:2,price:36,site:'mill',why:'Grind wheat for Lida',source:'wheat'},
+  oven:{name:'Bread oven',icon:'bread',level:3,price:100,need:{brick:6,plank:2},site:'bakery',why:'Bake 3 flour into a loaf',source:'flour'},
+  kitchen:{name:'Sugar kettle',icon:'sugar',level:3,price:48,need:{plank:2},site:'kitchen',why:'Boil 3 beets into sugar',source:'beet'},
+  press:{name:'Fruit press',icon:'juice',level:4,price:58,need:{plank:2,clasp:1},site:'press',why:'Press fruit for juice or purée',source:'apple'},
+  rack:{name:'Drying rack',icon:'dried',level:4,price:32,need:{plank:2},site:'dryer',why:'Dry fruit for trail food',source:'apple'},
+  oil:{name:'Oil press',icon:'oil',level:4,price:72,need:{plank:2},site:'oilpress',why:'Turn seeds into cooking oil',source:'sunSeed'},
+  candles:{name:'Candle bench',icon:'candle',level:5,price:78,need:{plank:3},site:'chandler',why:'Pour wax around a wick',source:'wax'},
+  preserves:{name:'Copper pot',icon:'jam',level:5,price:68,need:{brick:3},site:'copper',why:'Cook fruit preserves',source:'puree'},
+  griddle:{name:'Farm stove',icon:'soup',level:4,price:72,need:{brick:4},site:'stove',why:'Cook soup and noodles'},
+  pantryRack:{name:'Cool cellar',icon:'cheese',level:5,price:85,need:{brick:4,plank:3},site:'cellar',why:'Age cheese, cider and honey while away'},
+  honeyOven:{name:'Honey kitchen',icon:'gingerbread',level:5,price:96,need:{brick:4},site:'honeyKitchen',why:'Glaze buns and bake gingerbread',source:'honey'},
+  sugarMould:{name:'Candy mould',icon:'candy',level:4,price:35,site:'candy',why:'Pour a glassy mint drop',source:'sugar'},
+  loom:{level:5,need:{plank:4},site:'loom',source:'wool'},
+  barn:{level:5,need:{plank:5,clasp:2},site:'cow'},
+  coop:{level:4,price:70,need:{plank:4,clasp:2},site:'coop'},
+  sheep:{level:4,need:{plank:3},site:'sheep'},
+  tree:{level:3,site:'grove'},power:{level:3,site:'wheel',why:'Run a batch while you work'},
+  hoe:{level:2},can:{level:2},basket:{level:3},gears:{level:3,source:'flour'},well:{level:4},stall:{level:5},
+  hive:{level:4,price:30,need:{plank:3},site:'hive',icon:'honey',name:'Beehive',why:'Draw frames, honey and wax'}
+};
+const BUILDINGS=Object.fromEntries(Object.entries(LOTS).map(([id,v])=>[id,{id,...SHOP[id],...v}]));
+const AT_SITE={...Object.fromEntries(Object.entries(LOTS).filter(([,v])=>v.site).map(([id,v])=>[v.site,id])),
+  tree:'tree',pearTree:'tree',plumTree:'tree',frame:'sheep',dairy:'barn',vat:'loom',spindle:'loom',flaxBench:'loom',
+  skillet:'griddle',flaker:'griddle',mould:'sugarMould',tea:'oven',mint:'oven',gate:'oven'};
+const DISTRICTS={farm:1,valley:1,bank:2,slope:3,pier:3,woodland:3,quarry:3,meadow:4,apiary:4,springs:6,fields:4};
+function makeHomestead(){
+  const f=makeFarm();
+  f.coins=ESTATE.coins;f.beds=[f.beds[0],f.beds[2],null,null];
+  f.town={built:{},seen:{},intro:{},helpers:0,work:[],cellar:null,receipts:[],project:null,rev:0,deliveries:0};
+  return f;
+}
+function showEstate(f){
+  f.town.built=Object.fromEntries(Object.keys(LOTS).map(id=>[id,true]));
+  f.town.helpers=5;
+  f.beds=Array.from({length:ESTATE.extraBeds.length+2},(_,i)=>f.beds[i]||makeBed());
+  for(const [i,crop,q] of [[4,'wheat',1],[5,'flax',.73],[7,'beet',1],[8,'carrot',.41],[10,'oats',.89]]){
+    const b=f.beds[i]=makeBed(crop,-CROPS[crop].ms*q,q===1);
+    if(q<1)planWeeds(f,b,i);
+  }
+  f.upgrades.bed=true;delete f.upgrades.hand;
+  return f;
+}
+function reputation(f){
+  const marks=f.stats.orders*4+Math.floor(f.earned/20)+2*Math.min(12,f.stats.field)+
+    2*Object.keys(f.town?.built||{}).length+Number(f.earned>0);
+  const level=f.unlockAll?ESTATE.levels.length:ESTATE.levels.filter(n=>marks>=n).length;
+  return {marks,level,base:ESTATE.levels[level-1],next:ESTATE.levels[level]};
+}
+function seedAvailable(f,id){
+  return own(CROPS,id)&&(!f.town||reputation(f).level>=ESTATE.packets[id]);
+}
+function fieldCount(f){return f.beds.filter(Boolean).length;}
+function nextLand(f){
+  const i=fieldCount(f),step=ESTATE.extraBeds[i-2];
+  return step?{...step,id:'land',site:i,name:'Bed '+(i+1),icon:'shovel',why:i===4?'Start a second garden':'Grow another crop at the same time'}:null;
+}
+function lot(f,id){return id==='land'?nextLand(f):BUILDINGS[id];}
+function installed(f,id){
+  return !f.town||!id||id!=='land'&&!!(f.town.built[id]||f.upgrades[id]||id==='hive'&&f.apiary.build.paid);
+}
+function powerKnown(f){return Object.keys(MOTORS).some(id=>familiar(f,id));}
+function requirement(f,id){
+  const item=lot(f,id);
+  if(!item||installed(f,id))return '';
+  if(item.level>reputation(f).level)return 'Level '+item.level;
+  if(id==='power'&&!powerKnown(f))return 'Grind your first flour';
+  if(item.source&&!(f.town.seen[item.source]||f.stock[item.source]||f.stats[item.source]))
+    return 'First get '+GOODS[item.source].name.toLowerCase();
+  return '';
+}
+function buyLot(f,id){
+  if(!f.town||!own(BUILDINGS,id)&&id!=='land'||installed(f,id)||requirement(f,id))return false;
+  const item=lot(f,id);
+  if(!item||(!f.unlockAll&&!available(f,item.need||{}))||!pay(f,item.price))return false;
+  if(!f.unlockAll&&item.need)takeIngredients(f,item.need);
+  if(id==='land'){
+    f.beds[item.site]=makeBed();
+    if(item.site===3)f.upgrades.bed=true;
+  }else{
+    f.town.built[id]=true;
+    if(own(SHOP,id))f.upgrades[id]=true;
+    if(id==='well')f.wellAt=f.now;
+    if(id==='tree')f.orchard.demo=null;
+    if(id==='hive')f.apiary.build.paid='stock';
+    if(own(BUILD_SITE,id)){
+      if(f.unlockAll)f.meadow.build[id].progress=1;
+      if(f.meadow.demo?.id===PASTURE[BUILD_SITE[id]])f.meadow.demo=null;
+    }
+  }
+  if(f.town.project===id)f.town.project=null;
+  f.town.rev++;return true;
+}
+function crewLimit(f){
+  const level=reputation(f).level;
+  return ESTATE.queues.filter(([at])=>level>=at).at(-1)[1];
+}
+function hiredAt(f,site){return f.town?.work.find(row=>row.site===site);}
+function helperCost(f){
+  const n=f.town.helpers;
+  return n<ESTATE.hires.length?{price:ESTATE.hires[n],level:ESTATE.benches[n]}:null;
+}
+function jobName(id){return GOODS[id]?.name||({prepare:'Prepare rows',harvest:'Harvest'})[id]||id;}
+function offLimits(f,s){
+  if(!f.town)return false;
+  if(typeof s==='number')return !f.beds[s];
+  if(!installed(f,AT_SITE[s]))return true;
+  const level=reputation(f).level;
+  if((woodlandSite(s)||bendSite(s))&&level<3)return true;
+  if((meadowSite(s)||apiarySite(s))&&level<4)return true;
+  if(s==='airer'||s==='lemonKitchen'||s==='milkBar')return level<6||!roofReady(f);
+  if(own(BUILD_FOR,s)&&(!f.upgrades[BUILD_FOR[s]]||raising(f,s)))return true;
+  if(s==='joinery'&&f.wood.bench.progress!==1)return true;
+  if(own(BEND_SHOPS,s)&&!bendOpen(f,s))return true;
+  return false;
+}
+function inUse(f,s){
+  if(typeof s==='number')return false;
+  if(s==='bakery'&&f.bakery||s==='kitchen'&&f.kitchen||s==='mill'&&f.grind>.00001&&f.stock.wheat===0)return true;
+  if(f.orchard[s]||f.meadow.jobs[s]||f.wood.jobs[s]||f.bend.jobs[s]||f.apiary.jobs[s])return true;
+  if(s==='mould'&&f.candy||s==='sheep'&&(f.sheep.until||sum(f.sheep.trim)))return true;
+  return drives(f).some(d=>d.run&&CATALOG[d.id].site===s);
+}
+// The helper uses this one workstation only. Art and fitting steps stay
+// personal. The list is generated from the same formulas as hand production.
+function crewMenu(f,site,continuation=false){
+  if(typeof site==='number'){
+    const b=f.beds[site];if(!b)return [];
+    if(!continuation&&b.phase==='grow')return ['harvest'];
+    if(!continuation&&sum(b.seeds))return [b.crop];
+    return [...Object.keys(CROPS).filter(id=>seedAvailable(f,id)),...(!continuation&&['till','furrow'].includes(b.phase)?['prepare']:[])];
+  }
+  if(site==='mill')return ['flour'];
+  if(site==='sheep')return ['wool'];
+  if(site==='hive')return ['honey'];
+  if(site==='sunflowers')return ['sunSeed'];
+  if(site==='tree'||site==='grove')return ['apple'];
+  if(site==='pearTree')return ['pear'];
+  if(site==='plumTree')return ['plum'];
+  if(site==='cow'||site==='coop')return [PASTURE[site]];
+  return Object.keys(RECIPES).filter(id=>CATALOG[id].site===site&&own(GOODS,id)&&
+    Object.keys(ingredients(id,1,f)).every(k=>own(GOODS,k)));
+}
+function crewQuote(f,site,id,index=0,n=1){
+  if(!crewMenu(f,site,index>0).includes(id)||!Number.isInteger(n)||n<1||n>(id==='flour'?12:1))return null;
+  let cost={},fee=0,output=id,count=woodOutput(id)*n,minutes=ESTATE.minutes[site]||ESTATE.minutes.default;
+  const extra={};
+  if(typeof site==='number'){
+    const b=f.beds[site],gather=id==='harvest';
+    if(id==='prepare'){output=null;count=0;minutes=ESTATE.minutes.prepare;}
+    else{
+      output=gather?b.crop:id;
+      minutes=gather&&mature(f,b)+sum(b.picked)===ROOTS.length?ESTATE.minutes.harvest:ESTATE.minutes.field;
+      count=ROOTS.length-(gather?sum(b.picked):0)+(f.upgrades.basket?CFG.BASKET:0);
+      if(gather)count+=Number(b.weedBonus)+(b.hill.includes(0)?0:CROPS[b.crop].bonus);
+      if(!gather&&(index||!sum(b.seeds)))fee=CROPS[id].seed;
+    }
+  }else if(id==='wool'){count=CFG.WOOL;}
+  else if(id==='milk'||id==='egg'){count=id==='milk'?MILK_BATCH:EGG_POS.length;}
+  else if(id==='honey'){extra.wax=1;minutes=45;}
+  else if(id==='sunSeed'){minutes=25;}
+  else if(FRUIT.includes(id)){
+    const row=orchardRow(f,id);
+    if(id!=='apple'&&!row.grafted)return null;
+    count=row.picked.length-(index?0:sum(row.picked));
+  }else{
+    cost=ingredients(id,n,f);
+    if(id==='flour')minutes=ESTATE.minutes.mill*n/12;
+    if(hasCurl(id))extra.curl=1;
+  }
+  return {id,n,output,count,extra,cost,fee,ms:Math.round(minutes*60000)};
+}
+function crewConflict(f,s){
+  if(offLimits(f,s)||inUse(f,s))return true;
+  if(s==='hive')return !apiHive(f)||!recipeLimit(f,'honey');
+  if(s==='sunflowers')return !!f.apiary.sunAt;
+  if(s==='cow'||s==='coop')return !!(f.meadow[s].until||sum(f.meadow[s].taken||[]));
+  if(['grove','tree','pearTree','plumTree'].includes(s)){
+    const row=orchardRow(f,crewMenu(f,s)[0]);
+    return !!row.until||!!hiredAt(f,s==='grove'?'tree':'grove')&&['grove','tree'].includes(s);
+  }
+  return false;
+}
+
+// Preserve marks on the ingredients that could be taken back. A ticket
+// owns the inputs. No timer changes stock until that ticket is settled.
+function reserveTask(f,task){
+  task.art={};
+  for(const [id,n] of Object.entries(task.cost)){
+    const stack=f.meadow.styles[id]||f.wood.styles[id]||f.bend.styles[id]||f.apiary.styles[id];
+    if(stack)task.art[id]=stack.slice(-n);
+    if(id==='bread')task.loaf={cuts:f.crust,knot:f.evening.plaits.includes(f.stock.bread)};
+    if(id==='bun'&&f.stock.bun===n&&f.glaze){task.glaze=f.glaze;f.glaze=null;}
+    moveStyle(f,id,n);
+  }
+  takeIngredients(f,task.cost);
+}
+function releaseTask(f,task){
+  for(const [id,n] of Object.entries(task.cost)){
+    if(id==='bread')storeLoaf(f,task.loaf.cuts,task.loaf.knot);
+    else f.stock[id]+=n;
+    if(task.art[id]){
+      const stack=f.meadow.styles[id]||f.wood.styles[id]||f.bend.styles[id]||f.apiary.styles[id];
+      stack.push(...task.art[id]);
+    }
+  }
+  if(task.glaze&&!f.glaze)f.glaze=task.glaze;
+  if(!f.unlockAll&&task.fee){f.coins+=task.fee;f.spent-=task.fee;}
+}
+function enqueue(f,site,id,n=1){
+  const town=f.town,current=hiredAt(f,site);
+  if(!town||!current&&(town.work.length>=town.helpers||crewConflict(f,site)))return false;
+  const row=current||{site,list:[]},index=row.list.length;
+  if(index>=crewLimit(f)||index&&row.list[0].id==='prepare')return false;
+  const task=crewQuote(f,site,id,index,n);
+  if(!task||!available(f,task.cost)||!pay(f,task.fee))return false;
+  reserveTask(f,task);
+  task.at=index?row.list[index-1].until:f.now;
+  task.until=task.at+task.ms;
+  if(!current)town.work.push(row);
+  row.list.push(task);town.rev++;return true;
+}
+function stopWork(f,site,index=0){
+  const town=f.town,row=hiredAt(f,site);
+  if(!row||!Number.isInteger(index)||index<0||index>=row.list.length)return false;
+  // Emptying the station returns all waiting inputs too.
+  for(const item of row.list.splice(index,index?1:row.list.length).reverse())releaseTask(f,item);
+  for(let i=index;i<row.list.length;i++){
+    const item=row.list[i];item.at=row.list[i-1].until;item.until=item.at+item.ms;
+  }
+  if(!row.list.length)town.work.splice(town.work.indexOf(row),1);
+  town.rev++;return true;
+}
+function creditTask(f,task,site){
+  const {id,output,count,until}=task,town=f.town;
+  if(typeof site==='number'){
+    const b=f.beds[site];
+    if(id==='prepare'){
+      b.soil.fill(1);b.rows.fill(1);b.phase='sow';b.last=null;b.rev++;
+    }else{
+      const changed=makeBed();changed.cycle=b.cycle+1;changed.rev=b.rev+1;
+      changed.previousGaps=b.weedPlan.filter(w=>w.p&&w.slot>=0).map(w=>w.slot);
+      f.beds[site]=changed;f.stats.harvest+=count;f.stats.field++;
+      if(id!=='harvest')f.plantings[output]=(f.plantings[output]||0)+1;
+    }
+  }else if(id==='wool'){f.sheep.trim.fill(1);f.sheep.until=until+CFG.WOOL_MS;}
+  else if(id==='honey'){
+    f.apiary.frames[f.apiary.frames.findIndex(at=>!at||at<=until)]=until+CFG.COMB_MS;
+    f.apiary.styles.honey.push(f.apiary.row);f.apiary.rev++;
+  }else if(id==='sunSeed'){f.apiary.sunAt=until+CFG.SUN_MS;f.apiary.rev++;}
+  else if(id==='milk'||id==='egg'){
+    const milk=id==='milk',b=f.meadow[site];
+    b.stage=milk?'cowRest':'nestRest';b.progress=1;b.until=until+(milk?CFG.MILK_MS:CFG.NEST_MS);
+    if(!milk)b.taken.fill(1);
+  }else if(FRUIT.includes(id)){
+    const row=orchardRow(f,id);
+    row.picked.fill(1);row.until=until+CFG.APPLE_MS;f.stats.fruit+=count;
+  }else if(id==='flour')f.grind=0;
+  if(output){
+    if(output==='bread')storeLoaf(f,[]);
+    else f.stock[output]+=count;
+    if(own(f.stats,output))f.stats[output]+=count;
+    town.seen[output]=true;
+    for(const [k,n] of Object.entries(task.extra)){f.stock[k]+=n;f.stats[k]+=n;}
+    if(f.pinned===output&&f.stock[output]>=portions(f,output)*woodOutput(output))f.pinned=null;
+  }
+  town.receipts.unshift({site,id:output||id,count,at:until,extra:task.extra});
+  town.receipts.length=Math.min(12,town.receipts.length);
+  town.deliveries++;town.rev++;
+}
+function advanceTown(f){
+  const town=f.town;let changed=false;
+  for(let i=town.work.length-1;i>=0;i--){
+    const row=town.work[i];
+    while(row.list.length&&f.now>=row.list[0].until){
+      creditTask(f,row.list.shift(),row.site);changed=true;
+    }
+    if(!row.list.length)town.work.splice(i,1);
+  }
+  if(town.cellar&&f.now>=town.cellar.until){
+    creditTask(f,town.cellar,'cellar');town.cellar=null;changed=true;
+  }
+  return changed;
+}
+function cellar(f,id){
+  const town=f.town,recipe=ESTATE.cellars[id];
+  if(!installed(f,'pantryRack')||!own(ESTATE.cellars,id)||town.cellar||!f.stock[recipe.base])return false;
+  const ms=recipe.hours*3600000;
+  const task={id,output:id,count:1,fee:0,extra:{},ms,cost:{[recipe.base]:1},at:f.now,until:f.now+ms};
+  reserveTask(f,task);town.cellar=task;town.rev++;return true;
+}
+function fieldGroup(f,kind,id){
+  if(fieldCount(f)<5||!['plant','water'].includes(kind))return false;
+  const ready=f.beds.map((b,i)=>({b,i})).filter(({b,i})=>b&&!hiredAt(f,i)&&
+    (kind==='water'?fieldTools(f,i).includes('water'):b.phase==='sow'&&!sum(b.seeds)));
+  if(!ready.length||kind==='plant'&&(!seedAvailable(f,id)||!pay(f,ready.length*CROPS[id].seed)))return false;
+  for(const {b,i} of ready){
+    if(kind==='plant'){
+      b.crop=id;b.phase='grow';b.seeds.fill(1);b.since=f.now;planWeeds(f,b,i);
+      f.plantings[id]=(f.plantings[id]||0)+1;f.firstCrop??=id;
+    }else{
+      b.wet.fill(1);b.waterAt=b.waterAt.map(t=>t??f.now);
+    }
+    b.rev++;
+  }
+  return true;
+}
+function townOrder(f,a){
+  const t=f.town;if(!t)return false;
+  switch(a.type){
+    case 'buildLot':return buyLot(f,a.id);
+    case 'bookmarkLot':
+      if(!lot(f,a.id)||installed(f,a.id))return false;
+      t.project=t.project===a.id?null:a.id;
+      if(t.project){f.pinned=null;f.pier.pin=null;}t.rev++;return true;
+    case 'hire':{
+      const h=helperCost(f);
+      if(!h||h.level>reputation(f).level||!pay(f,h.price))return false;
+      t.helpers++;t.rev++;return true;
+    }
+    case 'assign':return enqueue(f,a.site,a.id,a.n);
+    case 'stopWork':return stopWork(f,a.site,a.index);
+    case 'age':return cellar(f,a.id);
+    case 'stopAge':
+      if(!t.cellar)return false;
+      releaseTask(f,t.cellar);t.cellar=null;t.rev++;return true;
+    case 'group':return fieldGroup(f,a.kind,a.id);
+  }
+  return false;
+}
+function validTown(f,int){
+  const t=f.town;
+  if(!t)return true;
+  const goodCost=c=>c&&Object.entries(c).every(([k,n])=>own(GOODS,k)&&int(n)&&n<=1000);
+  const ticket=x=>!!x&&int(x.count)&&int(x.fee)&&goodCost(x.cost)&&goodCost(x.extra)&&x.art&&
+    (x.output===null||own(GOODS,x.output))&&Number.isFinite(x.at)&&Number.isFinite(x.until)&&
+    x.ms>0&&x.until===x.at+x.ms;
+  if(!int(t.helpers)||t.helpers>ESTATE.hires.length||!t.seen||!t.intro||!t.built||
+    !int(t.rev)||!int(t.deliveries)||!Array.isArray(t.receipts)||!Array.isArray(t.work)||
+    t.work.length>t.helpers||new Set(t.work.map(row=>row.site)).size!==t.work.length||
+    t.cellar&&(!ticket(t.cellar)||!own(ESTATE.cellars,t.cellar.id)))return false;
+  return t.work.every(({site,list})=>Array.isArray(list)&&list.length&&list.length<=crewLimit(f)&&
+    list.every((x,j)=>ticket(x)&&(j===0||x.at===list[j-1].until)&&crewMenu(f,site,j>0).includes(x.id)));
+}
+// Two standing buyers and one changing request. Only an acquired branch
+// can create demand for a product. The player can always sell directly.
+function openOrders(f){return !f.town?3:reputation(f).level>=4?3:reputation(f).level>=2?2:1;}
+function requests(f,slot){
+  if(!f.town)return ORDERS[slot];
+  if(slot===0)return ORDERS[0];
+  const base=ORDERS[slot].filter(([, ,need])=>Object.keys(need).every(k=>
+    k==='apple'?installed(f,'tree'):k==='wool'?installed(f,'sheep'):k==='flour'?installed(f,'mill'):true));
+  const add=(when,name,id,qty=1)=>{if(when)base.push([name,'barn',{[id]:qty}]);};
+  if(slot===1){
+    add(installed(f,'oven'),'Lida’s Bakery','bread',2);
+    add(installed(f,'kitchen'),'Sam’s Shop','sugar');
+    add(installed(f,'press'),'Guesthouse','juice');
+    add(installed(f,'hive'),'Guesthouse','honey');
+  }
+  if(slot===2){
+    add(installed(f,'sheep'),'Sam’s Shop','rug');
+    add(installed(f,'barn'),'Matt’s Inn','butter');
+    add(installed(f,'coop'),'Guesthouse','egg',3);
+    add(installed(f,'oil'),'Lida’s Bakery','oil');
+    add(installed(f,'candles')&&installed(f,'loom'),'Guesthouse','candle');
+    add(installed(f,'pantryRack')&&installed(f,'barn'),'Matt’s Inn','agedCheese');
+  }
+  return base;
+}
 function makeFarm(){
   const first=makeBed('carrot',-CROPS.carrot.ms,true);
   first.weedBonus=true;first.hill.fill(1);first.ridge.fill(1);
@@ -82048,7 +82509,8 @@ function makeFarm(){
 function advance(f,now,free){
   if(!f.begun||!Number.isFinite(now)||now<f.now)return;
   f.now=now;
-  let resolved=advanceDrive(f);
+  let resolved=f.town?advanceTown(f):false;
+  if(advanceDrive(f))resolved=true;
   if(f.wood.second&&advanceDrive(f,f.wood.second))resolved=true;
   if(forestGrowth(f))resolved=true;
   if(bendGrowth(f))resolved=true;
@@ -82094,7 +82556,7 @@ function wetCount(b){return b.waterAt.filter(t=>t!==null).length;}
 function fieldTools(f,i){
   const b=f.beds[i];
   if(!b)return [];
-  if(f.worker?.i===i)return ['worker'];
+  if(f.worker?.i===i||hiredAt(f,i))return ['worker'];
   if(b.phase!=='grow')return [b.phase];
   const out=[],ready=mature(f,b);
   if(ready)out.push('harvest');
@@ -82106,6 +82568,7 @@ function fieldTools(f,i){
   return out.length?out:['rest'];
 }
 function tasks(f,i){
+  if(hiredAt(f,i)||i==='tree'&&hiredAt(f,'grove')||i==='grove'&&hiredAt(f,'tree'))return ['worker'];
   if(eveningSite(i)||i==='willow'&&f.evening.change)return eveningTasks(f,i);
   if(springSite(i))return springTasks(f,i);
   if(apiarySite(i)||i==='signboard'&&f.apiary.buff)return apiTasks(f,i);
@@ -82165,7 +82628,7 @@ function quote(f,base){
 function valueOfGoods(f,goods,extra=1){return invoice(f,goods,extra).amount;}
 function order(f,slot){
   if(!Number.isInteger(slot)||!ORDERS[slot])return null;
-  const [name,icon,need]=ORDERS[slot][f.next[slot]];
+  const offers=requests(f,slot),[name,icon,need]=offers[f.next[slot]%offers.length];
   return {slot,name,buyer:CUSTOMERS[name],icon,need,ready:available(f,need),pay:valueOfGoods(f,need,RATES[slot])};
 }
 // Free inventory is the only spendable pool. Both sides of an unfinished
@@ -82175,8 +82638,8 @@ function pantry(f){
   const bins={};
   for(const id of Object.keys(CATALOG))bins[id]={free:f.stock[id]||0,growing:0,ripe:0,unfinished:0,
     working:0,packed:0,incoming:0,jobs:[]};
-  for(const b of f.beds){
-    if(!b?.crop)continue;
+  for(const [index,b] of f.beds.entries()){
+    if(!b?.crop||hiredAt(f,index))continue;
     const c=bins[b.crop],n=sum(b.seeds)-sum(b.picked);
     c.growing+=n;c.ripe+=mature(f,b);
     if(b.phase==='sow')c.unfinished+=n;
@@ -82185,6 +82648,7 @@ function pantry(f){
     for(const id of FRUIT){
       const row=orchardRow(f,id);
       if(id!=='apple'&&!row.grafted)continue;
+      if(hiredAt(f,GROW_SITE[id])||id==='apple'&&hiredAt(f,'tree'))continue;
       const t=bins[id];t.growing=row.picked.length-(row.until?0:sum(row.picked));
       if(!row.until)t.ripe=t.growing;
     }
@@ -82218,6 +82682,15 @@ function pantry(f){
   const use=(id,n,site,output)=>{
     const bin=bins[id];bin.working+=n;bin.jobs.push({site,n,output});
   };
+  if(f.town){
+    for(const {site,list} of f.town.work)for(const task of list){
+      for(const [k,n] of Object.entries(task.cost))use(k,n,site,task.id);
+      if(task.output)bins[task.output].incoming+=task.count;
+      for(const [key,n] of Object.entries(task.extra))bins[key].incoming+=n;
+    }
+    const age=f.town.cellar;
+    if(age){for(const [k,n] of Object.entries(age.cost))use(k,n,'cellar',age.id);bins[age.id].incoming++;}
+  }
   if(f.wash)use(f.wash.id,f.wash.qty,'wash','wash');
   function job(id,n,site,fruit=null){
     for(const [k,v] of Object.entries(ingredients(id,n,fruit)))use(k,v,site,id);
@@ -82560,7 +83033,7 @@ const MEADOW_HEIGHT={
   stack:.299,toast:.263,fanPotato:.194,showerCheese:.303,broil:.197,chop:.185,simmer:.437,
   serveStew:.39,peel:.383,swirlOats:.462,patDough:.141,cutBiscuits:.184,bakeTray:.191
 };
-const MEADOW_TURNS={spinWool:1.32,reelYarn:1.13,twist:1.47,twirl:.894,simmer:1.15,peel:1.17,swirlOats:1.012};
+const MEADOW_TURNS={spinWool:1.89,reelYarn:1.61,twist:1.88,twirl:1.28,simmer:1.62,peel:1.57,swirlOats:1.44};
 const MEADOW_SWEEP=['brushCow','wetFelt','showerCheese','patDough'];
 const MEADOW_TRAVEL={raspDye:[1,3.8],churn:[1,4.52],weft:[0,4],shuttle:[0,4.5],knit:[0,4.56],braid:[0,3.78]};
 const DIMPLES=[[-.529,-.561],[.51,-.563],[0,.013],[-.526,.558],[.498,.566]];
@@ -82679,7 +83152,14 @@ function useMeadow(f,a){
     default:return false;
   }
 }
+// Preserve the final frame on the gesture only. The next step and earned
+// product are already authoritative even if a finger stays on the screen.
+function restPose(g){
+  const b=g.batch;
+  if(b?.stage===g.tool)g.pose={...b,progress:1,p:g.p.slice()};
+}
 function finishCraft(f,g,p,emit){
+  restPose(g);
   const b=g.batch,m=f.meadow,id=b.id;
   const steps=MEADOW_STEPS[id],next=steps[steps.indexOf(g.tool)+1];
   g.done=true;
@@ -82805,6 +83285,7 @@ function moveMeadow(f,g,p,emit){
     if(t==='copyEdge')f.meadow.trace=true;
     emit('finish',p,1,t);
   }else if(t==='brushCow'){
+    restPose(g);
     b.stage='drawMilk';b.progress=0;b.p=[0,0];emit('finish',p,1,t);
   }else if(t==='drawMilk'||t==='nest'){
     const milk=t==='drawMilk',id=milk?'milk':'egg';
@@ -83282,6 +83763,7 @@ function timberOrder(f,a){
   w.rev++;return true;
 }
 function shapeTimber(f,g,p,emit){
+  restPose(g);
   const b=g.batch,w=f.wood,id=b.id;
   const order=WOOD_STEPS[id],next=order[order.indexOf(g.tool)+1];
   b.progress=0;b.hits=[];b.angle=0;b.p=[-.743,.022];
@@ -83631,6 +84113,7 @@ function finishBend(f,g,point,emit){
     if(f.pinned==='hearthKit')f.pinned=null;
   }else if(!['fillJug','setKiln'].includes(t)){
     const steps=bendSteps(b),next=steps[steps.indexOf(t)+1];
+    restPose(g);
     b.hits=[];b.angle=0;b.p=[0,0];
     if(next){
       b.stage=next;b.progress=0;
@@ -84171,6 +84654,7 @@ function apiOrder(f,a){
 function finishApi(f,g,p,emit){
   const b=g.batch,t=g.tool,w=f.apiary;
   g.done=true;w.rev++;
+  g.finishedAngle=b.angle;
   if(t==='waterStrip'){
     w.row=b.target;w.rows[w.row]=1;
     w.flow={target:w.row,progress:0};
@@ -84201,23 +84685,29 @@ function finishApi(f,g,p,emit){
   emit('finish',p,0,t);
 }
 function apiLine(b,t){
-  if(t==='liftComb')return [[apiFrame(b.slot),.538],[apiFrame(b.slot),-.795]];
+  if(t==='liftComb')return [[apiFrame(b.slot),.538],[0,-1.409]];
   if(t==='waterStrip')return [[0,-.897],[apiFrame(b.target)*1.12,.844]];
   return API_TRACK[t];
 }
-function oilGrip(q){
-  const [x]=between(...API_TRACK.pressSeeds,q);
-  return [x,-.348+Math.sqrt(Math.max(0,.766**2-x*x))];
+// The pivot is also the origin of the physical handle. Turning the chute
+// chooses a channel. Water travels down the chosen row without more input.
+function chuteGrip(row){
+  const angle=(row-1)*.86;
+  return [.776*Math.sin(angle),-1.203+.776*Math.cos(angle)];
+}
+function knifeGrip(q){
+  return [q<=.5?-.365:.365,-.849+1.698*(1-Math.abs(1-2*q))];
 }
 function apiPath(f,s,t){
   if(!own(API_HEIGHT,t))return null;
   const b=apiBusy(f,s);
   if(!b)return null;
   if(t==='rubSeeds'){
-    const left=SUN_SPOTS.filter((_,j)=>!b.hits[j]);
-    return [left[0].map((x,i)=>i?x:x-.218),...left,[left.at(-1)[0]+.16,left.at(-1)[1]]];
+    const left=SOLAR.filter((_,j)=>!b.hits[j*7]);
+    return [left[0],...left,[left.at(-1)[0]+.095,left.at(-1)[1]]];
   }
-  if(t==='pressSeeds')return list(15,j=>oilGrip(mix(b.progress,1.034,j/14)));
+  if(t==='waterStrip')return list(13,i=>chuteGrip(mix(f.apiary.row,b.target,mix(b.progress,1,i/12))));
+  if(t==='uncap')return [knifeGrip(b.progress),...(b.progress<.5?[knifeGrip(.5),[.365,.849]]:[]),knifeGrip(1)];
   if(t==='drizzle')return list(23,i=>[(i/11-1)*.579,.451*Math.sin(i*.864)]);
   if(own(API_ROTARY,t)){
     if(t==='fluteTart'){
@@ -84247,6 +84737,8 @@ function holdApi(f,s,t,p,g){
     if(j<0)return false;
     g.grab=j;return true;
   }
+  if(t==='rubSeeds')return SOLAR.some(v=>dist(p,v)<.538);
+  if(t==='waterStrip')return dist(p,apiPath(f,s,t)[0])<.487;
   if(own(API_ROTARY,t)){
     const [x,z,r]=API_ROTARY[t],d=Math.hypot(p[0]-x,p[1]-z);
     return t==='fluteTart'?Math.abs(d-r)<.346:d>.109&&d<r+.626;
@@ -84263,7 +84755,11 @@ function moveApi(f,g,p,emit){
     for(let i=1;i<=steps;i++){
       const pt=between(a,p,i/steps);
       if(t==='rubSeeds'){
-        SUN_SPOTS.forEach((v,j)=>{if(!b.hits[j]&&dist(v,pt)<.262)b.hits[j]=1;});
+        const head=nearest(SOLAR,pt,()=>true,.519);
+        if(head>=0&&!b.hits[head*7]){
+          b.hits.fill(1,head*7,head*7+7);
+          emit('seedsFree',SOLAR[head],head,t);
+        }
       }else if(Math.hypot(pt[0]/.739,pt[1]/.717)<1){
         if(!b.trail.length||dist(b.trail.at(-1),pt)>.036){
           if(b.trail.length<160)b.trail.push(pt);
@@ -84271,7 +84767,7 @@ function moveApi(f,g,p,emit){
         q=clamp(q+length/steps/3.96);
       }
     }
-    if(t==='rubSeeds')q=clamp(sum(b.hits)/Math.ceil(.902*SUN_SPOTS.length));
+    if(t==='rubSeeds')q=sum(b.hits)/SUN_SPOTS.length;
   }else if(own(API_ROTARY,t)){
     const [x,z,r,turns]=API_ROTARY[t],u=a[0]-x,v=a[1]-z,dx=p[0]-x,dz=p[1]-z;
     g.p=p.slice();
@@ -84288,18 +84784,33 @@ function moveApi(f,g,p,emit){
       }
       q=clamp(sum(b.hits)/(TART_RIM-3));
     }else{
-      b.angle+=turn;
-      q=clamp(q+Math.abs(turn)/(turns*TAU));if(q>.978)q=1;
+      b.angle=(b.angle+turn)%TAU;
+      q=clamp(q+Math.abs(turn)/(turns*TAU));if(q>.995)q=1;
+      if(Math.floor(q*turns*4)>Math.floor(prior*turns*4))emit('detent',p,q,t);
     }
+  }else if(t==='waterStrip'){
+    const row=f.apiary.row;
+    if(row===1&&Math.abs(p[0])>.22)b.target=p[0]<0?0:2;
+    const angle=Math.atan2(p[0],Math.max(.09,p[1]+1.203));
+    q=clamp((angle/.86+1-row)/(b.target-row));
+    if(q>.83)q=1;
+  }else if(t==='uncap'){
+    // Two full lanes meet at the front of the comb.
+    const forward=prior<.5;
+    q=Math.min(forward?.5:1,prior+Math.max(0,(p[1]-a[1])*(forward?1:-1))/3.396);
+    if(forward&&q>.475)q=.5;
+    if(q>.972)q=1;
+    if(prior<.5&&q===.5)emit('detent',p,q,t);
   }else{
-    if(t==='waterStrip'&&prior<.51&&Math.abs(p[0])>.253&&(p[0]<0?0:2)!==f.apiary.row)b.target=p[0]<0?0:2;
     const [from,to]=apiLine(b,t),x=to[0]-from[0],z=to[1]-from[1],l=x*x+z*z;
     const guide=t==='liftComb'&&g.grab>=0?apiFrame(g.grab):from[0];
     const wide=['buffSign','uncap','rollSpice','waterStrip'].includes(t);
-    if(!wide&&Math.abs((p[0]-guide)*z-(p[1]-from[1])*x)>.646*Math.sqrt(l))return 0;
-    const step=t==='waterStrip'?(p[1]-a[1])/z:((p[0]-a[0])*x+(p[1]-a[1])*z)/l;
+    if(!wide&&!['liftComb','pourWax','drawOil'].includes(t)&&Math.abs((p[0]-guide)*z-(p[1]-from[1])*x)>.646*Math.sqrt(l))return 0;
+    const step=((p[0]-a[0])*x+(p[1]-a[1])*z)/l;
+    const liquid=t==='pourWax'||t==='drawOil';
     q=clamp(q+Math.max(0,step));
-    if(q>.943)q=1;
+    if(liquid&&prior<.333&&q>=.333)emit('detent',p,q,t);
+    if(q>(liquid?.984:.943))q=1;
   }
   g.length+=dist(a,p);g.p=p.slice();g.started=true;
   if(q===prior)return 0;
@@ -84729,7 +85240,18 @@ function validDisplayPiece(v){
 
 function act(f,a){
   const result={type:a.type};
+  if(f.town){
+    if(a.type==='pin')f.town.project=null;
+    const place=({bake:'bakery',resume:'bakery',wash:'wash',makeSugar:'kitchen',seed:a.i,feed:'sheep',feedCow:'cow',
+      craft:MEADOW_SITES[a.id],process:fruitStation(a.id),apiStart:API_SITE[a.id],bendStart:BEND_SITE[a.id],woodMake:WOOD_SITE[a.id]})[a.type];
+    if(place!==undefined&&(hiredAt(f,place)||!installed(f,AT_SITE[place])))return null;
+    if(a.type==='hiveBuild'||a.type==='help')return null;
+  }
   switch(a.type){
+    case 'hire':case 'assign':case 'stopWork':case 'age':case 'stopAge':
+    case 'group':case 'buildLot':case 'bookmarkLot':
+      if(!townOrder(f,a))return null;
+      break;
     case 'layout':case 'undoLayout':case 'invite':case 'steep':case 'liftTray':case 'useMark':
     case 'braidLesson':case 'breadShape':case 'apprentice':case 'hookAt':case 'daybreak':
     case 'unhook':case 'skipCard':case 'wrapGift':case 'unwrapGift':
@@ -84809,12 +85331,16 @@ function act(f,a){
     }
     case 'seed':{
       const b=f.beds[a.i];
-      if(!b||b.phase==='grow'||sum(b.seeds)>0||!own(CROPS,a.crop))return null;
+      if(!b||b.phase==='grow'||sum(b.seeds)>0||!seedAvailable(f,a.crop))return null;
       if(!f.unlockAll&&f.coins<CROPS[a.crop].seed)return null;
       b.crop=a.crop;b.rev++;break;
     }
     case 'buy':{
       const id=a.id;
+      if(f.town&&!f.unlockAll){
+        if(!buyLot(f,id==='bed'?'land':id))return null;
+        break;
+      }
       if(!own(SHOP,id)||f.upgrades[id]||!pay(f,SHOP[id].price))return null;
       f.upgrades[id]=true;
       if(id==='bed')f.beds[3]=makeBed();
@@ -84953,11 +85479,12 @@ function act(f,a){
     }
     case 'order':{
       const q=order(f,a.slot);
-      if(!q||!q.ready)return null;
-      for(const [k,n] of Object.entries(q.need))f.stock[k]-=n;
+      if(!q||!q.ready||a.slot>=openOrders(f))return null;
+      for(const [k,n] of Object.entries(q.need))moveStyle(f,k,n);
+      takeIngredients(f,q.need);
       result.earned=income(f,q.need,RATES[q.slot]);result.buyer=q.buyer;result.goods=q.need;f.stats.orders++;
       if(f.pinned===q.slot)f.pinned=null;
-      const variants=ORDERS[q.slot];
+      const variants=requests(f,q.slot);
       do{f.next[q.slot]=(f.next[q.slot]+1)%variants.length;}
       while(Object.keys(variants[f.next[q.slot]][2]).some(id=>id==='apple'&&!f.upgrades.tree||id==='wool'&&!f.upgrades.sheep));
       break;
@@ -85045,7 +85572,7 @@ function orchardJob(f,site){
   if(site==='tea')return f.orchard.tea;
   return f.orchard[site];
 }
-const swirlTurns=t=>({crush:CFG.PRESS_TURNS,meltApple:1.125,stirJam:1.04,glazeApple:.86,poach:.94})[t];
+const swirlTurns=t=>({crush:CFG.PRESS_TURNS,meltApple:1.57,stirJam:1.57,glazeApple:1.2,poach:1.36})[t];
 const stirPivot=t=>t==='crush'?pressPivot:t==='meltApple'?[0,0]:[0,-.18];
 const crankPoint=(b,t)=>[stirPivot(t)[0]+.812*Math.cos(b.angle),stirPivot(t)[1]+.812*Math.sin(b.angle)];
 function holdFruit(f,site,t,p,g){
@@ -85124,6 +85651,7 @@ function workFruit(f,g,p,emit){
     emit('finish',p,0,t);
   }else{
     const steps=FRUIT_STEPS[b.id],next=steps[steps.indexOf(t)+1];
+    restPose(g);
     if(!next)finishFruit(f,b,p,emit);
     else {b.stage=next;b.progress=0;b.p=[0,0];emit('finish',p,0,t);}
   }
@@ -85161,6 +85689,7 @@ function orchardPattern(b,t){
   return null;
 }
 function startStroke(f,site,tool,p){
+  if(hiredAt(f,site)||!installed(f,AT_SITE[site]))return null;
   if(!Array.isArray(p)||p.length!==2||!p.every(Number.isFinite)||!tasks(f,site).includes(tool))return null;
   const b=f.beds[site];
   if(['build','rest','feed','grain','selectWash','worker','recipe','baking','baked','sugarRecipe','sugarDone',
@@ -85234,6 +85763,7 @@ function sampleCells(p,r,fn){
 function takeRoot(f,b,g,k,emit){
   if(b.picked[k]||growth(f,b,k)<1)return;
   b.picked[k]=1;b.pickedAt[k]=f.now;
+  if(f.town)f.town.seen[b.crop]=true;
   f.stock[b.crop]++;f.stats.harvest++;g.changed++;
   const last=!b.picked.includes(0),bonus=last?harvestBonus(f,b):0;
   emit('pluck',ROOTS[k],k,b.crop);
@@ -85614,7 +86144,7 @@ function moveStroke(f,g,p,emit=()=>{},pour=false){
   const t=g.tool,b=f.beds[g.site],k=g.grab,a=g.p,prior=g.changed;
   if(b&&(g.cycle!==b.cycle||g.crop!==b.crop))return 0;
   const travel=dist(a,p);
-  if(!g.started&&travel<CFG.DRAG&&!(pour&&t==='water'))return 0;
+  if(!g.started&&travel<CFG.DRAG&&t!=='rubSeeds'&&!(pour&&t==='water'))return 0;
   if(!tasks(f,g.site).includes(t)&&!((t==='score'&&g.cut||(t==='crimp'||t==='pleat')&&g.changed)&&f.bakery?.stage==='load'&&!f.bakery.peel))return 0;
   if(own(EVENING_HEIGHT,t))return advanceEvening(f,g,p,emit);
   if(own(SPRING_HEIGHT,t))return moveSpring(f,g,p,emit);
@@ -85786,7 +86316,9 @@ function nextPath(f,site,t){
     // Aim through the dirty band, not the corner of the first remaining spot.
     const w=f.wash,j=18*Math.floor(w.spots.indexOf(0)/18);
     const zs=w.spots.slice(j,j+18).flatMap((hit,i)=>hit?[]:[washSpot(j+i)[1]]);
-    const z=(Math.min(...zs)+Math.max(...zs))/2;
+    const low=Math.min(...zs),high=Math.max(...zs);
+    // On a staggered pair the brush may not span both outside edges.
+    const z=Math.min((low+high)/2,low+CFG.WASH_CORE-.018);
     return line(-1.28,z,1.28,z);
   }
   return null;
@@ -86109,6 +86641,7 @@ function validDrive(f,integer,d=f.drive){
 function reloadFarm(raw){
   if(!raw||typeof raw!=='object')return null;
   const f=clone(raw),integer=x=>Number.isSafeInteger(x)&&x>=0;
+  if(f.stock&&typeof f.stock==='object')for(const id of Object.keys(ESTATE.cellars))f.stock[id]??=0;
   for(const k of Object.keys({...RECIPES,...FRUIT_GOODS,...MEADOW_GOODS,...WOOD_GOODS,...BEND_GOODS,...SPRING_GOODS,...API_GOODS,...freightGoods})){
     if(f.stock&&typeof f.stock==='object'&&f.stock[k]===undefined)f.stock[k]=0;
     if(f.stats&&typeof f.stats==='object'&&f.stats[k]===undefined)f.stats[k]=0;
@@ -86152,9 +86685,9 @@ function reloadFarm(raw){
   }
   const validMask=(a,n)=>Array.isArray(a)&&a.length===n&&a.every(v=>v===0||v===1);
   if(!f||f.version!==3||typeof f.begun!=='boolean'||typeof f.unlockAll!=='boolean'||!Number.isFinite(f.now)||f.now<0||!integer(f.coins)||!integer(f.spent)||!integer(f.earned)||
-    f.coins!==CFG.START+f.earned-f.spent||!f.stats||!f.stock||!f.upgrades||!Array.isArray(f.beds)||f.beds.length!==4||
+    f.coins!==(f.town?ESTATE.coins:CFG.START)+f.earned-f.spent||!f.stats||!f.stock||!f.upgrades||!Array.isArray(f.beds)||(f.town?f.beds.length<4||f.beds.length>ESTATE.extraBeds.length+2:f.beds.length!==4)||
     !Object.keys(GOODS).every(k=>integer(f.stock[k]))||!Array.isArray(f.next)||f.next.length!==3||
-    !f.next.every((v,k)=>integer(v)&&v<ORDERS[k].length)||!Number.isFinite(f.turn)||!Number.isFinite(f.grind)||
+    !f.next.every((v,k)=>integer(v)&&v<requests(f,k).length)||!Number.isFinite(f.turn)||!Number.isFinite(f.grind)||
     !validMask(f.tree?.picked,APPLES.length)||!validMask(f.sheep?.trim,FLEECE.length))return null;
   if(f.wellAt!==undefined&&(!Number.isFinite(f.wellAt)||f.wellAt<0||f.wellAt>f.now))return null;
   if(f.pinned===undefined)f.pinned=null;
@@ -86189,9 +86722,10 @@ function reloadFarm(raw){
   if(f.carry===undefined)f.carry=0; // Earlier v3 saves predate fractional stall credit.
   if(!Number.isInteger(f.carry)||f.carry< -CFG.UNITS/2||f.carry>=CFG.UNITS/2||(!f.upgrades.stall&&f.carry))return null;
   if(Boolean(f.beds[3])!==Boolean(f.upgrades.bed))return null;
-  for(let i=0;i<4;i++){
+  if(f.town&&(!validTown(f,integer)||f.beds.slice(0,fieldCount(f)).some(b=>!b)))return null;
+  for(let i=0;i<f.beds.length;i++){
     const b=f.beds[i];
-    if(!b&&i===3)continue;
+    if(!b&&(i===3||i===2&&f.town))continue;
     if(!b||!['till','furrow','sow','grow'].includes(b.phase)||
       !Number.isFinite(b.since)||!integer(b.cycle)||!integer(b.rev)||!validMask(b.soil,CELLS.length)||
       !validMask(b.wet,CELLS.length)||!validMask(b.rows,ROWS.length)||!validMask(b.weeds,WEEDS.length)||
@@ -86437,7 +86971,7 @@ const Shapes=(()=>{
         const white=new Float32Array(geo.attributes.position.count*3).fill(1);
         geo.setAttribute('color',new T.BufferAttribute(white,3));
       }
-      const m=new T.InstancedMesh(geo,mat,count);m.count=0;m.frustumCulled=false;
+      const m=new T.InstancedMesh(geo,mat,count);m.count=0;
       m.castShadow=cast;m.receiveShadow=true;m.instanceMatrix.setUsage(T.DynamicDrawUsage);
       parent.add(m);set.set(name,m);
     }
@@ -86451,6 +86985,8 @@ const Shapes=(()=>{
     }
     return {set,add,clear(){set.forEach(m=>m.count=0);},commit(){set.forEach(m=>{
       m.instanceMatrix.needsUpdate=true;if(m.instanceColor)m.instanceColor.needsUpdate=true;m.visible=m.count>0;
+      // Moving particles and static crops have different bounds after each refill.
+      m.boundingSphere=null;
     });}};
   }
   return {T,Kit,color,shade,mesh,cached,matte,shiny,both,still,bead,blob,group,attach,instances,point,axis,quat,soft,white};
@@ -87941,7 +88477,7 @@ const FarmAim=(()=>{
   };
   const rest=t=>(home[t]||home.till).slice();
   const hotRoll=t=>['rollGlass','rollTile','uncap','buffSign','rollSpice'].includes(t);
-  const apiSweep=t=>t==='wipeGlass'||t==='rubSeeds'||t==='drizzle';
+  const apiSweep=t=>t==='wipeGlass'||t==='drizzle';
   const relative=(f,i,t)=>apiSweep(t)||hotRoll(t)||spreading(t)||t==='till'||t==='water'||t==='waterMint'||t==='scrub'||t==='shear'||t==='scrape'||t==='sprinkle'||
     (t==='harvest'&&['wheat','oats'].includes(f.beds[i]?.crop));
 
@@ -87998,7 +88534,7 @@ const FarmAim=(()=>{
     // the near corners can be reached without starting on a control.
     function suggestion(path){
       const from=screen(),ends=path.map(p=>project(point(project(bounds(p)))));
-      if(dist(from,ends.at(-1))<dist(from,ends[0]))ends.reverse();
+      if(current.tool!=='uncap'&&dist(from,ends.at(-1))<dist(from,ends[0]))ends.reverse();
       const plan=[from,...ends.filter(p=>dist(p,from)>.4)];
       if(plan.length<2)return null;
       const delta=plan.map(([x,y])=>[(x-from[0])/current.gain,(y-from[1])/current.gain]);
@@ -88759,6 +89295,8 @@ const TouchFX=(()=>{
 const FarmWorld=(()=>{
   const {T,Kit,group,color,shade,mesh,attach,instances,point,axis,matte}=Shapes;
   const beds=[[-1.60,0,3.54],[1.60,0,3.54],[-1.60,0,-1.34],[1.60,0,-1.34]];
+  // Two rows beyond the west fence, with a walkable central path.
+  for(let i=0;i<ESTATE.extraBeds.length-2;i++)beds.push([-7.14-3.18*(i%4),0,i<4?5.01:10.18]);
   const spots={farm:[0,0,0],wash:[-1.58,.48,-5.195],mill:[1.36,.62,-5.225],
     tree:[-3.84,1.255,-1.63],sheep:[3.767,.665,-1.75],bakery:[-.18,.66,-10.68]};
   const river=x=>{
@@ -88817,7 +89355,23 @@ const FarmWorld=(()=>{
         diffuseColor *= mix(green, track, amount);
       `);
     };
-    scene.add(mesh(g,m,false,true));
+    // Tiles share one height, colour and normal buffer. Keep a single strip
+    // of vertices at the seams. Close views only submit the visible ground.
+    const tile=32,stride=249;
+    for(let row=0;row<244;row+=tile)for(let col=0;col<248;col+=tile){
+      const part=new T.BufferGeometry(),box=new T.Box3(),indices=[],v=new T.Vector3();
+      const lastX=Math.min(248,col+tile),lastY=Math.min(244,row+tile);
+      for(const [key,attr] of Object.entries(g.attributes))part.setAttribute(key,attr);
+      for(let j=row;j<=lastY;j++)for(let i=col;i<=lastX;i++){
+        const a=j*stride+i,b=a+stride;
+        box.expandByPoint(v.fromBufferAttribute(pos,a));
+        if(i<lastX&&j<lastY)indices.push(a,b,a+1,b,b+1,a+1);
+      }
+      part.setIndex(indices);part.boundingBox=box;
+      part.boundingSphere=box.getBoundingSphere(new T.Sphere());
+      const land=mesh(part,m,false,true);land.name='hillside';
+      scene.add(land);
+    }
     // Mostly dry along the footpaths. Small islands of flowers gather at fence posts.
     const k=new Kit(961),s=new Kit(429);
     for(let i=0;i<8700;i++){
@@ -88867,7 +89421,11 @@ const FarmWorld=(()=>{
         prev=[x,y,z];
       }
     }
-    fence(-5.17,-6.79,-5.17,-5.39,1);fence(-5.17,-3.966,-5.17,7.12,7);
+    fence(-5.17,-6.79,-5.17,-5.39,1);fence(-5.17,-3.966,-5.17,4.84,6);
+    fence(-5.17,6.32,-5.17,7.12,1);
+    fence(-18.78,2.44,-18.78,12.99,7,.81);
+    fence(-18.78,12.99,-10.07,12.99,6,.81);
+    fence(-18.78,2.44,-12.806,2.44,4,.72);
     // End the rails at the two jambs of the tea-house corner. A post
     // inside the veranda would project through the serving surface.
     fence(5.17,-6.79,5.17,-5.22,1);fence(5.17,-3.87,5.17,4.421,6);
@@ -88955,7 +89513,7 @@ const FarmWorld=(()=>{
       const s=i%2?-1:1;
       const x=i<26?s*wood.rand(6.65,11.38):wood.rand(-11,11);
       const z=i<26?wood.rand(-9,9):wood.rand(-15,-10)-(Math.abs(x)<5.9?3.7:0);
-      if(x> -11.8&&x< -2.11&&z< -12.664||x>5.33&&z> -10.52&&z<13.74||x< -5.42&&z> -13.6&&z<6.357||Math.abs(x)<2.33&&z> -16||Math.abs(z-river(x))<1.38||Valley.path(x,z)>.056)continue;
+      if(x< -5.31&&z>1.92||x> -11.8&&x< -2.11&&z< -12.664||x>5.33&&z> -10.52&&z<13.74||x< -5.42&&z> -13.6&&z<6.357||Math.abs(x)<2.33&&z> -16||Math.abs(z-river(x))<1.38||Valley.path(x,z)>.056)continue;
       const h=wood.rand(2,5.69),size=h*wood.rand(.51,.68);
       wood.bar([x,-.31,z],[x+.13,h,z+.06],.183,'886246',.072,7);
       const tint=wood.any(['7e985c','ccbd63','859d56','6e8e59','ced68e','92ab6f']);
@@ -89013,7 +89571,7 @@ const Valley=(()=>{
   const {T,Kit,group,attach,mesh,shade,instances,bead}=Shapes;
   const {workshop,river}=FarmWorld;
   const plots={
-    farm:[0,0,.4],bank:[-.2,.17,-10.87],slope:[-8.04,.39,-3.72],
+    fields:[-11.91,0,7.62],farm:[0,0,.4],bank:[-.2,.17,-10.87],slope:[-8.04,.39,-3.72],
     meadow:[8.7,.1,-2.61],pier:[5.6,0,9.8],apiary:[-13.06,.92,-9.6],
     springs:[-6.43,.68,-18.54],woodland:[-3.9,.26,17.45],quarry:[13,.4,15.51]
   };
@@ -89021,7 +89579,8 @@ const Valley=(()=>{
     grove:[-3.84,-.154,-1.58],pearTree:[-11.118,.844,-3.382],plumTree:[-10.585,.86,.354],
     copper:[-2.148,.707,-10.617],tea:[-1.144,.65,-13.262]};
   const cam={
-    valley:[1.54,44.5,28.17,1.035,60.4,1.54,0.8,28.1,51,0],
+    valley:[-.86,48.9,27.56,1.068,67,-.86,1.06,29.8,57,0],
+    fields:[-11.91,20.8,18.23,1.087,61.2,-11.91,7.62,13,31,0],
     springs:[-6.3,12.27,-8.836,.912,57.65,-6.3,-17.8,11,21,0],
     apiary:[-13.06,13.4,1.52,0.855,58.4,-13.06,-9.6,11.1,22.4,0],
     quarry:[12.54,14.4,26.83,0.904,60,12.54,15.51,12,24,0],
@@ -89059,7 +89618,9 @@ const Valley=(()=>{
     [-7.441,-17.811,-6.411,-16.31],[-6.411,-16.31,-6.94,-13.303],[-6.94,-13.303,-6.89,-9.35],
     [-6.411,-16.31,-3.762,-15.88],[-3.762,-15.88,-2.639,-15.18],
     [-10.05,-4.615,-10.188,-1.132],[-10.188,-1.132,-9.42,.97],
-    [-6.41,.295,-4.735,-1.105],[-7,3.46,-6.17,6.84],[-6.17,6.84,-.541,9.66]
+    [-6.41,.295,-4.735,-1.105],[-5.67,1.832,-5.57,7.6],[-5.57,7.6,-.541,9.66],
+    [-2.793,5.63,-5.569,5.635],[-5.57,7.59,-18.11,7.59],[-8.744,2.49,-8.744,12.7],
+    [-11.911,2.51,-11.911,12.9],[-15.103,2.51,-15.103,12.77],[-11.911,12.87,-6.269,14.573]
   ];
   function path(x,z){
     if(Math.abs(x)<4.4&&z<6.35&&z>-6.7)return 0;
@@ -89100,7 +89661,9 @@ const Valley=(()=>{
     const bend=clamp(x-6.137)*clamp(18.86-x)*clamp(z-9.16)*clamp(22.5-z);
     const hill=clamp((-x-7.9)*.618)*clamp((x+18.74)*.72)*clamp((-z-4.067)*.666)*clamp((z+14.443)*.794);
     const garden=clamp((-z-14.29)*.535)*clamp((z+23.95)*.77)*clamp((x+11.89)*.48)*clamp((-x-1.383)*.69);
-    return .91*garden+(1-garden)*(.81*hill+(1-hill)*(1-Math.max(woodYard,towpath,bend))*(terrace*(.298+upper*.72)+far*(ridge+peak*(3.28+3.1*ridge))+
+    const gardenEdge=clamp((-x-5.01)*1.15)*clamp((x+19.11)*1.07)*clamp((z-1.773)*1.13)*clamp((13.87-z)*.88);
+    if(gardenEdge===1)return 0;
+    return .91*garden+ (1-gardenEdge)*(1-garden)*(.81*hill+(1-hill)*(1-Math.max(woodYard,towpath,bend))*(terrace*(.298+upper*.72)+far*(ridge+peak*(3.28+3.1*ridge))+
       .176*clamp((Math.abs(x)-5.46)*.513)*Math.cos(.72*z)*Math.sin(1.364*x))*(1-landing));
   }
   function foundations(parent){
@@ -89208,17 +89771,24 @@ const Valley=(()=>{
         top?.63:.598,top?.952:1.13,top?1.39:1.41,top?'eff198':'b2cd90',.261,.758*Math.sin(i+1),2);
     }
     const count=1240;
-    const whorl=instances(far,[['twig',crown.geometry(),3*count]],Paint.mats.frond,false);
-    const depth=instances(far,[['crown',bead(6),count]],new T.MeshLambertMaterial(),false);
+    // A block of trees shares two calls. Store exact instance counts per
+    // block to avoid growing a large empty buffer for each of the hills.
+    const groves=new Map(),foliage=crown.geometry(),shadeMat=new T.MeshLambertMaterial();
+    const depth={add(...args){grove.bases.push(args);}};
+    const whorl={add(...args){grove.tips.push(args);}};
+    let grove;
     const clearings=Object.values(plots);
     for(let i=0;i<count;i++){
       const x=86*r()-43,z=64*r()-47;
-      if(x> -11.95&&x< -2.04&&z< -13.1&&z> -22.46||x< -8.13&&x> -18.23&&z< -4.13&&z> -14.4||z>9.02&&z<22.63&&x>7.23&&x<18.99||z>10.9&&z<23.51&&x>-9.206&&x<2.427||z>6.04&&z<15.68&&x>-.48&&x<10.015||z>-.8&&x>quay(z)-.436&&x<quay(z)+reach(z)+.563||
+      if(x< -4.98&&x> -20.01&&z>1.819&&z<14.77||x> -11.95&&x< -2.04&&z< -13.1&&z> -22.46||x< -8.13&&x> -18.23&&z< -4.13&&z> -14.4||z>9.02&&z<22.63&&x>7.23&&x<18.99||z>10.9&&z<23.51&&x>-9.206&&x<2.427||z>6.04&&z<15.68&&x>-.48&&x<10.015||z>-.8&&x>quay(z)-.436&&x<quay(z)+reach(z)+.563||
          Math.abs(x)<12.862&&z<9.753&&z>-15.72||path(x,z)>.061||Math.abs(z-river(x))<1.484||
           clearings.some(([u,,v])=>(x-u)**2+(z-v)**2<6.45))continue;
       const y=rise(x,z)-.23,s=.474+1.019*r(),h=.492+1.47*s,a=2*Math.PI*r();
       k.wood.bar([x,y-.342,z],[x+.128,y+h,z],.127*s,'6e412c',.053*s,5);
       const c=k.body.any(['91a557','d6ce6d','a2c46e','97ae61','658443','cb9949']);
+      const district=Math.floor(x/9)+','+Math.floor(z/9);
+      if(!groves.has(district))groves.set(district,{bases:[],tips:[]});
+      grove=groves.get(district);
       depth.add('crown',[x,y+h-.139*s,z],[s*.824,s*.776,s*.816],[.16,a,.062],shade(c,.342));
       for(let j=0;j<3;j++){
         const u=a+2.39*j;
@@ -89226,17 +89796,27 @@ const Valley=(()=>{
           [s*.728,s*(.751+r()*.49),s*.763],[.136,u,.131],shade(c,.74+.31*r()));
       }
     }
-    whorl.commit();depth.commit();k.finish(false);return far;
+    const leaves=group(far);
+    for(const {tips,bases} of groves.values()){
+      const tipsBatch=instances(leaves,[['twig',foliage,tips.length]],Paint.mats.frond,false);
+      const bodyBatch=instances(far,[['crown',bead(6),bases.length]],shadeMat,false);
+      for(const a of tips)tipsBatch.add(...a);
+      for(const a of bases)bodyBatch.add(...a);
+      tipsBatch.commit();bodyBatch.commit();
+    }
+    k.finish(false);
+    return {far,leaves};
   }
   function create(scene,areas){
-    const root=group(scene),flag=foundations(root),far=beyond(scene);
+    const root=group(scene),flag=foundations(root),{far,leaves}=beyond(scene);
     for(const id of VISTAS){
       const anchor=group(scene,plots[id]);
       areas[id]={anchor,marker:plots[id],shot:cam[id],contains:()=>false,y:()=>0,refresh(){}};
     }
-    return (site,t,reduced)=>{
+    return (site,t,reduced,low=false)=>{
       const map=VISTAS.includes(site);
       far.visible=map;
+      leaves.visible=!low||site!=='valley';
       flag(reduced?0:t,site);
     };
   }
@@ -89399,7 +89979,7 @@ const Orchard=(()=>{
   }
   function catching(scene,site,tree){
     const id=GROVES[site],anchor=group(scene,Valley.sites[site]);
-    anchor.scale.setScalar(id==='apple'?.711:.653);anchor.rotation.y=id==='apple'?-.432:.14;
+    anchor.scale.setScalar(id==='apple'?.711:.653);anchor.rotation.y=id==='apple'?-.432:id==='pear'?1.137:-.11;
     const source=tree||orchardTree(anchor,id);
     const rig=group(anchor),net=linen(rig),loops=group(rig),sling=workshop(loops,721),kit=Timber.orchard(anchor,id);
     const cords=list(2,()=>{
@@ -90071,7 +90651,8 @@ const FruitWorks=(()=>{
       pose:site==='press'?[4.16,4.58,.613,55]:site==='dryer'?[4.611,3.152,.815,54]:[3.928,4.077,.669,54]};
     a.refresh=(f,g,time,detail,reduced,here)=>{
       const o=f.orchard,t=reduced?0:time,drive=site==='press'&&pressRun(f);
-      const b=drive?drivenPress(drive,drivenProgress(f,drive)-drive.done):o[site];
+      const real=drive?drivenPress(drive,drivenProgress(f,drive)-drive.done):o[site];
+      const b=g?.pose&&g.batch===real?g.pose:real;
       const id=b?.id||o.choice[site];
       const close=detail||here==='valley'||(site==='press'||site==='dryer'?here==='slope':here==='bank');
       work.visible=close;staged.visible=!close;
@@ -92905,7 +93486,7 @@ const Glazier=(()=>{
     };
   }
   function create(scene){
-    const pos=[1.57,.48,6.12],anchor=group(scene,pos);anchor.scale.setScalar(.48);
+    const pos=[-3.91,.48,5.841],anchor=group(scene,pos);anchor.scale.setScalar(.48);
     const wheel=bench(anchor),rope=winch(anchor),box=cargo(anchor),pack=parcel(box.crate);
     const a={anchor,marker:pos,pose:[3.675,3.37,.685,56],contact:.307,y:()=>.307};
     let arrival=-Infinity,previous='';
@@ -93934,7 +94515,7 @@ const MeadowKit=(()=>{
       near.visible=true;
       const real=active?drivenCraft(drive,drivenProgress(f,drive)-drive.done):meadowJob(f,site);
       const id=real?.id||f.meadow.choice[site]||PASTURE[site]||'lesson';
-      const b=real||newCraft(id,1,true);
+      const b=(g?.pose&&g.batch===real?g.pose:real)||newCraft(id,1,true);
       if(!real){b.stripe=f.meadow.stripe;b.style=f.meadow.trace?f.meadow.swatch||sampleMotif():null;}
       const finishing=g?.done&&g.tool==='layWool'&&b.stage==='wetFelt';
       const stage=raisingId?'erect':site==='lesson'?'copyEdge':finishing?'layWool':b.stage;
@@ -96434,7 +97015,8 @@ const Timber=(()=>{
         if(hand){discard(work);hand=null;version=null;}
         return;
       }
-      const b=woodJob(f,s),id=s==='copse'?w.source:b?.id||w.choice[s];
+      const real=woodJob(f,s),b=g?.pose&&g.batch===real?g.pose:real;
+      const id=s==='copse'?w.source:b?.id||w.choice[s];
       const preview=!b,stage=preview?'woodPlan':s==='copse'||b===w.bench?timberTasks(f,s)[0]:b.stage;
       const model=b||{id,grain:w.grain,lines:[],n:1,progress:0};
       const current=[s,id,stage,model.grain,model.n,preview,!!model.trial].join('|');
@@ -97595,7 +98177,8 @@ const Bend=(()=>{
       }
       far.visible=!detail;far.scale.setScalar(open?1:.73);
       if(!detail){close();return;}
-      const stage=bendTasks(f,s)[0],b=bendBusy(f,s);
+      const real=bendBusy(f,s),b=g?.pose&&g.batch===real?g.pose:real;
+      const stage=b===real?bendTasks(f,s)[0]:b.stage;
       const id=s==='stoneRack'?w.rack:w.lesson&&s==='pottery'?'jug':b?.id||w.choice[s];
       const preview=!b||stage==='bendDone';
       const key=[s,id,stage,w.tint,w.petals,w.flute,!!w.fitted.coil,s==='stoneRack'?w.rev:0].join('/');
@@ -98616,24 +99199,28 @@ const Apiary=(()=>{
       for(const d of [-1,1])k.wood.block([.106*d,0,.418],[.051,.166,.814],sap,.009,[.093,0,0]);
       k.oak.block([0,-.043,.413],[.213,.064,.874],oak,.013,[.093,0,0]);
       k.shiny.block([0,.009,.413],[.161,.031,.872],'74c6c1',.011,[.091,0,0]);
-      k.trim.bar([-.163,.048,.329],[.163,.048,.329],.038,brass);
-      k.wood.bar([0,.048,.329],[0,.252,.329],.043,nut);
-      k.body.ball([0,.239,.329],[.087,.076,.087],'e65d29');
+      k.trim.bar([-.163,.048,.776],[.163,.048,.776],.038,brass);
+      k.wood.bar([0,.048,.776],[0,.252,.776],.043,nut);
+      k.body.ball([0,.239,.776],[.116,.105,.116],'e65d29');
     },[0,.376,-1.203]);
     const fx=dots(root,60,Shapes.shiny),buzz=bees(root,3,.887);
+    const rings=list(3,i=>part(root,k=>{
+      k.trim.ring([0,0,0],.176,.026,'ffe593');
+    },[apiFrame(i)*1.138,.254,-.573]));
     let stamp=-1,was=-1,from=0;
     return ({w,t,reduced})=>{
       const q=w.flow.progress,j=w.flow.target;
-      if(was!==w.row){from=was<0?w.row:was;was=w.row;stamp=t;}
-      const tail=reduced?1:clamp((t-stamp)/526);
-      const turn=q?mix(w.row,j,clamp(q*3.47)):mix(from,w.row,clamp(tail*5+.05));
+      if(was!==w.row){from=was<0?w.row:was;stamp=was<0?t-1000:t;was=w.row;}
+      const tail=reduced?1:clamp((t-stamp)/905);
+      const turn=q?mix(w.row,j,q):w.row+.049*Math.sin(13*tail)*(1-tail)*(w.row-from);
+      rings.forEach((v,i)=>{v.visible=i===j&&i!==w.row;v.scale.setScalar(1+.12*Math.sin(t*.005));});
       chute.rotation.y=(turn-1)*.86;
       fx.clear();
       live.forEach((v,i)=>{
-        const travel=q&&i===j?clamp((q-.157)*1.204):i===w.row?1:0;
+        const travel=i===w.row?tail:from===i?(1-tail):0;
         v.visible=!!travel;v.scale.z=Math.max(.001,travel);
         for(let k=0;k<4;k++){
-          const bud=row[i*4+k],grown=w.rows[i]?1:clamp(travel*4.8-k);
+          const bud=row[i*4+k],grown=i===w.row?clamp(travel*4.8-k):w.rows[i]?1:0;
           const pop=i===w.row&&tail<1?Math.sin(tail*Math.PI)*.093:0;
           bud.scale.set(1,.26+.74*grown+pop,1);
           bud.rotation.z=(1-grown)*.557+Math.sin(k*2.1+t*.002)*.027;
@@ -98643,7 +99230,7 @@ const Apiary=(()=>{
           const h=(l/18+t*.00113)%1,x=apiFrame(i)*1.138;
           fx.add([x+.034*Math.cos(l*4.39),.216+.009*Math.sin(l),-.593+1.876*h*travel],[.012,.01,.036],'cffaf1');
         }
-        if(!q||i===j)fx.link([.825*Math.sin(chute.rotation.y),.313,-1.203+.825*Math.cos(chute.rotation.y)],[xOf(i),.191,-.531],.061,'88ded9');
+        if(i===w.row&&q<.28)fx.link([.825*Math.sin(chute.rotation.y),.313,-1.203+.825*Math.cos(chute.rotation.y)],[xOf(i),.191,-.531],.061,'88ded9');
       });
       function xOf(i){return apiFrame(i)*1.138;}
       fx.commit();buzz(t);
@@ -98690,7 +99277,8 @@ const Apiary=(()=>{
       kernels.clear();drifts.clear();
       const empty=stage==='apiDone'||stage==='apiPlan'&&w.sunAt;
       heads.forEach((o,i)=>{
-        o.position.y=.44-(g&&dist(g.p,SOLAR[i])<.442?.046:0);
+        const age=last[i*7]===-1?1:clamp((t-last[i*7])/450);
+        o.position.y=.44-.084*Math.sin(age*Math.PI*2)*(1-age)-(g&&dist(g.p,SOLAR[i])<.442?.035:0);
         o.rotation.z=.034*Math.sin(i*2.1+t*.0019);
       });
       for(const {p:[x,z],ix,a,i,r} of where){
@@ -98756,10 +99344,10 @@ const Apiary=(()=>{
     const anchor=group(root,pos),detail=group(anchor),table=group(anchor);
     anchor.scale.setScalar(s==='sunflowers'||s==='flowers'?.779:.642);
     anchor.rotation.y=({flowers:.165,hive:.073,sunflowers:-.231,chandler:.09,honeyKitchen:-.076,oilpress:.19})[s];
-    const pose=s==='hive'?[3.27,4.67,.506,51.2]:s==='chandler'?[3.073,4.943,.428,48]:
+    const pose=s==='hive'?[3.27,4.67,.506,51.2]:s==='chandler'?[3.073,4.943,.428,52.4]:
       ['flowers','sunflowers'].includes(s)?[4.942,2.71,1.022,53.62]:[4.349,3.535,.82,51.773];
     const a={anchor,marker:pos,remote:true,contact:.289,y:()=>.289,pose};
-    let small,draw,job,previous;
+    let small,draw,job,previous,lastDraw=0,eased=0;
     function close(){
       if(!draw)return;
       const materials=new Set();
@@ -98778,18 +99366,24 @@ const Apiary=(()=>{
         if(s==='flowers')small.scale.y=.559+sum(w.rows)*.147;
         close();return;
       }
-      const stage=apiTasks(f,s)[0],b=apiBusy(f,s),id=b?.id||w.choice[s];
+      const holding=g?.done&&g.tool!=='waterStrip'&&g.tool!=='setHive';
+      const stage=holding?g.tool:apiTasks(f,s)[0],b=apiBusy(f,s),id=b?.id||w.choice[s];
       const key=[id,s==='flowers'||s==='sunflowers'?s:stage==='apiDone'?API_STEPS[id].at(-1):stage,
         !b?w.rev:0].join('/');
       if(!draw||previous!==key||job!==b&&s!=='flowers'){
-        close();job=b;previous=key;
+        const continuing=b===job;close();job=b;previous=key;
+        eased=holding?1:continuing?0:b?.progress||0;
         draw=s==='flowers'?garden(detail):s==='sunflowers'?sunPatch(detail):
           s==='hive'?HoneyWorks.make(detail,stage,b,w):
           s==='chandler'?Chandler.make(detail,id,stage,b,w):
           HiveKitchen.make(detail,id,stage,b,f);
       }
-      const q=stage==='apiPlan'?0:b.progress;
-      draw({f,w,b,g,t,reduced,stage,q});
+      const q=holding?1:stage==='apiPlan'?0:b.progress;
+      const response=['drawOil','pourWax'].includes(stage)?129:stage==='liftComb'?73:39;
+      const dt=clamp(time-lastDraw,8,90);lastDraw=time;
+      eased=reduced||q<eased?q:mix(eased,q,1-Math.exp(-dt/response));
+      if(Math.abs(eased-q)<.003)eased=q;
+      draw({f,w,b,g,t,reduced,stage,q:eased});
       a.work={id,stage,progress:q,trial:!!b?.trial};
     };
     return a;
@@ -98807,7 +99401,16 @@ const Apiary=(()=>{
       far(here,f.apiary);
     };
   }
-  return {spots,install,at,mix3,plant,blossom,bees,hiveBox,yoke};
+  // Geometry, finger hints and re-grips all use the same moving vessel.
+  function vessel(stage,q){
+    const wax=stage==='pourWax',soft=u=>{const t=clamp(u);return t*t*(3-2*t);};
+    const lift=soft(q/(wax?.381:.36)),poured=wax?clamp((q-.333)/.667):soft((q-.315)/.685);
+    const tilt=wax?.675*lift+.427*poured:.49*lift+.63*poured;
+    const pos=wax?[-.63+.125*lift,.117+1.232*lift,.41-.309*lift]:[.194*lift,.01+lift*1.164,.693-.114*lift];
+    const spot=(x,h)=>[pos[0]+x*Math.cos(tilt)+h*Math.sin(tilt),pos[1]+h*Math.cos(tilt)-x*Math.sin(tilt),pos[2]];
+    return {pos,tilt,poured,center:spot(0,wax?.2:.184),handle:spot(wax?-.373:-.489,wax?.2:.177)};
+  }
+  return {spots,install,at,mix3,plant,blossom,bees,hiveBox,yoke,vessel};
 })();
 
 </script>
@@ -99030,8 +99633,9 @@ const HoneyWorks=(()=>{
       const age=last<0?3000:now-last;
       const live=reduced?Number(!!active):clamp(1-Math.max(0,age-174)/748);
       const pressure=clamp(rate*.84+.16)*live;
-      crank.rotation.y=-b.angle;
-      spin.rotation.y=-b.angle*2.7-(last<0?0:rate*.419*(1-Math.exp(-age/135)));
+      const angle=g?.done?g.finishedAngle:b.angle;
+      crank.rotation.y=-angle;
+      spin.rotation.y=-angle*2.7-(last<0?0:rate*.419*(1-Math.exp(-age/135)));
       const top=fill(q),thick=(.034+.033*pressure)*Math.min(1,live*4);
       const drift=(b.angle*4.739+(live?Math.min(age,870)*.0028:0));
       const height=Math.min(q*2.3,.114)*(.512+.489*live);
@@ -99097,7 +99701,7 @@ const HoneyWorks=(()=>{
     const buzz=bees(display,4,.807);
     return ({t,q,stage,world,g})=>{
       const owned=demo||apiHiveView(w);
-      const moving=stage==='liftComb',slide=moving?q:0;
+      const moving=stage==='liftComb',slide=moving?q*(.54+.46*clamp((q-.11)/.34)):0;
       const slot=moving?(g?.grab>=0?g.grab:b.slot):1;
       lid.visible=building||!moving;
       if(building){
@@ -99125,13 +99729,14 @@ const HoneyWorks=(()=>{
       comb(k,.195,.066,13,16);
       for(const d of [-1,1])k.trim.block([d*.697,.264,.881],[.217,.028,.049],brass,.007);
     });
-    const caps=list(16,i=>part(root,k=>{
-      for(let j=0;j<13-i%2;j++){
+    const caps=list(32,idx=>part(root,k=>{
+      const i=idx%16;
+      for(let j=idx<16?0:6;j<(idx<16?6:13-i%2);j++){
         const x=(j-(12-i%2)*.5)*.11418;
         k.body.cylinder([x,0,0],.061,.026,k.body.any(['ffe196','fbc35b','ffdc83','ffd571']),.06,6);
         if(!((i+j)%3))k.body.ball([x-.018,.015,0],[.013,.003,.022],pale,6);
       }
-    },[0,.246,(i-7.5)*.099],261+i));
+    },[0,.246,(idx%16-7.5)*.099],261+idx));
     const knife=part(root,k=>{
       k.steel.block([0,.018,0],[1.547,.035,.149],'b8b8ad',.012,[-.193,0,0]);
       k.shiny.block([0,.018,.062],[1.536,.014,.036],'fff9dc',.005);
@@ -99150,17 +99755,18 @@ const HoneyWorks=(()=>{
     });
     const chips=dots(root,40,Shapes.matte,false,6);
     return ({q,t,g})=>{
-      const z=mix(-.855,.849,q);
-      caps.forEach((v,i)=>{v.visible=(i-7.5)*.099>z-.009;});
-      knife.position.set(0,.284,z);knife.rotation.y=clamp((g?.p[0]||0)*.05,-.077,.077);
+      const z=knifeGrip(q)[1],x=.37*(clamp((q-.46)/.08)*2-1);
+      caps.forEach((v,i)=>{v.visible=i<16?q<.5&&(i-7.5)*.099>z-.009:q<.5||(i-23.5)*.099<z+.009;});
+      knife.scale.x=.54;
+      knife.position.set(x,.284,z);knife.rotation.y=clamp((g?.p[0]||0)*.05,-.077,.077);
       curl.visible=q>.02;
       const h=.29+Math.sqrt(q)*.794;
-      curl.scale.set(1,h,h);curl.position.set(0,.305+h*.14,z-.066);curl.rotation.x=-q*11.57;
+      curl.scale.set(.5,h,h);curl.position.set(x,.305+h*.14,z-.066);curl.rotation.x=-q*11.57;
       chips.clear();
       for(let i=0;i<29;i++){
         const a=i*2.39,h=(q*5+i*.364)%1;
         if(q<.029)continue;
-        chips.add([.697*Math.sin(a),.283+.162*Math.sin(Math.PI*h),z-.046-h*.254],
+        chips.add([x+.334*Math.sin(a),.283+.162*Math.sin(Math.PI*h),z-.046-h*.254],
           [.024,.017,.041],i%3?wax:cream,[a,h*3,a*4]);
       }
       chips.commit();
@@ -99357,13 +99963,14 @@ const Chandler=(()=>{
       k.trim.ring([0,.34,0],.223,.012,lip);
       k.steel.arc([[-.199,.253,0],[-.377,.327,0],[-.46,.171,0],[-.213,.058,0]],.033,iron);
       k.trim.bar([.176,.261,0],[.311,.36,0],.09,copper,.035,8);
-      k.shiny.cylinder([0,.291,0],.207,.02,cream,.212,20);
+
     });
+    const pool=part(pot,k=>k.shiny.cylinder([0,0,0],.19,.018,cream,.19,22));
     const pour=cord(root,waxMat,21),rim=cord(root,glintMat,16,5);
     const dash=dots(root,20,Shapes.shiny);
     return ({t,q,stage,g})=>{
       const wick=stage==='stringWick',pouring=stage==='pourWax',open=stage==='peelMould'?q:stage==='apiPlan'||stage==='apiDone'?1:0;
-      const amount=wick?0:pouring?q:1;
+      const amount=wick?0:pouring?clamp((q-.333)/.667):1;
       const gap=wick?.295*(1-q):open*.622;
       moulds.forEach((v,j)=>{
         const d=j?1:-1;v.position.x=d*gap;
@@ -99378,16 +99985,19 @@ const Chandler=(()=>{
       pot.visible=pouring;
       dash.clear();
       if(pouring){
-        const lift=clamp(q*3.1),ang=.94*lift;
+        const {pos,tilt:ang}=Apiary.vessel('pourWax',q);
         pot.rotation.z=-ang;
-        pot.position.set(-.86+.372*lift,1.213+.05*lift,-.175);
-        const spout=[pot.position.x+.309*Math.cos(ang)+.352*Math.sin(ang),pot.position.y-.309*Math.sin(ang)+.352*Math.cos(ang),-.175];
+        pot.position.set(...pos);
+        pool.visible=amount<.982;pool.position.set(.085*amount,.291-.2*amount,0);pool.rotation.z=.51*ang;
+        pool.scale.x=1-.424*amount;
+        const spout=[pot.position.x+.309*Math.cos(ang)+.352*Math.sin(ang),pot.position.y-.309*Math.sin(ang)+.352*Math.cos(ang),pot.position.z];
         const flow=u=>mix3(spout,[-.043,.121+amount*.837,.112],u);
-        pour(q>.029&&flow,u=>.048-.022*u);
-        rim(q>.029&&(u=>{const p=flow(u);p[0]-=.013;p[2]+=.038-.02*u;return p;}),.005);
+        const size=g?.tool===stage?clamp((q-.314)*12)*clamp((1-q)*12):0;
+        pour(size>0&&flow,u=>size*(.048-.022*u));
+        rim(size>0&&(u=>{const p=flow(u);p[0]-=.013;p[2]+=.038-.02*u;return p;}),.005*size);
         for(let i=0;i<11;i++){
           const a=i*2.39+.001*t;
-          dash.add([.142*Math.sin(a),.099+.86*q,.108+.14*Math.cos(a)],[.032,.019,.041],cream);
+          if(size>.04)dash.add([.142*Math.sin(a),.099+.86*amount,.108+.14*Math.cos(a)],[.032,.019,.041],cream);
         }
       }
       dash.commit();
@@ -99431,7 +100041,7 @@ const Chandler=(()=>{
 </script>
 <script>
 'use strict';
-// A screw and oil gate at the edge of the sunflower beds, and the baker's
+// A hand press and pouring bowl by the sunflower beds, and the baker's
 // honey counter. The bun uses the original dough and the baker's own twist.
 const HiveKitchen=(()=>{
   const {T,group,attach,mesh,shade,blob}=Shapes;
@@ -99440,6 +100050,7 @@ const HiveKitchen=(()=>{
   const {cord,shell,jar,waxMat,glintMat}=HoneyWorks;
   const copper='b84d24',gold='f1a744',pine='dd8d47',wood='8b4825',dark='563117',teal='388073',
     cream='ffebba',white='fff4d7',iron='484438',amber='ffa415';
+  const smooth=t=>(t=clamp(t),t*t*(3-2*t));
   const oilMat=new T.MeshPhongMaterial({color:0xf9b711,shininess:71,specular:0xfff8a6,side:T.DoubleSide});
   function leaf(k,x,y,z,s,a){
     k.both.pose([x,y,z],[0,a,0],m=>{
@@ -99517,36 +100128,42 @@ const HiveKitchen=(()=>{
         k.body.ball([r*Math.sin(a),.064-r*.116,r*Math.cos(a)],[.034,.029,.064],j%4?'3d2c20':'b89657',6,[.241,a*.88,.04]);
       }
     });
-    const gate=part(root,k=>{
-      k.steel.block([0,0,0],[.73,.059,.106],iron,.011);
-      k.oak.ball([-.339,.068,0],.106,wood,14);
-    });
     const dish=part(root,k=>{
       k.trim.vase([0,0,0],[[0,0],[.211,0],[.391,.304],[.362,.317],[.19,.048],[0,.044]],copper,28);
       k.trim.ring([0,.316,0],.378,.021,gold,undefined,28);
+      k.trim.arc([[-.32,.246,0],[-.536,.271,0],[-.557,.09,0],[-.267,.094,0]],.039,gold,10,22);
+      k.trim.bar([.293,.267,0],[.412,.348,0],.088,copper,.042,10);
     },[0,.01,.693]);
     const pool=part(dish,k=>k.shiny.ball([0,0,0],[.338,.042,.334],'efaf0b',25));
     const flow=cord(root,oilMat,16),fill=bottle(root,[.711,.012,.579],false);
-    return ({stage,q})=>{
+    let angle=0,previous=0;
+    return ({stage,q,g,b,t,reduced})=>{
       const end=stage==='apiDone'||stage==='apiPlan',power=stage==='pressSeeds'?q:1;
       const draw=end?1:stage==='drawOil'?q:0;
-      const [x,z]=oilGrip(power);
+      if(stage==='pressSeeds')angle=g?.done?g.finishedAngle:b.angle;
+      else if(end||!previous)angle=Math.PI;
+      previous=t;
       crank.position.set(0,API_HEIGHT.pressSeeds,-.348);
-      crank.rotation.y=Math.atan2(z+.348,-x);
+      crank.rotation.y=Math.PI-angle;
       piston.position.set(0,1.061-.31*power,-.348);piston.rotation.y=crank.rotation.y;
       seeds.position.set(0,.842-.195*power,-.35);
-      gate.position.set(-.247+1.104*draw,.508,.175);
       const full=.078+power*.18;
-      const lift=end?0:clamp(draw*3.1);
-      dish.position.set(.298*lift,.01+lift*.951,.693);
-      dish.rotation.z=-lift*.846;
-      dish.visible=!end;
-      pool.visible=power>.084;pool.position.y=full-.184*draw;pool.scale.setScalar((.519+power*.474)*(1-.28*draw));
+      const {pos,tilt,poured}=Apiary.vessel('drawOil',draw);
+      dish.position.set(...pos);
+      dish.rotation.z=-tilt;
+      pool.visible=power>.084&&poured<.998;
+      pool.position.set(.124*poured,full-.175*poured,0);
+      pool.rotation.z=tilt*.57;
+      pool.scale.setScalar((.519+power*.474)*(1-.66*poured));
       if(stage==='drawOil'){
-        const lip=[dish.position.x+.359*Math.cos(lift*.846)+.316*Math.sin(lift*.846),dish.position.y-.359*Math.sin(lift*.846)+.316*Math.cos(lift*.846),.693];
-        flow(draw>.284&&(u=>mix3(lip,[.711,.773,.579],u)),.023);
+        const lip=[dish.position.x+.412*Math.cos(tilt)+.348*Math.sin(tilt),dish.position.y-.412*Math.sin(tilt)+.348*Math.cos(tilt),dish.position.z];
+        const radius=g?.tool===stage ? .035*clamp((draw-.282)*11)*clamp((1-draw)*9) : 0;
+        flow(radius>.0005&&(u=>{
+          const p=mix3(lip,[.711,.773,.579],u*u);
+          p[0]+=(reduced?0:.008*Math.sin(t*.017+u*4))*Math.sin(u*Math.PI);return p;
+        }),radius);
       }else flow(!end&&power>.14&&(u=>[0,.513-u*(.504-full),.694]),.033*power);
-      fill(clamp((draw-.284)/.716));
+      fill(poured);
     };
   }
   function mixing(root,id){
@@ -101692,7 +102309,7 @@ const TeaRoom=(()=>{
     let run,key;
     a.refresh=(f,g,time,active,reduced,site)=>{
       dayMat.opacity=.03+.553*Riverside.dusk.value;
-      const t=reduced?0:time,shown=!active&&(['farm','valley','pier','meadow','woodland','lanternWalk','postboat','willow','ferry','shelter'].includes(site)||!!areas[site]?.pier);
+      const t=reduced?0:time,shown=!active&&(['valley','pier','meadow','woodland','lanternWalk','postboat','willow','ferry','shelter'].includes(site)||!!areas[site]?.pier);
       front(f,t,shown);anchor.visible=active;
       if(!active){if(run){clear(bench);key=run=null;}return;}
       const e=f.evening,b=e.house,window=b.set<3,can=teaCanFit(f),r=currentRoom(f);
@@ -102160,6 +102777,7 @@ const Stations=(()=>{
     a.refresh=(f,g,time,detail,reduced,site)=>{
       const behind=site==='grove',net=orchardNet(f,'apple'),sample=behind&&!f.upgrades.tree;
       const weight=behind&&net.stage==='bendBranch'&&!f.tree.until?net.progress:0;
+      trunk.visible=!f.town||!!f.upgrades.tree||sample;
       trunk.scale.setScalar(f.upgrades.tree||sample?1:.406);
       fruit.visible=!!f.upgrades.tree||sample;
       if(!fruit.visible)return;
@@ -102435,7 +103053,7 @@ const Stations=(()=>{
     return (f,site)=>{
       // The foreground string would cut across the flour shelf in close-up.
       marking.visible=site!=='mill';
-      future.visible=!f.upgrades.bed;stoneWell.visible=!!f.upgrades.well;
+      future.visible=!!f.beds[2]&&!f.upgrades.bed;stoneWell.visible=!!f.upgrades.well;
       stall.visible=!!f.upgrades.stall;flags.visible=!!f.milestone;
       gate.visible=site!=='gate'&&(f.milestone||site==='pier'||site==='valley'||dockSite(site));
       worker.visible=!!f.worker;
@@ -102449,11 +103067,102 @@ const Stations=(()=>{
       }
     };
   }
+  // At map scale the west garden needs a frame and a crop silhouette.
+  // Build its deformable soil and individual plants only on the first visit.
+  function kitchenGarden(anchor,i){
+    let soil,small,crops,shown,key;
+    const detail=group(anchor);
+    function refresh(f,g,time,active,reduced,here,wide){
+      const b=f.beds[i];
+      if(!(anchor.visible=!!b&&(active||i<4||here==='fields'||here==='valley'||here==='slope'||here==='woodland')))return;
+      if(active||i<4&&!wide){
+        detail.visible=true;if(small)small.visible=false;
+        soil??=Soil.make(detail,i);soil.refresh(f,g,time,active,reduced);return;
+      }
+      detail.visible=false;
+      if(!small){
+        small=group(anchor);
+        const deck=workshop(small,810+i);
+        const earth=deck.body;
+        earth.block([0,-.116,0],[2.12,.252,4.21],'735039');
+        // One small baked mesh for the clods, pebbles and furrow shadows.
+        for(const x of [-.47,.47]){
+          earth.block([x,.013,0],[.22,.014,4.08],'593a25');
+          for(const d of [-1,1])earth.block([x+.149*d,.014,0],[.064,.024,4.056],'89603f');
+        }
+        for(let j=0;j<93;j++){
+          const x=earth.rand(-.995,.995),z=earth.rand(-2.024,2.024),r=earth.rand(.015,.074);
+          earth.ball([x,.014,z],[r,.57*r,r*1.15],earth.any(['805034','945932','68412c','905436','533621']),5);
+        }
+        for(const d of [-1,1]){
+          deck.wood.block([1.088*d,-.064,0],[.103,.339,4.37],'e9ce99');
+          deck.wood.block([0,-.064,2.14*d],[2.11,.339,.099],'e9ce99');
+        }
+        deck.finish(false);crops=group(small);
+      }
+      small.visible=true;
+      const next=[b.phase,b.crop,sum(b.seeds),sum(b.picked),b.phase==='grow'?Math.floor(6*growth(f,b,0)):0].join('/');
+      if(key===next)return;
+      key=next;
+      if(shown){crops.remove(shown);shown.geometry.dispose();}
+      const k=new Kit(52+i);
+      ROOTS.forEach(([x,z],j)=>{
+        if(!b.seeds[j]||b.picked[j])return;
+        const h=.116+.582*(b.phase==='grow'?growth(f,b,j):0);
+        const cut=cutCrop(b.crop);
+        if(h>.48&&['beet','carrot','onion'].includes(b.crop))k.ball([x,.027,z],[.117,.089,.115],b.crop==='beet'?'982e4f':b.crop==='onion'?'d6ab5c':'e18123',7);
+        if(h>.42&&b.crop==='flax')k.ball([x,h-.012,z],[.067,.041,.067],'849ced',6);
+        for(let l=0;l<(cut?9:6);l++){
+          const a=l*2.39,dx=.235*Math.cos(a),dz=.235*Math.sin(a);
+          k.blade([x,.018,z],[x+dx,h*(.78+.22*Math.sin(a)),z+dz],cut?.051:.105,
+            cut&&h>.47?'efc356':l%2?'629439':'91b443',.12,true);
+        }
+      });
+      if(k.p.length){shown=k.mesh(Shapes.both,false);crops.add(shown);}else shown=null;
+    }
+    return {refresh,y:(...a)=>soil?.y(...a)??0,impact:(...a)=>soil?.impact(...a),specimen:(...a)=>soil?.specimen(...a)};
+  }
+  // At overview height a workstation is only a few pixels across. These
+  // silhouettes share their real anchors, including the actual moving wheel.
+  function distantYard(scene,areas){
+    const scaled=new Map();
+    function model(id,paint){
+      const k=new Kit(732),a=areas[id].anchor;
+      paint(k);
+      const m=k.mesh(matte,false);
+      m.position.copy(a.position);m.rotation.copy(a.rotation);m.scale.copy(a.scale);
+      scene.add(m);scaled.set(id,m);
+    }
+    model('sheep',k=>{
+      for(const x of [-.54,.54])for(const z of [-.75,.75])k.bar([x,-1.69,z],[x,-.4,z],.161,'674431');
+      k.ball([0,0,0],[1.17,1.08,1.68],'eadcbf',9);
+      k.ball([-.21,.22,-1.48],[.54,.67,.61],'664336',7);
+      for(const d of [-1,1])k.ball([-.21+d*.54,.5,-1.57],[.31,.119,.23],'81604e',6);
+    });
+    model('mill',k=>{
+      k.cylinder([0,-.52,0],1.22,1.02,'946145',1.37);
+      k.cylinder([0,.36,0],1.19,.76,'b3a78c',1.112);
+      k.cylinder([0,.755,0],.42,.09,'72593f');
+      k.bar([0,.78,0],[1.14,.91,.39],.115,'ce8c42');
+      k.bar([1.14,.89,.39],[1.14,1.411,.39],.116,'704126');
+    });
+    model('wash',k=>{
+      k.cylinder([0,-.402,0],1.32,.93,'915528',1.46);
+      k.cylinder([0,.083,0],1.35,.04,'60a3a2');
+      k.ring([0,.114,0],1.416,.079,'e9bb80');
+    });
+    model('mint',k=>{
+      k.block([0,-.111,0],[1.96,.622,2.38],'8b593b');
+      k.block([0,.39,0],[1.89,.574,2.26],'6faba1');
+      for(const z of [-.98,0,.98])k.beam([-.98,.695,z],[.98,.695,z],.087,.093,'e8c585');
+    });
+    return scaled;
+  }
   function create(scene){
     const {rotor}=FarmWorld.yard(scene),areas={},upgrade=carpenter(scene);
-    for(let i=0;i<4;i++){
-      const anchor=group(scene,beds[i]),p=Soil.make(anchor,i);
-      areas[i]={anchor,y:p.y,refresh:p.refresh,impact:p.impact,specimen:p.specimen,pose:[1.98,3.27,.598,59.2],marker:beds[i]};
+    for(let i=0;i<beds.length;i++){
+      const anchor=group(scene,beds[i]),p=kitchenGarden(anchor,i);
+      areas[i]={anchor,y:p.y,refresh:p.refresh,impact:p.impact,specimen:p.specimen,pose:[1.98,3.27,.598,59.2],marker:beds[i],remote:i>=4};
     }
     Object.assign(areas,{wash:trough(scene),mill:quern(scene),tree:orchard(scene),sheep:fold(scene),bakery:Bakery.create(scene)});
     areas.kitchen=SugarKitchen.create(scene,areas.bakery);
@@ -102467,12 +103176,43 @@ const Stations=(()=>{
     const furnishings=MeadowKit.install(scene,areas),pier=Pier.install(scene,areas),timber=Timber.install(scene,areas),bend=Bend.install(scene,areas),apiary=Apiary.install(scene,areas),springs=Springs.install(scene,areas);
     Riverside.install(scene,areas);TeaRoom.install(scene,areas);
     const locate=Willow.locate(areas);
+    const registry=Object.entries(areas),masked=new Map();
     scene.updateMatrixWorld(true);
-    function refresh(f,site,g,time,reduced=false){
-      upgrade(f,site);valley(site,time,reduced);furnishings(f,site);pier(f,site,time,reduced);timber(f,site,time,reduced);bend(f,site,time,reduced);apiary(f,site,time,reduced);springs(f,site,time,reduced);
-      for(const [key,a] of Object.entries(areas)){
+    let distant;
+    function refresh(f,site,g,time,reduced=false,low=false,altitude=0){
+      const overview=site==='valley'&&altitude>=23.5;
+      if(overview)distant??=distantYard(scene,areas);
+      if(distant)for(const [id,m] of distant){
+        m.visible=overview&&installed(f,AT_SITE[id]);
+        if(m.visible&&id==='mint')m.visible=f.glass.stage!=='offer';
+      }
+      for(const [object,was] of masked)object.visible=was;
+      masked.clear();
+      upgrade(f,site);valley(site,time,reduced,low);furnishings(f,site);pier(f,site,time,reduced);timber(f,site,time,reduced);bend(f,site,time,reduced);apiary(f,site,time,reduced);springs(f,site,time,reduced);
+      for(const [key,a] of registry){
         if(key==='mould'&&site!=='mould'||key==='candy'&&site==='mould')continue;
-        a.refresh(f,String(site)===key?g:null,time,String(site)===key,reduced,site);
+        if(overview&&(distant.has(key)||key==='wheel')){
+          conceal(a.anchor);
+          if(key==='wheel'&&!reduced)rotor.rotation.z=-time*(f.drive.run?.00101:.000096);
+          continue;
+        }
+        a.refresh(f,String(site)===key?g:null,time,String(site)===key,reduced,site,overview);
+      }
+      function conceal(o){
+        if(!o||masked.has(o))return;
+        masked.set(o,o.visible);o.visible=false;
+      }
+      if(f.town){
+        for(const [key,id] of Object.entries(AT_SITE)){
+          if(key===site||installed(f,id))continue;
+          if(key==='wheel'&&site==='bank')continue;
+          if(key==='gate'&&f.glass.route)continue;
+          conceal(areas[key]?.anchor);
+        }
+        if(!installed(f,'power')&&site!=='wheel')conceal(rotor.parent);
+        if(site===0||site===1)conceal(areas.gate.anchor);
+        if(site==='pearTree')conceal(areas.plumTree.anchor);
+        if(site==='plumTree')conceal(areas.pearTree.anchor);
       }
     }
     return {areas,refresh,locate};
@@ -102540,15 +103280,18 @@ const FarmView=(()=>{
         }`});
     if(target)lensScene.add(new T.Mesh(new T.PlaneGeometry(2,2),lens));
     function focus(distance,strength=1){settings.distance.value=distance;settings.strength.value=strength;}
-    let optical=!!target,low=false;
-    function lighten(){
-      if(low)return;
-      low=true;
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,CFG.SMALL_DPR));
-      if(target){target.samples=0;target.dispose();}
-      sun.shadow.mapSize.set(1024,1024);
+    let optical=!!target,low=false,mode='auto',redrawShadow=true;
+    function quality(next,adaptive=false){
+      mode=next;
+      const smaller=mode==='eco'||(mode==='auto'&&adaptive);
+      if(smaller===low)return;
+      low=smaller;redrawShadow=true;
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,low?CFG.SMALL_DPR:CFG.CAP_DPR));
+      if(target){target.samples=low?0:samples;target.dispose();}
+      const edge=low?1024:2048;
+      sun.shadow.mapSize.set(edge,edge);
       if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null;}
-      resize();log('event','render.low',renderer.getPixelRatio());
+      resize();log('event','render.'+(low?'light':'full'),renderer.getPixelRatio());
     }
     function resize(){
       width=canvas.clientWidth;height=canvas.clientHeight;
@@ -102597,7 +103340,7 @@ const FarmView=(()=>{
     }
     let stats={};
     function render(shadows=true){
-      renderer.shadowMap.needsUpdate=shadows;
+      renderer.shadowMap.needsUpdate=shadows||redrawShadow;redrawShadow=false;
       if(optical)renderer.setRenderTarget(target);
       renderer.render(scene,camera);stats={...renderer.info.render};
       if(optical){
@@ -102605,7 +103348,7 @@ const FarmView=(()=>{
       }
     }
     resize();
-    return {scene,renderer,render,camera,lighten,get low(){return low;},resize,shadow,pose,screen,ground,local,project,sun,fill,focus,settings,
+    return {scene,renderer,render,camera,quality,lighten(){if(mode==='auto')quality(mode,true);},get low(){return low;},resize,shadow,pose,screen,ground,local,project,sun,fill,focus,settings,
       get stats(){return stats;}, optics(enabled){optical=enabled&&!!target;},
       get width(){return width;},get height(){return height;},get aspect(){return ar;}};
   }
@@ -102699,11 +103442,40 @@ const FarmView=(()=>{
       rig.scene.fog.density=.0105/Math.max(1,y/13.6);
       rig.pose(x,y,z,theta,vFov,yaw);rig.focus(depth,1);rig.shadow(sx,sz,span);
     }
+    let free=false,bookmark=null,revision=0;
+    function remember(){bookmark=free?current.slice():null;return !!bookmark;}
+    function restore(time){
+      if(!bookmark)return false;
+      go('valley',time);to=bookmark.slice();free=true;revision++;bookmark=null;
+      if(!flight){current=to.slice();apply(to);}
+      return true;
+    }
+    function roam(row){
+      if(site!=='valley'||flight)return;
+      free=true;revision++;
+      current=row.slice();apply(current);lastShadow=-Infinity;
+    }
+    function slide(start,end,zoom=1){
+      if(!free)return;
+      const under=rig.ground(...start),p=current;
+      if(!under)return;
+      const height=clamp(p[1]/zoom,9.45,49),far=clamp((height-11)/38);
+      const pitch=mix(.88,1.068,far),fov=mix(56.7,67,far),reach=height/Math.tan(pitch);
+      const center=rig.ground(rig.width/2,rig.height/2)||[p[5],p[6]];
+      const row=[center[0],height,center[1]+reach,pitch,fov,center[0],center[1],Math.max(9.8,height*.709),height/Math.sin(pitch)+3.3,0];
+      apply(row);
+      const after=rig.ground(...end);
+      if(!after){apply(current);return;}
+      const x=clamp(center[0]+under[0]-after[0],-17.5+14.2*far,16.9-14.2*far);
+      const z=clamp(center[1]+under[1]-after[1],-20+17*far,19.5-16*far);
+      row[0]=row[5]=x;row[6]=z;row[2]=z+reach;
+      roam(row);
+    }
     function go(next,time,instant=false){
       if(next!=='farm'&&!areas[next])return false;
       if(flight)log('fx.end','camera','interrupt');
       effects.close();guide.set(null,null);
-      site=next;lastShadow=-Infinity;from=current.slice();to=pose(site);began=time;tool=null;
+      free=false;site=next;lastShadow=-Infinity;from=current.slice();to=pose(site);began=time;tool=null;
       duration=instant||reduced?0:CFG.CAMERA_MS;flight=duration>0;
       if(from[9]!==to[9])duration*=1.53;
       else if(to[9])duration*=.68;
@@ -102716,7 +103488,9 @@ const FarmView=(()=>{
       if(areas[site]&&!flight)effects.choose(site,areas[site],t,f,time,reduced);
     }
     function refresh(f,t,g,time,hint,cursor,sprout,preview=null){
-      const shadows=flight||g!=null||lastShadow<time-133||tool!==t||effects.busy||lastPreview!==preview;
+      const moving=flight||g!=null||effects.busy;
+      const cadence=rig.low?(moving?75:620):moving?32:255;
+      const shadows=lastShadow<time-cadence||tool!==t||lastPreview!==preview;
       rig.portable=!!areas[site]?.pier;ambience(f,site,time,reduced);
       lastPreview=preview;
       if(flight){
@@ -102741,8 +103515,8 @@ const FarmView=(()=>{
       if(preview&&site==='farm'){
         const beds=preview==='bed'?[...f.beds.slice(0,3),sampleBed]:f.beds;
         const upgrades={...f.upgrades,[preview]:true};
-        world.refresh({...f,beds,upgrades},site,null,time,reduced);
-      }else world.refresh(f,site,g,time,reduced);
+        world.refresh({...f,beds,upgrades},site,null,time,reduced,rig.low);
+      }else world.refresh(f,site,g,time,reduced,rig.low,current[1]);
       const area=areas[site];
       if(area&&!flight){
         if(!g)select(f,t,time);
@@ -102786,7 +103560,8 @@ const FarmView=(()=>{
       return nearest;
     }
     apply(yard);
-    return {rig,world,areas,effects,go,select,refresh,pick,local,project,
+    return {rig,world,areas,effects,go,select,refresh,pick,local,project,remember,restore,roam,slide,
+      get row(){return current.slice();},get roaming(){return free;},get revision(){return revision;},
       get site(){return site;},get busy(){return flight||effects.busy||guide.moving;},get flight(){return flight;},
       resize(){if(canvas.clientWidth&&canvas.clientHeight){rig.resize();apply(current);}}};
   }
@@ -103174,7 +103949,9 @@ const PantryUI=({pic,icon,face,btn,coins,line,action,names,cropTarget,progressDo
         return pic(subId,21)+' '+Math.min(count,bins[subId].free)+'/'+count+(deficit?' · Need '+deficit:'');
       }).join(' '):'';
       const rule=(bottom?bottom+' · ':'')+(b.free>=qty?'Ready':miss?(sub||'Need '+miss):'Covered');
-      return actionRow(k,label(k),rule,'read:'+k+':from','<b>'+Math.min(qty,b.free)+' / '+qty+'</b>');
+      const find=f.town&&b.free<qty;
+      return actionRow(k,label(k),rule,find?'find:'+k+':'+qty:'read:'+k+':from',
+        '<b>'+Math.min(qty,b.free)+' / '+qty+'</b>'+(find?Homestead.magnify:''));
     }).join('');
     const value=Object.keys(needs).every(k=>GOODS[k])?'<div class="summary">Ingredients if sold '+coins(valueOfGoods(f,needs))+'</div>':'';
     const fruit=SWAPPABLE.includes(id)?'<div class="paperTabs fruitOptions">'+FRUIT.map(k=>position('source:'+id+':'+k,
@@ -103359,10 +104136,19 @@ const ValleyUI=(()=>{
     ]
   };
   function pick(site,rig,x,y){
+    if(site==='fields'||site==='valley'){
+      const point=rig.ground(x,y,0);
+      if(point)for(let i=site==='fields'?4:0;i<FarmWorld.beds.length;i++){
+        const [x,,z]=FarmWorld.beds[i];
+        if(Math.abs(x-point[0])<1.17&&Math.abs(z-point[1])<2.2)return site==='valley'&&rig.camera.position.y>24.5?(i<4?'farm':'fields'):i;
+      }
+      if(site==='fields')return null;
+    }
     if(site==='valley'){
       const point=rig.ground(x,y,.91);
       if(point){
         const [u,v]=point;
+        if(u< -5.24&&u> -19&&v>2.42&&v<13.7)return 'fields';
         if(v< -14.3&&v> -22.67&&u> -11.48&&u< -2.694)return 'springs';
         if(v< -6.72&&v> -14.095&&u< -8.129&&u> -17.9)return 'apiary';
         if(v>9.8&&v<22.44&&(u>11.134||u>7.451&&v>14.847))return 'quarry';
@@ -103540,7 +104326,7 @@ const ValleyUI=(()=>{
     }
     return {hub,work,mouldTabs,sources};
   }
-  return {create,pick,home,art};
+  return {create,pick,home,art,places};
 })();
 
 </script>
@@ -104191,14 +104977,14 @@ const ApiaryUI=(()=>{
       if(t==='buffSign')return progressDock(cue,chip('returnBalm','Take back'),w.buff);
       if(s==='flowers'){
         const target=w.flow.target,menu=slots(BLOOMS.map((name,i)=>tab('apiRow:'+i,swatch(i)+name,target===i)).join(''));
-        const label=target===w.row?BLOOMS[w.row]+' honey':cue;
+        const label=target===w.row?BLOOMS[w.row]+' honey':cue+' · '+BLOOMS[target];
         return menu+progressDock(label,chip('site:hive',pic('honey',24)+'Hive',true),w.flow,target!==w.row);
       }
       const b=w.jobs[s],id=b?.id||w.choice[s],n=b?.n||portions(f,id),site=API_SITE[id];
       if(!b){
         if(rawApi(id)){
           const honey=id==='honey',open=!honey||apiHive(f),ready=recipeLimit(f,id);
-          const title=!open?'Build a hive':honey?ready?ready+' frames · '+BLOOMS[w.row]:'Filling combs':ready?'Rub seeds free':'Ripening';
+          const title=!open?'Build a hive':honey?ready?ready+' frames · '+BLOOMS[w.row]:'Filling combs':ready?'Tap the sunflowers':'Ripening';
           const buy=!open?chip('hiveShop','Build '+coins(CFG.HIVE_PRICE),true):
             ready?chip('apiStart:'+id,honey?'Lift frame':'Gather ×3',true):chip(honey?'site:chandler':'site:oilpress',honey?'Candles':'Oil press',true);
           const tops=honey?chip('site:flowers',pic('flowers',23)+'Flowers')+chip('site:chandler',pic('candle',22)+'Candles'):
@@ -104689,6 +105475,505 @@ const EveningUI=(()=>{
 </script>
 <script>
 'use strict';
+// A drag leaves a named viewpoint without changing its projection first.
+// Touches on a sign still pan, while a short tap opens that exact sign.
+const CountryMap=(()=>{
+  const accepts=site=>site==='farm'||VISTAS.includes(site);
+  const district=id=>typeof id==='number'&&id>=4?'fields':ValleyUI.home(id)||'farm';
+  function controls({frame,canvas,view,scene,opened,enter,redraw,visit,click}){
+    const touches=new Map();
+    let moving=false,first=null,suppress=0;
+    const here=e=>{const r=canvas.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top];};
+    const pair=()=>{
+      const [a,b]=touches.values();
+      return b?{center:between(a,b,.5),span:Math.max(14,dist(a,b))}:{center:a,span:0};
+    };
+    function start(){
+      if(moving)return;
+      moving=true;frame.classList.add('panning');
+      const pose=view.row;
+      if(scene()!=='valley')enter();
+      view.roam(pose);
+    }
+    function finish(){
+      frame.classList.remove('panning');
+      if(moving)suppress=performance.now()+240;
+      first=null;moving=false;touches.clear();redraw();
+    }
+    function down(e){
+      if(!accepts(scene())||opened()||view.flight||e.button!==0||touches.size>=2)return;
+      const pin=e.target.closest('button.marker,button[data-map]');
+      if(e.target!==canvas&&!pin)return;
+      e.stopPropagation();e.preventDefault();
+      SFX.init();
+      const p=here(e);
+      if(!touches.size)first={p,act:pin?.dataset.act};
+      touches.set(e.pointerId,p);
+      try{frame.setPointerCapture(e.pointerId);}catch{}
+      if(touches.size===2)start();
+    }
+    function move(e){
+      if(!touches.has(e.pointerId))return;
+      e.preventDefault();e.stopPropagation();
+      if(opened()||!accepts(scene())){finish();return;}
+      const old=pair(),p=here(e);
+      if(!moving&&dist(first.p,p)<9)return;
+      start();touches.set(e.pointerId,p);
+      const next=pair();
+      view.slide(old.center,next.center,old.span?next.span/old.span:1);redraw();
+    }
+    function up(e){
+      if(!touches.has(e.pointerId))return;
+      e.stopPropagation();
+      const tapped=!moving&&e.type==='pointerup'&&first&&dist(here(e),first.p)<10&&first;
+      touches.delete(e.pointerId);
+      if(touches.size)return;
+      finish();
+      if(!tapped)return;
+      suppress=performance.now()+180;
+      if(tapped.act)click(tapped.act);
+      else{
+        const target=view.pick(...tapped.p);
+        if(target!=null){SFX.ui();visit(target);}
+      }
+    }
+    function zoom(ratio,at=[view.rig.width*.5,view.rig.height*.5]){
+      if(!accepts(scene())||opened()||view.flight)return;
+      start();view.slide(at,at,ratio);finish();
+    }
+    frame.addEventListener('pointerdown',down,true);
+    frame.addEventListener('pointermove',move,true);
+    for(const ev of ['pointerup','pointercancel','lostpointercapture'])frame.addEventListener(ev,up,true);
+    frame.addEventListener('click',e=>{
+      if(performance.now()<suppress&&(e.target===canvas||e.target.closest('.marker'))&&e.detail)e.stopImmediatePropagation();
+    },true);
+    frame.addEventListener('wheel',e=>{
+      if(opened()||!accepts(scene())||e.target.closest('#dev-panel'))return;
+      e.preventDefault();zoom(Math.exp(clamp(-e.deltaY*.002,-.28,.28)),here(e));
+    },{passive:false});
+    window.addEventListener('blur',()=>{if(touches.size)finish();});
+    return {zoom,get moving(){return moving;}};
+  }
+  const short={farm:'Yard',fields:'Gardens',bank:'Bakery',slope:'Orchard',meadow:'Meadow',pier:'Pier',woodland:'Woods',quarry:'Bend',springs:'Springs',apiary:'Apiary',valley:'Valley'};
+  const signs={farm:'farm',fields:'shovel',bank:'bread',slope:'apple',meadow:'rug',pier:'ferry',woodland:'log',quarry:'jug',apiary:'honey',springs:'lemon'};
+  function labels(f,site,{btn,pic,icon,view,names}){
+    const {rig}=view,level=reputation(f).level,free=view.roaming;
+    const map=site==='valley'&&(!free||rig.camera.position.y>=24.5);
+    const places=ValleyUI.places;
+    const points=[],seen=new Set(),occupied=[];
+    const send=(id,title,art,point,cmd,priority=0,highlight=false,mode='')=>{
+      if(seen.has(id)||!point)return;
+      const [x,y,z]=rig.screen(...point);
+      if(z>=1||z<=-1||x< -12||x>rig.width+12||y<62||y>rig.height-70)return;
+      points.push({id,title,art,x,y,cmd,priority,highlight,mode});seen.add(id);
+    };
+    const plan=f.town.project,focus=lot(f,plan)?.site;
+    const next=productGoal(f.pinned)?goalStep(f)[0]:focus;
+    if(map){
+      for(const [id,p] of Object.entries(Valley.plots)){
+        const active=DISTRICTS[id]<=level||id==='fields'&&fieldCount(f)>4;
+        if(!active&&DISTRICTS[id]>level+1)continue;
+        const hot=next!=null&&district(next)===id;
+        send(id,short[id]+(active?'':' · '+DISTRICTS[id]),signs[id],p,'site:'+id,hot?4:active?2:0,hot,active?'':'muted');
+      }
+    }else{
+      const groups=free?Object.keys(Valley.plots):[site];
+      for(const group of groups){
+        if(DISTRICTS[group]>level)continue;
+        if(group==='fields'||group==='farm'){
+          f.beds.forEach((b,i)=>{
+            if(!b||(group==='farm')!==(i<4))return;
+            const job=hiredAt(f,i),ready=mature(f,b);
+            send(i,job?'Busy':ready?'Pick':b.crop?CROPS[b.crop].name:'Bed '+(i+1),job?'glove':b.crop||'shovel',FarmWorld.beds[i],'site:'+i,3,!!ready);
+          });
+          const lot=nextLand(f);
+          if(lot&&lot.level<=level&&((lot.site<4)===(group==='farm')))send('land','+ '+lot.price,'coin',FarmWorld.beds[lot.site],'plot:land',3,true);
+        }
+        const items=group==='farm'?[['wash','Wash','drop'],['mill','Mill','sack'],['wheel','Wheel','gears'],['tree','Apple','apple'],['gate','Theo','crate'],['mint','Mint','mint'],['sheep','Sheep','sheep']]:places[group]||[];
+        for(const [id,title,art,p] of items){
+          if(own(DISTRICTS,id)||id==='farm'||id==='candy'&&f.orchard.mould&&seen.has('mould'))continue;
+          if(!roofReady(f)&&['trellis','planter','airer'].includes(id))continue;
+          const slot=AT_SITE[id],project=slot&&!installed(f,slot);
+          if(project&&(requirement(f,slot)||lot(f,slot).site!==id))continue;
+          const out=id==='candy'&&f.orchard.mould?'mould':id,hot=out===next;
+          const working=hiredAt(f,out);
+          send(out,project?'+ '+title:working?'Busy':title,working?'glove':art,p||view.areas[out]?.marker,
+            project?'plot:'+slot:'site:'+out,hot?8:project?1:3,hot||!!working,project?'proposed':'');
+        }
+      }
+    }
+    points.sort((a,b)=>b.priority-a.priority);
+    const tags=points.map(({id,title,art,x,y,cmd,highlight,mode})=>{
+      const half=site==='fields'?Math.min(43,rig.width*.109):Math.min(77,23+title.length*3.48);
+      const left=clamp(x,half+6,rig.width-half-6);
+      const top=clamp(y-(map?4:20),112,rig.height-127);
+      let place=0;
+      for(const dy of [0,-41,41,-78,78,108,-108]){
+        const py=top+dy;
+        if(py<94||py>rig.height-119||occupied.some(p=>Math.abs(p.y-py)<40&&Math.abs(p.x-left)<p.w+half+4))continue;
+        place=py;break;
+      }
+      if(!place&&!map&&!free)place=top;
+      if(!place)return '';
+      occupied.push({x:left,y:place,w:half});
+      return btn(cmd,(id==='farm'?icon('barn',21):pic(art,map?27:23))+title,'marker atlas-pin '+mode+(highlight?' bright':''),
+        'data-map style="left:'+left+'px;top:'+place+'px"');
+    });
+    if(site==='fields')tags.push(btn('batchFields','Garden tools','chip group-garden'));
+    return tags.join('');
+  }
+  return {controls,accepts,district,short,labels};
+})();
+
+</script>
+<script>
+'use strict';
+// A single set of controls shared by the garden, the valley and worktables.
+// Labels and prices are made from the same inventory and tickets as the solver.
+const Homestead=(()=>{
+  const sheets={plot:'Build here',helpers:'Farm helpers',delegate:'Give a job',sources:'Find supplies',
+    cellar:'Cool cellar',batchFields:'Garden tools',reputation:'Farm level',territory:'Explore the valley',
+    fields:'West gardens',cancelWork:'Take over?',newSupplies:'Buy supplies?',timetable:'My farm'};
+  const time=ms=>{
+    const secs=Math.max(0,Math.ceil(ms/1000)),minutes=Math.floor(secs/60);
+    return minutes>=60?Math.floor(minutes/60)+'h '+String(minutes%60).padStart(2,'0')+'m':
+      minutes?minutes+'m '+String(secs%60).padStart(2,'0')+'s':secs+'s';
+  };
+  const timeTag=(f,until)=>'<span class="farm-time" data-until="'+until+'">'+time(until-f.now)+'</span>';
+  const magnify='<svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8"><circle cx="10" cy="10" r="6.8"/><path d="M15 15l6 6" stroke-linecap="round"/></svg>';
+  const aliases={glove:'hand',drop:'can',sack:'flour',shovel:'bed',wheel:'gears',farm:'tree',well:'can'};
+  const place=(site,names)=>typeof site==='number'?'Bed '+(1+site):names[site]||'Yard';
+  const pause=(f,s)=>hiredAt(f,s)||(['grove','tree'].includes(s)?hiredAt(f,s==='tree'?'grove':'tree'):null);
+  function create(kit){
+    const {view,btn,pic,icon,face,coins,row,line,names,cropTarget,action}=kit;
+    const art=(id,n=34)=>pic(aliases[id]||id,n);
+    const arrow=icon('go',16),tick=icon('check',16),plus=icon('plus',17);
+    const off=ok=>ok?'':'disabled';
+    const button=(cmd,title,cls='soft',ok=true)=>btn(cmd,title,cls,off(ok));
+    const keyline=(cmd,head,body,aside='',cls='')=>btn(cmd,head+'<span class="copy">'+body+'</span>'+aside,'homeline '+cls);
+    const title=k=>place(k,names);
+    const ask=(id,n,what='Find')=>btn('find:'+id+':'+n,magnify+what,'source-link','aria-label="Find '+CATALOG[id].name+'"');
+    const costs=(f,cost)=>Object.entries(cost||{}).map(([id,n])=>row(art(id,34),
+      line(CATALOG[id].name,Math.min(f.stock[id]||0,n)+' of '+n+' in pantry'),
+      (f.stock[id]||0)<n?ask(id,n):tick,'quiet')).join('');
+    const stat=f=>{
+      const {level,marks,next,base}=reputation(f),q=next?(marks-base)/(next-base):1;
+      return '<div class="rank-line"><b>Level '+level+'</b><span class="rank-track"><i style="width:'+100*q+'%"></i></span>'+
+        (next?'<small>'+marks+' / '+next+'</small>':tick)+'</div>';
+    };
+    function workforce(f){
+      const t=f.town,free=t.helpers-t.work.length;
+      return keyline('helpers',art('hand',38),line('Helpers',t.helpers?free+' of '+t.helpers+' free · '+crewLimit(f)+' jobs per queue':'A whole job, from start to pantry'),
+        t.helpers?arrow:coins(ESTATE.hires[0]));
+    }
+    function projects(f){
+      const level=reputation(f).level,options=[nextLand(f),...Object.values(BUILDINGS)].filter(x=>x&&!installed(f,x.id));
+      const ready=options.filter(item=>!requirement(f,item.id)).sort((a,b)=>a.level-b.level||a.price-b.price);
+      const later=options.filter(item=>requirement(f,item.id)&&item.level<=level+1&&
+        (!item.source||f.town.seen[item.source]||f.stock[item.source])&&(item.id!=='power'||powerKnown(f)));
+      const build=item=>{
+        const why=requirement(f,item.id),held=f.town.project===item.id;
+        const label=why||(item.need?Object.entries(item.need).map(([id,n])=>n+' '+CATALOG[id].name.toLowerCase()).join(' · '):item.why||item.desc);
+        return keyline('plot:'+item.id,art(item.icon,43),line(item.name,label),held?icon('bookmark',19):coins(item.price),why?'later':'');
+      };
+      return stat(f)+(level>=2?workforce(f):'')+
+        (fieldCount(f)>=5?keyline('batchFields',art('bed',40),line('Garden tools','Plant or water beds together'),arrow):'')+
+        (installed(f,'pantryRack')?keyline('cellar',art('cheese'),line('Cool cellar','One resting shelf'),arrow):'')+
+        (ready.length?'<h3>Ready to build</h3>'+ready.map(build).join(''):'')+
+        (later.length?'<h3>Coming up</h3>'+later.map(build).join(''):'')+
+        (!options.length?'<p>Your farm is fully built. Try a new recipe or set a table for your guests.</p>':'');
+    }
+    function plot(f,key){
+      const q=lot(f,key);
+      if(!q||installed(f,key))return [projects(f),''];
+      const poor=f.coins<q.price,complete=available(f,q.need||{}),why=requirement(f,key),pinned=f.town.project===key;
+      const wheel=key==='power',known=powerKnown(f);
+      const summary=wheel?(known?'Run a batch while you farm. Choose a tool, pull its belt onto the wheel, then slide the water gate open.':
+        'First grind one measure by hand. The wheel can then turn 12 wheat into 12 flour in about a minute.'):q.why||q.desc;
+      const task=wheel&&!known?(f.stock.wheat||installed(f,'mill')?'mill':'wheat'):q.source;
+      const target=task==='mill'?'site:mill':'find:'+task+':1';
+      const source=why&&task?keyline(target,art(task==='mill'?'flour':task),line(why,'Show the first step'),arrow):'';
+      const prep=CountryMap.short[CountryMap.district(q.site)];
+      const need=Object.entries(q.need||{}).find(([id,n])=>f.stock[id]<n);
+      const primary=why?button('reputation','Level '+q.level,'buy'):need?
+        button('find:'+need[0]+':'+need[1],magnify+' Find '+CATALOG[need[0]].name,'buy'):
+        poor?button('orders','Earn '+coins(q.price-f.coins),'buy'):button('construct:'+key,'Build '+coins(q.price),'buy');
+      const availableNow=!why;
+      return ['<div class="build-card">'+art(q.icon,68)+'<div>'+line(q.name,prep+' · Level '+q.level)+'</div>'+coins(q.price)+'</div>'+
+        '<p>'+summary+'</p>'+source+(!source&&why?'<p>Available at '+why.toLowerCase()+'</p>':'')+costs(f,q.need)+
+        '<div class="quick amount-line">Balance '+coins(f.coins)+'</div>'+
+        (wheel&&known?'<p>One belt runs one station. Other stations stay free for hand work.</p>':''),
+        button('shop',icon('back',15),'soft')+(availableNow?button('markLot:'+key,icon('bookmark',17)+(pinned?'Unpin':'Pin')):'')+
+        (why&&task?button(target,'Get started','buy'):primary)];
+    }
+    function find(f,{id,n=1,back}){
+      if(!productGoal(id))return ['<p>Open the recipe book to see the ingredients.</p>',btn('library','Book','buy')];
+      const q=CATALOG[id],missing=Math.max(0,n-(f.stock[id]||0)),amount=Math.max(1,missing);
+      const site=own(CROPS,id)?cropTarget(f,id):q.site;
+      const ownSite=site==='cellar'?'cellar':'site:'+(site===-1?'farm':site);
+      const command=own(CROPS,id)&&site>=0?'plantHere:'+site+':'+id:own(RECIPES,id)?'produce:'+id:ownSite;
+      const need=ingredients(id,Math.ceil(amount/woodOutput(id)),f);
+      const made=Object.entries(need).map(([k,count])=>count+' '+CATALOG[k].name.toLowerCase()).join(' · ');
+      const vendor=SUPPLIERS[id],trade=FREIGHT[id],available=pantry(f)[id];
+      const age=ESTATE.cellars[id];
+      let body='<div class="build-card">'+art(id,57)+line(q.name,missing?'Need '+missing+' more':'Already in the pantry')+'<b>'+(f.stock[id]||0)+' / '+n+'</b></div>';
+      if(available.incoming)body+=keyline('helpers',art('hand'),line(available.incoming+' in progress','Check active jobs'),arrow);
+      if(!trade||own(RECIPES,id)){
+        const text=own(CROPS,id)?(site<0?'Choose a bed':title(site)):age?age.hours+'h in the cellar':made||title(site);
+        body+=keyline(command,art(id),line(own(CROPS,id)?'Grow':own(RECIPES,id)?'Make at '+title(site):'Collect',text),arrow);
+        if(made)body+='<div class="subcost">'+costs(f,need)+'</div>';
+      }
+      if(vendor)body+=keyline('purchase:'+id+':'+amount,art('coin'),line('Buy '+amount+' from '+(vendor.shop||'the workshop'),vendor.buy+' coins each'),coins(vendor.buy*amount));
+      if(trade){
+        const runs=Math.ceil(amount/trade.qty);
+        body+=keyline('manifest:'+id,art('ferry'),line('Trade for '+runs*trade.qty+' · '+trade.route,
+          Object.entries(trade.need).map(([k,v])=>runs*v+' '+CATALOG[k].name.toLowerCase()).join(' · ')+(runs>1?' · '+runs+' trips':'')),arrow);
+      }
+      return [body,button('supplyBack',icon('back',16)+'Back')+button('card:'+id,icon('book',18)+'Details','buy')];
+    }
+    function purchase(f,{id,n}){
+      const price=SUPPLIERS[id].buy*n;
+      return [row(art(id,52),line(CATALOG[id].name+' × '+n,'Into your pantry'),coins(price))+
+        '<div class="quick amount-line">Balance '+coins(f.coins)+'</div>',button('supplyBack','Back')+
+        (price>f.coins?button('orders','Orders','buy'):button('supplyBuy:'+id+':'+n,'Pay '+coins(price),'buy'))];
+    }
+    function rank(f,key){
+      const r=reputation(f),lvl=key&&DISTRICTS[key];
+      const bars=ESTATE.queues.map(([level,capacity])=>keyline('helpers',art('hand',29),line('Level '+(capacity===1?ESTATE.benches[0]:level),capacity===1?'Hire your first helper':capacity+' jobs on one object'),(capacity===1?ESTATE.benches[0]:level)<=r.level?tick:'')).join('');
+      return [stat(f)+(lvl?'<p>'+CountryMap.short[key]+' opens at level '+lvl+'.</p>':'')+
+        '<p>Earn 4 stars per order, 1 per 20 coins earned and 2 per new building. Your first twelve harvests earn 2 each.</p>'+
+        '<h3>Work queues</h3>'+bars+'<h3>Places</h3>'+
+        Object.entries(DISTRICTS).filter(([id])=>id!=='valley').map(([id,n])=>keyline('site:'+id,art(CountryMapSigns(id),28),
+          line(CountryMap.short[id],'Level '+n),n<=r.level?arrow:'')).join(''),
+        button('orders','Orders')+button('shop','Build','buy')];
+    }
+    const CountryMapSigns=id=>({farm:'carrot',fields:'bed',bank:'bread',apiary:'honey',pier:'ferry',springs:'lemon',quarry:'jug',woodland:'log',meadow:'rug',slope:'apple'})[id];
+
+    const ticketLine=(f,s,t,i)=>keyline('inspectJob:'+s+':'+i,art(t.output||'hoe',38),
+      line((i+1)+'. '+jobName(t.output||t.id)+(t.count>1?' ×'+t.count:''),
+        i?'Queued · '+time(t.ms):'At work · '+timeTag(f,t.until)),icon('close',17));
+    const clockrow=(f,row)=>keyline('delegate:'+row.site,art(row.list[0].output||'hoe',40),
+      line(title(row.site)+' · '+jobName(row.list[0].output||row.list[0].id),timeTag(f,row.list[0].until)+' left · '+row.list.length+' in queue'),arrow);
+    function helpers(f){
+      const t=f.town,h=helperCost(f),free=t.helpers-t.work.length,r=reputation(f);
+      const next=ESTATE.queues.find(([level])=>level>r.level);
+      const intro='<div class="build-card">'+art('hand',56)+line(t.helpers?free+' of '+t.helpers+' free':'Lend a hand','One helper per station · no wages')+'</div>';
+      const hired=h&&r.level<h.level?'Hire at level '+h.level:h?'Hire helper '+(t.helpers+1):'All five hired';
+      const pay=h?keyline('recruit',art('coin',28),line(hired,'Permanent · paid once'),coins(h.price),'offer'):'';
+      const beds=f.beds.map((b,i)=>!b||hiredAt(f,i)?'':keyline('delegate:'+i,art(b.crop||'hoe',29),
+        line('Bed '+(i+1),b.phase==='grow'?CROPS[b.crop].name+' · finish harvest':'Prepare, plant and harvest'),arrow)).join('');
+      const benches=[...new Set(['mill','bakery','kitchen','tree','pearTree','plumTree','sheep','cow','coop',
+        ...Object.keys(FRUIT_MENU),...Object.keys(MEADOW_MENU),...Object.keys(API_MENU),...Object.keys(WOOD_MENU),...Object.keys(BEND_MENU),'candy'])];
+      const jobs=benches.filter(s=>!pause(f,s)&&!offLimits(f,s)&&crewMenu(f,s).length)
+        .map(s=>keyline('delegate:'+s,art(crewMenu(f,s)[0],29),line(title(s),jobName(crewMenu(f,s)[0])),arrow)).join('');
+      const history=t.receipts.slice(0,6).map(q=>row(art(q.id==='prepare'?'hoe':q.id,28),line(jobName(q.id),title(q.site)),q.count?'+'+q.count:tick,'quiet')).join('');
+      return [intro+'<p>Helpers deliver to the pantry, even while you’re away. You can work elsewhere. Choose the next job on the same station.</p>'+
+        t.work.map(w=>clockrow(f,w)).join('')+pay+(next?'<p>Level '+next[0]+' opens '+next[1]+' jobs in a queue.</p>':'')+
+        (history?'<h3>Delivered</h3>'+history:'')+(t.helpers?'<h3>Give a job</h3>'+beds+jobs:''),
+        button('close','Back','buy')];
+    }
+    function delegate(f,site){
+      const t=f.town,row=pause(f,site),jobs=row?.list||[],cap=crewLimit(f),free=t.helpers-t.work.length,h=helperCost(f);
+      const lines=jobs.map((x,i)=>ticketLine(f,site,x,i)).join('');
+      const intro='<div class="build-card">'+art(typeof site==='number'?'bed':'hand',45)+
+        line(title(site),jobs.length?jobs.length+' / '+cap+' jobs · '+timeTag(f,jobs.at(-1).until)+' total':free+' of '+t.helpers+' free')+'</div>';
+      const next=ESTATE.queues.find(([lvl])=>lvl>reputation(f).level);
+      const hire=h&&reputation(f).level>=h.level?button('recruit','Hire '+coins(h.price),'buy',f.coins>=h.price):'';
+      const blocked=!jobs.length&&crewConflict(f,site);
+      const full=cap<=jobs.length||jobs[0]?.id==='prepare';
+      const head=!jobs.length?blocked?'Finish the current job first.':free?'Choose a whole job. Ingredients are set aside now.':'Hire a helper once or wait for a free one.':full?
+        'Queue full.'+(next?' At level '+next[0]+' you can queue '+next[1]+'.':''):'Add another job on this station.';
+      const menu=blocked||full?'':crewMenu(f,site,!!jobs.length).flatMap(id=>id==='flour'?[1,6,12].map(n=>[id,n]):[[id,1]]).map(([id,n])=>{
+        const q=crewQuote(f,site,id,jobs.length,n);
+        if(!q)return '';
+        const fee=q.fee?coins(q.fee):'';
+        const raw=Object.entries(q.cost).map(([k,v])=>art(k,19)+v).join(' ');
+        const need=Object.entries(q.cost).find(([k,v])=>f.stock[k]<v);
+        const info=time(q.ms)+' · '+(raw||fee||(id==='prepare'?'To planting':id==='harvest'?'Finish this bed':'All steps'));
+        const outcome=jobName(q.output||id)+(q.count>1?' ×'+q.count:'')+(q.extra.wax?' + wax':'');
+        const cmd=need?'find:'+need[0]+':'+need[1]:'give:'+site+':'+id+':'+n;
+        const can=need||((free>0||jobs.length)&&f.coins>=q.fee);
+        return btn(cmd,art(q.output||'hoe',34)+'<span class="copy">'+line(outcome,info)+'</span>'+
+          (need?magnify:jobs.length?plus:'Assign'),'homeline'+(!need?' assign-line':''),off(can));
+      }).join('');
+      return [intro+lines+'<p>'+head+'</p>'+menu,
+        button('helpers','Helpers')+(row?button('inspectJob:'+site+':0','Take over','buy'):!free&&hire?hire:button('site:'+site,'Do myself','buy'))];
+    }
+    function recruit(f){
+      const h=helperCost(f);
+      if(!h)return helpers(f);
+      const n=f.town.helpers+1,can=reputation(f).level>=h.level;
+      return [row(art('hand',47),line('Helper '+n,'One permanent pair of hands'),coins(h.price))+
+        '<p>Assign a bed for 45 min or have 12 grain milled in 20 min. The work continues after you leave. No extra fee.</p>'+
+        '<div class="quick amount-line">Balance '+coins(f.coins)+'</div>',button('helpers','Back')+
+        (!can?button('reputation','Level '+h.level,'buy'):f.coins<h.price?button('orders','Orders','buy'):button('hire','Hire '+coins(h.price),'buy'))];
+    }
+    function cancel(f,{site,index}){
+      const t=hiredAt(f,site)?.list[index];if(!t)return helpers(f);
+      return ['<p>'+(index?'Remove '+jobName(t.output||t.id)+' from the queue?':'Free '+title(site)+' and stop its queue?')+
+        ' Unused ingredients and seed costs come back. Delivered items stay in your pantry.</p>',
+        button('delegate:'+site,'Keep working')+button('stop:'+site+':'+index,index?'Remove':'Take over','buy')];
+    }
+    function cellar(f){
+      if(!installed(f,'pantryRack'))return plot(f,'pantryRack');
+      const q=f.town.cellar;
+      if(q)return [row(art(q.id,50),line(jobName(q.id),timeTag(f,q.until)+' to your pantry'),coins(GOODS[q.id].price))+
+        '<p>The cellar takes care of this batch. No helper is needed. Stop to take the ingredient back.</p>',
+        button('stopAge','Take back')+button('close','Leave to rest','buy')];
+      const choices=Object.entries(ESTATE.cellars).map(([id,r])=>keyline(f.stock[r.base]?'age:'+id:'find:'+r.base+':1',art(r.base,46),
+        line(r.name,'1 '+GOODS[r.base].name.toLowerCase()+' · '+r.hours+'h · '+coins(r.price)),f.stock[r.base]?'Start':magnify)).join('');
+      return ['<p>One shelf. Leave a small batch to mature while you do other things. Finished goods go to the pantry.</p>'+choices+
+        Object.keys(ESTATE.cellars).filter(id=>f.stock[id]).map(id=>keyline('sale:'+id,art(id),line(jobName(id),'In pantry ×'+f.stock[id]),'Sell')).join(''),
+        button('pantry','Pantry','buy')];
+    }
+    function fieldBatch(f){
+      const count=fn=>f.beds.filter((b,i)=>b&&!hiredAt(f,i)&&fn(b,i)).length;
+      const sow=count(b=>b.phase==='sow'&&!sum(b.seeds)),water=count((b,i)=>fieldTools(f,i).includes('water'));
+      const beds=f.beds.map((b,i)=>b?keyline('site:'+i,art(b.crop||'hoe',28),
+        line(title(i),hiredAt(f,i)?'Assigned':action[tasks(f,i)[0]]?.[0]||'Ready'),arrow):'').join('');
+      return ['<p>Plant prepared beds together or water all growing beds. Assigned plots are left alone.</p>'+
+        button('garden:water','Water '+water+' beds','buy fill',water>0)+
+        (sow?'<h3>Plant '+sow+' prepared beds</h3>'+Object.entries(CROPS).filter(([id])=>seedAvailable(f,id)).map(([id,c])=>
+          keyline('garden:plant:'+id,art(id,30),line(c.name,'All prepared rows'),coins(c.seed*sow))).join(''):'')+'<h3>My beds</h3>'+beds,
+        button('helpers','Helpers')+button('site:fields','West gardens','buy')];
+    }
+    function sheet(id,f,site,focus){
+      switch(id){
+        case 'shop':return [projects(f),button('reputation','My level')+button('close','Back','buy')];
+        case 'plot':return plot(f,focus);
+        case 'sources':return find(f,focus);
+        case 'newSupplies':return purchase(f,focus);
+        case 'helpers':return helpers(f);
+        case 'delegate':return delegate(f,focus??site);
+        case 'hireOffer':return recruit(f);
+        case 'cancelWork':return cancel(f,focus);
+        case 'cellar':return cellar(f);
+        case 'batchFields':return fieldBatch(f);
+        case 'reputation':case 'territory':return rank(f,focus);
+      }
+    }
+    function orders(f){
+      return '<div class="order-note">'+stat(f)+'<small>Deliver for 4 stars and coins. No deadlines.</small></div>'+
+        ORDERS.slice(0,openOrders(f)).map((_,slot)=>{
+          const q=order(f,slot),watch=f.pinned===slot;
+          const pin=btn('pin:'+slot,icon('bookmark',21),'markorder'+(watch?' marked':''),'aria-label="Pin order for '+q.buyer.name+'"');
+          const portrait=btn('pin:'+slot,face(q.buyer,67),'portrait','aria-label="'+q.buyer.name+'"');
+          const pay=q.ready?btn('deliver:'+slot,'Deliver '+coins(q.pay),'buy'):'<span class="pay">'+coins(q.pay)+'</span>';
+          const need=Object.entries(q.need).map(([id,n])=>{
+            const met=f.stock[id]>=n;
+            return btn('find:'+id+':'+n,art(id,30)+'<span><small>'+jobName(id)+'</small><b class="'+(met?'met':'')+'">'+
+              (met?tick:magnify)+' '+Math.min(f.stock[id],n)+' / '+n+'</b></span>','need','aria-label="Find '+jobName(id)+'"');
+          }).join('');
+          return '<article data-order="'+slot+'"'+(watch?' class="tracked"':'')+'>'+portrait+
+            '<div class="orderTop">'+line(q.buyer.name,q.buyer.place)+'</div>'+pay+pin+'<div class="needs">'+need+'</div></article>';
+        }).join('')+(reputation(f).level>=3?keyline('fares',art('ferry',41),line('Ferry trades','Deliver goods for building materials'),arrow):'');
+    }
+    function status(f,site,tool,prefs){
+      const o=f.town,t=o.project,q=lot(f,t),home=site==='farm',map=CountryMap.accepts(site);
+      const note=(cmd,graphic,headline,sub='',cls='')=>btn(cmd,graphic+'<span>'+headline+(sub?'<small>'+sub+'</small>':'')+'</span>'+arrow,'field-note '+cls);
+      if(q&&map)return note('plot:'+t,art(q.icon,35),q.name,coins(Math.min(q.price,f.coins))+' / '+q.price+' · Materials');
+      if(f.pinned!==null&&map){
+        if(typeof f.pinned==='number'){
+          const a=order(f,f.pinned),first=Object.entries(a.need).find(([id,n])=>f.stock[id]<n);
+          return note(first?'find:'+first[0]+':'+first[1]:'orders',face(a.buyer,31),a.buyer.name,
+            first?jobName(first[0])+' · '+f.stock[first[0]]+' / '+first[1]:'Deliver '+coins(a.pay));
+        }
+        if(f.pinned==='feed')return note('site:sheep',art('sheep',30),'Feed sheep');
+        return note('card:'+f.pinned,art(f.pinned,32),CATALOG[f.pinned].name,goalStep(f)[1]);
+      }
+      if(!home&&site!==0&&site!==1)return '';
+      if(prefs.hints&&!f.unlockAll&&!f.stats.orders&&f.stock.carrot>=6)return note('orders',face(CUSTOMERS.Anna,40),'Anna wants 6 carrots','Deliver for '+coins(order(f,0).pay),'invitation');
+      if(!prefs.hints||f.unlockAll||!home)return '';
+      if(!f.earned&&f.beds[0].crop==='carrot')return note('site:0',art('carrot',39),'Pick your first carrots','Tap the ripe bed','invitation');
+      if(f.earned&&!installed(f,'wash')&&fieldCount(f)===2&&f.coins>=18)return note('shop',art('tools',34),'Your first project','Wash tub or another bed?','invitation');
+      if(installed(f,'wash')&&!f.stats.wash&&f.stock.carrot>=6)return note('site:wash',art('can',34),'Wash your carrots','Scrub 6 to sell for '+coins(31));
+      if(!installed(f,'mill')&&f.stock.wheat&&f.coins>=36)return note('plot:mill',art('flour',36),'Build the mill','Grind wheat for Lida');
+      if(!installed(f,'mill')&&f.stats.orders&&f.beds[1]?.crop==='wheat')return note('site:1',art('wheat',32),'Check your wheat',mature(f,f.beds[1])?'Cut the ripe ears':'Water speeds up growth');
+      if(f.stats.orders===1&&order(f,0).ready)return note('orders',face(CUSTOMERS['Lida’s Bakery'],36),'Lida’s order is ready','Deliver 6 flour');
+      if(!o.helpers&&f.stats.orders>=2&&f.coins>=40)return note('helpers',art('hand',35),'Hire a helper','Give a whole job for later');
+      return '';
+    }
+    function heading(f,site,tool,prefs){
+      const home=site==='farm',map=CountryMap.accepts(site),t=f.town,r=reputation(f);
+      const wallet=btn('market',pic('coin',25)+'<b>'+f.coins.toLocaleString('en-US')+'</b>','wallet glass','aria-label="Market, '+f.coins+' coins"');
+      const badge=btn('reputation','<b>'+r.level+'</b><i style="width:'+(r.next?Math.max(4,100*(r.marks-r.base)/(r.next-r.base)):100)+'%"></i>','rank glass','aria-label="Farm level '+r.level+'"');
+      const help=(cmd,alt)=>btn(cmd,pic('hand',27)+(t.helpers?'<em>'+Math.max(0,t.helpers-t.work.length)+'</em>':''),'crew-button glass','aria-label="'+alt+'"');
+      const manager=r.level>=2?help('helpers','Farm helpers'):'';
+      let controls=badge+wallet+'<div class="grow"></div>'+manager+btn('menu',icon('menu',22),'circle glass','aria-label="Menu"');
+      if(!home){
+        const back=view.backMap?'valley':map?'farm':view.areas[site]?.pier?'pier':CountryMap.district(site);
+        const bulk=r.level>=2&&crewMenu(f,site).length&&!offLimits(f,site);
+        const homeBtn=back!=='farm'?btn('yard',icon('barn',23),'circle glass','aria-label="Yard"'):'';
+        const tools=map?wallet:bulk?help('delegate:'+site,'Give a job'):'';
+        const name=map?CountryMap.short[site]:typeof site==='number'&&f.beds[site]?.crop?CROPS[f.beds[site].crop].name:title(site);
+        const bag=btn('pantry',pic('basket',29),'circle glass','aria-label="Pantry"');
+        controls=btn('goBack:'+back,icon('back',19)+'<span>'+CountryMap.short[back]+'</span>','back glass')+
+          '<div class="grow title">'+name+'</div>'+tools+(map||bulk&&homeBtn?'':bag)+homeBtn;
+      }
+      return '<header class="farm-head">'+controls+'</header>'+(view.flight?'':status(f,site,tool,prefs));
+    }
+    function markers(f,prefs){
+      const out=[],t=f.town,r=reputation(f),v=view.rig;
+      const add=(id,word,ico,cmd,cls='',dy=-7)=>{
+        const p=view.areas[id]?.marker;if(!p)return;
+        const [x,y]=v.screen(...p);
+        const margin=word?48:26;
+        const markup=(ico?(ico==='plus'?plus:art(ico,word?23:27)):'')+word;
+        out.push(btn(cmd||'site:'+id,markup,'marker yard-pin '+cls,
+          'data-map style="left:'+clamp(x,margin,v.width-margin)+'px;top:'+clamp(y+dy,125,v.height-116)+'px" aria-label="'+title(id)+' '+word.replace(/<[^>]*>/g,'').trim()+'"'));
+      };
+      f.beds.slice(0,4).forEach((b,i)=>{
+        if(!b)return;
+        const active=hiredAt(f,i),ready=mature(f,b),fresh=!f.stats.harvest&&i===0&&prefs.hints&&!f.unlockAll;
+        const hint=active?timeTag(f,active.list[0].until):ready?'Harvest':b.phase==='grow'?CROPS[b.crop].name:action[tasks(f,i)[0]]?.[0]||'Bed '+(i+1);
+        add(i,hint,active?'hand':b.crop||'hoe',null,(ready?'bright ':'')+(fresh?'nudge':''),v.height*.077);
+      });
+      const next=nextLand(f);
+      if(next&&next.site<4&&!requirement(f,'land'))add(next.site,coins(next.price),'plus','plot:land','proposed');
+      for(const [id,word,symbol] of [['wash','Wash','can'],['mill','Mill','flour'],['tree','','apple'],['sheep','','sheep'],['bakery','Oven','bread'],
+        ['wheel','','gears'],['gate','','crate'],['mint','','mint']]){
+        const lotId=AT_SITE[id];
+        if(!installed(f,lotId)){
+          if(requirement(f,lotId)||!['mill','wash','bakery','wheel'].includes(id))continue;
+          if(id==='wheel'&&f.stock.wheat===0&&!t.built.mill)continue;
+          add(id,word||'Wheel','plus','plot:'+lotId,'proposed',id==='bakery'?-23:-8);
+        }else add(id,word,symbol,null,hiredAt(f,id)?'bright':'',id==='bakery'?-29:id==='wheel'?-17:-5);
+      }
+      if(r.level>=4&&next?.site>=4||fieldCount(f)>4)out.push(btn('site:fields',icon('back',15)+art('bed',22),'chip to-fields','data-map aria-label="West gardens"'));
+      return out.join('');
+    }
+    function dock(f,site,prefs,tool){
+      const map=CountryMap.accepts(site),where=pause(f,site),t=f.town;
+      if(where){
+        const task=where.list[0];
+        return '<div class="workdock"><div class="crew-working">'+art(task.output||'hoe')+
+          '<span>'+line(jobName(task.output||task.id),timeTag(f,task.until)+' · auto-delivery')+'</span>'+
+          button('delegate:'+where.site,'Queue '+where.list.length+' / '+crewLimit(f),'chip paper')+'</div></div>';
+      }
+      if(!map)return '';
+      const home=site==='farm',n=openOrders(f);
+      const ready=ORDERS.slice(0,n).filter((_,i)=>order(f,i).ready).length;
+      const photo=face(order(f,0).buyer,35);
+      const people=btn('orders',photo+'Orders'+(ready?'<em>'+ready+'</em>':''),'nav');
+      const tabs=btn('pantry',art('basket',37)+'Pantry','nav')+people+btn('shop',art('tools',37)+'Build','nav')+
+        (site==='valley'?btn('yard',icon('barn',33)+'Yard','nav'):btn('site:valley',pic('valley',37)+'Map','nav'));
+      const zoom=site==='valley'?'<aside class="map-scale">'+btn('zoom:in','+','','aria-label="Zoom in"')+
+        btn('zoom:out','−','','aria-label="Zoom out"')+'</aside>':'';
+      const signs=home?markers(f,prefs):CountryMap.labels(f,site,kit);
+      const info=site==='valley'&&prefs.hints&&!view.roaming&&!t.project&&f.pinned===null?
+        '<div class="map-tip">Drag to explore · Pinch to zoom</div>':'';
+      const running=t.work.length?[...t.work].sort((a,b)=>a.list[0].until-b.list[0].until)[0]:null;
+      const tasks=home&&running?btn('helpers',art('hand',22)+title(running.site)+' · '+timeTag(f,running.list[0].until),'chip jobs-note'):'';
+      return signs+zoom+info+tasks+'<div class="dock farmdock glass town-dock">'+tabs+'</div>';
+    }
+    return {heading,dock,sheet,orders,ask};
+  }
+  return {create,magnify,sheets:{...sheets,hireOffer:'Hire a helper'},pause,time};
+})();
+
+</script>
+<script>
+'use strict';
 // Light HUD over the farm. All interactions map to named actions so a playtest
 // can reach the same screens through the debug hook or a real pointer.
 const FarmUI=(()=>{
@@ -104780,20 +106065,20 @@ const FarmUI=(()=>{
     steepWax:['Steep','Swirl lavender into the wax','hand'],lightLavender:['Light','Touch the flame to the wick','hand'],
     apiPlan:['Choose','Choose a craft','hand'],apiDone:['Ready','Ready','hand'],
     setHive:['Set the lid','Slide the lid onto the hive','hand'],
-    waterStrip:['Water','Pull the channel along the row','hand'],
+    waterStrip:['Water','Turn the red knob to the ring','hand'],
     liftComb:['Lift','Pull a golden frame up','pull'],
-    uncap:['Uncap','Slide down to lift the wax','hand'],
+    uncap:['Uncap','Sweep down, then back up','hand'],
     spinHoney:['Spin','Turn the wooden handle','hand'],
-    rubSeeds:['Rub','Brush over the seed heads','hand'],
-    pressSeeds:['Press','Swing the lever to the right','hand'],
-    drawOil:['Bottle','Slide the gate right','hand'],
+    rubSeeds:['Pick','Tap each sunflower','hand'],
+    pressSeeds:['Press','Turn the wooden knob 2½ times','hand'],
+    drawOil:['Bottle','Lift the bowl to pour','hand'],
     stirBalm:['Stir','Stir the wax into the oil','hand'],
     tinBalm:['Fill','Tip the bowl into the tin','hand'],
     crushLeaf:['Crush','Grind the mint in circles','hand'],
     bottleOil:['Pour','Tip the bowl into the bottle','hand'],
     buffSign:['Buff','Rub wax across the grain','hand'],
     stringWick:['Thread','Draw the wick up','hand'],
-    pourWax:['Fill','Tilt the pot toward the wick','hand'],
+    pourWax:['Fill','Lift the copper jug to the wick','hand'],
     peelMould:['Open','Pull the mould to the right','hand'],
     seatLight:['Seat','Slide the candle into the base','hand'],
     slidePane:['Enclose','Lower the glass','hand'],
@@ -104997,7 +106282,7 @@ const FarmUI=(()=>{
     weed:['Weed','Pull the sprout up','leaf'],
     harvest:['Harvest','Pull the tops up','harvest'],
     rest:['Growing','Growing','crop'],
-    worker:['Misha','Misha is working','hill'],
+    worker:['Helper','Helper at work','hill'],
     grind:['Grind','Turn the handle','mill'],
     grain:['Grind','Wheat needed','mill'],
     recipe:['Bread','Tap a measure','order'],
@@ -105039,7 +106324,7 @@ const FarmUI=(()=>{
     mash:['Mash','Press and mash the potatoes','hill'],
     stampRounds:['Cut rounds','Roll the cutter down','pull'],
     sealDumplings:['Seal','Slide the press to the right','next'],
-    driveOffer:['Water drive','One belt for three tools','mill'],
+    driveOffer:['Water drive','Run a batch while you farm','mill'],
     chooseBelt:['Choose tool','Choose a pulley','mill'],
     strap:['Fit belt','Pull the loop onto the pulley','mill'],
     sluice:['Start','Lift the sluice handle','pull'],
@@ -105055,6 +106340,8 @@ const FarmUI=(()=>{
   const num=n=>n.toLocaleString('en-US');
   const icon=(name,size=21)=>'<svg width="'+size+'" height="'+size+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+(paths[name]||paths.leaf)+'"/></svg>';
   function pic(id,size=40){
+    if(own(ESTATE.cellars,id))id=ESTATE.cellars[id].base;
+    if(id==='shovel')id='bed';if(id==='glove')id='hand';if(id==='sack')id='flour';if(id==='drop')id='can';
     if(kitGoal(id))return pic(BEND_PROJECTS[id].icon,size);
     if(own(artTiles,id)){
       const {file,n}=artTiles[id];return tileIcon(file,n,size);
@@ -105108,7 +106395,7 @@ const FarmUI=(()=>{
     return c?.name||'Bed '+(id+1);
   }
   const grainName=k=>k==='wheat'?'Grain':CATALOG[k].name;
-  let ledger,valley,meadow,pier,timber,bend,apiary,springs,evening;
+  let ledger,valley,meadow,pier,timber,bend,apiary,springs,evening,town;
   const subject=plan=>plan.product?CATALOG[plan.goal].name:plan.feed?'Sheep feed':'For '+plan.orders[0].buyer.name;
   const countFor=(f,id,k)=>{const n=ingredients(id,portions(f,id),f)[k];return Math.min(f.stock[k]??Number(f.glass.leaf!==null),n)+'/'+n;};
   function breadStatus(f){
@@ -105146,7 +106433,7 @@ const FarmUI=(()=>{
   }
   function packet(f,site,plan,id){
     const {name,seed}=CROPS[id],{missing,required,stock,buyers}=plan.crops[id];
-    const price=seed?coins(seed):'Free',afford=f.unlockAll||seed<=f.coins;
+    const open=seedAvailable(f,id),price=!open?'Level '+ESTATE.packets[id]:seed?coins(seed):'Free',afford=open&&(f.unlockAll||seed<=f.coins);
     const selected=f.beds[site].crop===id;
     let mark='',recipient='',title=name;
     if(missing){
@@ -105164,7 +106451,7 @@ const FarmUI=(()=>{
       title+=enough?', enough in stock':', enough planted';
     }
     const top='<span class="packetTop">'+recipient+mark+'</span>';
-    const attrs=(afford?'':'disabled ')+'aria-pressed="'+selected+'" aria-label="'+title+'. Packet, '+(seed?seed+' coins':'free')+'"';
+    const attrs=(afford?'':'disabled ')+'aria-pressed="'+selected+'" aria-label="'+title+'. Packet, '+(!open?price:seed?seed+' coins':'free')+'"';
     return btn('seed:'+id,top+pic(id,66)+'<b>'+name+'</b><span class="price">'+price+'</span>','seed',attrs);
   }
   // Keep the familiar columns wherever possible. Use total demand for
@@ -105328,7 +106615,7 @@ const FarmUI=(()=>{
           'aria-label="'+(bed.crop?'Change seeds, '+CROPS[bed.crop].name:'Seeds')+'"');
         else bar+='<span class="chip planted">'+crop+'</span>';
         bar+=btn('orders',who+'Orders','chip paper');
-        if(f.upgrades.hand&&!f.worker&&t!=='sow')bar+=btn('helping',pic('hand',21)+'Ask Misha','chip');
+        if(f.upgrades.hand&&!f.worker&&t!=='sow')bar+=btn('helping',pic('hand',21)+'Assign','chip');
       }else if(t==='worker')bar=home+btn('recall','Call back','chip');
       else if(t==='rest')bar=home+(all.includes('weed')?btn('tool:weed',icon('leaf',17)+'Weed','tool'):'');
       else if(all.length>1){
@@ -105351,7 +106638,7 @@ const FarmUI=(()=>{
             return btn('wash:'+k,pic(k,23)+'×'+n+' '+coins(amount),'chip washbtn',
               'aria-label="Wash and sell '+n+' '+GOODS[k].name.toLowerCase()+' for '+amount+' coins"');
           }));
-        }else{hint='No root vegetables';bar=home;}
+        }else{hint='Pick carrots to wash';bar=cropButton(f,'carrot');}
       }else{
         const w=f.wash;
         bar=btn('unwash','Return to basket','chip');
@@ -105363,7 +106650,9 @@ const FarmUI=(()=>{
         const ready=!plantingPlan(f).mill;
         hint=ready?'Flour ready':'More wheat';
         bar=ready?btn('site:bakery',pic(f.pinned,23)+'Bakery','chip paper'):cropButton(f,'wheat');
-      }else if(!f.stock.wheat)bar=home+(f.stock.flour?btn('market','Sell flour','chip primary'):'');
+      }else if(f.town&&f.stats.orders===1&&order(f,0).ready){
+        bar=btn('orders',icon('check',18)+'Deliver 6 flour'+icon('go',16),'chip primary');
+      }else if(!f.stock.wheat)bar=cropButton(f,'wheat')+(f.stock.flour?btn('market','Sell flour','chip primary'):'');
     }else if(i==='tree'){
       bar=btn('site:slope',pic('tree',26)+'Orchard'+icon('go',15),'chip paper');
       badge=pic('apple',21)+f.stock.apple;
@@ -105388,7 +106677,7 @@ const FarmUI=(()=>{
 
   // Only offer a trip. A visit never starts the mill, buys seeds or uses flour.
   function cropTarget(f,crop){
-    const find=fn=>f.beds.findIndex((b,i)=>b&&fn(b,i));
+    const find=fn=>f.beds.findIndex((b,i)=>b&&!hiredAt(f,i)&&fn(b,i));
     let i=find(b=>b.crop===crop&&mature(f,b));
     if(i<0)i=find(b=>b.crop===crop&&sum(b.seeds)>sum(b.picked));
     if(i<0)i=find(b=>b.crop===crop);
@@ -105438,7 +106727,8 @@ const FarmUI=(()=>{
     const label=btn(page,pic(id,31)+'<span><b>'+names[id]+(woodOutput(id)>1?' ×'+woodOutput(id)*n:'')+'</b>'+coins(valueOfGoods(f,{[id]:n*woodOutput(id)}))+'</span>',
       'recipeInfo','aria-label="'+names[id]+' recipe"');
     const slots=tags(Object.keys(ingredients(id,n,f)).map(k=>{
-      const count=countFor(f,id,k);
+      const count=countFor(f,id,k),need=ingredients(id,n,f)[k];
+      if(f.town&&f.stock[k]<need)return btn('find:'+k+':'+need,pic(k,25)+count+Homestead.magnify,'measure short','aria-label="Find '+grainName(k)+'"');
       return btn(k==='sugar'?'site:kitchen':MEADOW_SITES[id]||forestRecipe(id)||bendRecipe(id)||own(API_GOODS,id)||own(SPRING_GOODS,id)?'ingredient:'+id+':'+k:page,pic(k,27)+count+icon('go',13),'measure',
         'aria-label="'+grainName(k)+' '+count+'. '+(k==='sugar'?'Sugar kitchen':'Recipe')+'"');
     }));
@@ -105473,12 +106763,16 @@ const FarmUI=(()=>{
     });
     if(!f.upgrades.power){
       const first=Object.keys(MOTORS).find(id=>familiar(f,id));
-      return progressDock('One belt · Five tools',first?btn('powerBuy',pic('gears',26)+'Drive '+coins(SHOP.power.price),'chip paper'):
+      return progressDock('Automate a familiar tool',first?btn('powerBuy',pic('gears',26)+'Drive '+coins(SHOP.power.price),'chip paper'):
         route('flour')+route('sugar')+route(press),d,false);
     }
     const tabsRow='<div class="ovenChoices glass driveTabs">'+tags(tabs)+btn('history',icon('order',19),'','aria-label="Recent runs"')+'</div>';
     const select=tabsRow+timber.lanes(f);
-    if(!d.id)return select+progressDock('Choose a familiar tool',route('flour')+route('sugar')+route(press),d,false);
+    if(!d.id){
+      const first=Object.keys(MOTORS).find(id=>familiar(f,id)&&canConnect(f,id)&&!sameSocket(id,f.wood.second?.id));
+      return select+progressDock(first?'Choose a tool, then fit its belt':'Grind one grain by hand',
+        first?btn('rig:'+first,pic(first,21)+'Connect '+MOTORS[first].name,'chip paper'):route('flour'),d,false);
+    }
     const id=d.id,[raw,cost]=Object.entries(ingredients(id,1,r?.fruit||f))[0];
     if(r)return select+progressDock(r.done+' / '+r.n+' · '+CATALOG[id].name,
       btn('halt','Stop & return','chip')+route(id),{progress:drivenProgress(f,r)/r.n});
@@ -105721,7 +107015,8 @@ const FarmUI=(()=>{
     const toggle=(id,text,glyph,on)=>btn(id,icon(glyph)+text+'<i class="toggle"></i>','linkrow switch '+(on?'on':''),'aria-pressed="'+on+'"');
     return nav('journal','My farm','barn')+nav('help','How to play','help')+
       toggle('mute','Sound',prefs.mute?'silent':'sound',!prefs.mute)+
-      toggle('hints','Hints','pull',prefs.hints)+
+      toggle('hints','Hints','pull',prefs.hints)+nav('replayHints','Replay work hints','pull')+
+      nav('quality','Graphics · '+({auto:'Auto',eco:'Battery saver',high:'High'})[prefs.quality],'gears')+
       '<div class="dev">'+btn('unlock',f.unlockAll?'Back to my farm':'Unlock all upgrades','cheat')+
       '<small>'+(f.unlockAll?'Test farm · Main farm saved':'Test farm · Separate save')+'</small>'+
       btn('reset','Reset progress','danger')+'</div>';
@@ -105751,7 +107046,9 @@ const FarmUI=(()=>{
   }
   function sheet(id,f,site,prefs,focus,backTo){
     let body,foot='';
-    switch(id){
+    const special=f.town&&town.sheet(id,f,site,focus);
+    if(special)[body,foot]=special;
+    else switch(id){
       case 'tryRoom':case 'roomPlan':case 'teaMenu':case 'parcel':case 'lampPlan':case 'album':case 'makerHelp':
         [body,foot]=evening.sheet(id,f,focus);break;
       case 'roofQuote':case 'roofPlan':case 'springTools':case 'springInstall':case 'lemonPreview':
@@ -105773,7 +107070,10 @@ const FarmUI=(()=>{
           f.unlockAll||f.coins>=CFG.PANE_PRICE?'':'disabled');
         break;
       }
-      case 'pantry':[body,foot]=ledger.pantrySheet(f,focus);break;
+      case 'pantry':[body,foot]=ledger.pantrySheet(f,focus);
+        if(f.town&&reputation(f).level>=2)body='<div class="quick granary">'+btn('helpers',pic('hand',25)+'Helpers','soft')+
+          (reputation(f).level>=5?btn('cellar',pic('cheese',25)+'Cellar','soft'):'')+btn('shop',pic('tools',23)+'Build','soft')+'</div>'+body;
+        break;
       case 'sale':[body,foot]=ledger.saleSheet(f,focus);break;
       case 'library':[body,foot]=ledger.library(f,focus);break;
       case 'book':case 'sugar':case 'bread':case 'bun':case 'pie':case 'dumplings':{
@@ -105784,7 +107084,7 @@ const FarmUI=(()=>{
       case 'history':[body,foot]=ledger.history(f);break;
       case 'powerBuy':{
         const cost=SHOP.power.price,poor=f.coins<cost&&!f.unlockAll;
-        body=row(pic('gears',57),line('One movable belt','Five tools · One batch'),coins(cost))+
+        body=row(pic('gears',57),line('One movable belt','Drive one station at a time'),coins(cost))+
           '<div class="summary">Balance '+coins(f.coins)+'</div>';
         foot=btn('close','Cancel','soft')+(poor?btn('market','Market','buy'):btn('buy:power','Buy '+coins(cost),'buy'));
         break;
@@ -105797,7 +107097,7 @@ const FarmUI=(()=>{
         foot=btn('close','Cancel','soft')+btn('switch:'+focus,'Move belt','buy');break;
       }
       case 'orders':{
-        body=orders(f)+evening.order(f);
+        body=(f.town?town.orders(f):orders(f))+(f.town&&reputation(f).level<4?'':evening.order(f));
         const q=order(f,f.pinned),bed=f.beds[site],busy=bed&&sum(bed.seeds)>0;
         const planting=q&&!q.ready&&Object.keys(plantingPlan(f).plant).length>0;
         const label=backTo==='preview'?'Upgrades':backTo==='seeds'||backTo==='extraSeeds'?'Seeds':site==='farm'?'Yard':
@@ -105835,7 +107135,8 @@ const FarmUI=(()=>{
   function create(view,prefs){
     for(const [id,g] of Object.entries({...MEADOW_GOODS,...freightGoods,...WOOD_GOODS,...BEND_GOODS,...SPRING_GOODS,...API_GOODS}))names[id]??=g.name;
     ledger=PantryUI({pic,icon,face,btn,coins,line,action,names,cropTarget,progressDock,favorites:prefs.favorites});
-    Object.assign(names,EveningUI.names);Object.assign(action,EveningUI.action);
+    Object.assign(names,Homestead.sheets,EveningUI.names);
+    town=Homestead.create({view,btn,pic,icon,face,coins,row,line,names,cropTarget,action});Object.assign(action,EveningUI.action);
     evening=EveningUI.create({pic,icon,face,btn,coins,line,row,ledger,progressDock});
     springs=SpringsUI.create({pic,icon,btn,coins,action,names,ledger,progressDock,line});
     apiary=ApiaryUI.create({pic,icon,btn,coins,action,names,ledger,progressDock,line,recipeLine});
@@ -105849,13 +107150,20 @@ const FarmUI=(()=>{
       document.documentElement.style.setProperty('--'+prop,'url("'+fileURL(file+'.webp')+'")');
     }
     card.setAttribute('aria-labelledby','modalTitle');
-    let expires=0,stamp='',open='',who=null,parent=null;
+    let expires=0,stamp='',open='',who=null,parent=null,timeTick=-1;
     const flag=document.createElement('button');
     flag.className='marker previewFlag';flag.dataset.act='close';
     flag.innerHTML=icon('eye',17)+'Preview';overlay.prepend(flag);
     function draw(f,site,tool,prefs,force=false){
       const b=f.beds[site];
-      const key=[site,tool,f.pinned,f.coins,...Object.values(f.stock),f.wash?.qty,f.worker?.i,prefs.hints,prefs.mute,f.unlockAll,
+      if(f.town&&timeTick!==Math.floor(f.now/1000)){
+        timeTick=Math.floor(f.now/1000);
+        for(const el of document.querySelectorAll('[data-until]')){
+          const value=Homestead.time(+el.dataset.until-f.now);
+          if(el.textContent!==value)el.textContent=value;
+        }
+      }
+      const key=[site,tool,f.town?.rev,view.revision,view.backMap,f.pinned,f.coins,...Object.values(f.stock),f.wash?.qty,f.worker?.i,prefs.hints,prefs.mute,f.unlockAll,
         ...Object.keys(f.upgrades),...f.next,b?.crop,b&&sum(b.seeds),...f.beds.map((x,i)=>tasks(f,i).join(',')),
         f.evening.rev,f.springs.rev,f.apiary.rev,f.apiary.flow.target,f.bend.rev,...Object.values(f.bend.banks).map(b=>b.until),
         f.wood.rev,f.wood.log.until,f.wood.osier.until,f.drive.slot,f.wood.second?.id,f.wood.second?.run?.id,f.wood.second?.run?.done,
@@ -105878,11 +107186,15 @@ const FarmUI=(()=>{
         return;
       }
       stamp=key;
-      hud.innerHTML=heading(f,site,prefs,tool,view.areas[site]?.pier)+(view.flight?'':site==='farm'?markerMarkup(f)+farmDock(f):workDock(f,site,tool,prefs.hints));
+      if(f.town){
+        const busy=Homestead.pause(f,site),map=CountryMap.accepts(site);
+        const dock=view.flight?'':map||busy?town.dock(f,site,prefs,tool):workDock(f,site,tool,prefs.hints);
+        hud.innerHTML=town.heading(f,site,tool,prefs)+dock;
+      }else hud.innerHTML=heading(f,site,prefs,tool,view.areas[site]?.pier)+(view.flight?'':site==='farm'?markerMarkup(f)+farmDock(f):workDock(f,site,tool,prefs.hints));
       if(open==='preview')placeMarkers(overlay,view);
       else if(site==='farm'&&!view.flight)placeMarkers(hud,view);
       if(open==='moveBelt'&&!f.drive.run)present('',f,site,prefs);
-      else if(['orders','seeds','extraSeeds','grain','pantry','library','book','history','sale','moveBelt'].includes(open)||productGoal(open))
+      else if(['orders','seeds','extraSeeds','grain','pantry','library','book','history','sale','moveBelt','helpers','delegate','cellar','shop','plot','cancelWork','sources'].includes(open)||productGoal(open))
         present(open,f,site,prefs,who);
     }
     // Keep the current controls under a held finger. Only update their live totals.
@@ -105970,26 +107282,53 @@ async function startFarm(){
   const dev=window.FarmDev,rootKey=dev?dev.saveKey(CFG.SAVE):CFG.SAVE,tryKey=rootKey+'.preview';
   const storedPrefs=read(rootKey+'.prefs');
   const saved=Array.isArray(storedPrefs?.favorites)?storedPrefs.favorites:[];
-  const prefs={mute:!!storedPrefs?.mute,hints:storedPrefs?.hints!==false,
+  const prefs={quality:['auto','eco','high'].includes(storedPrefs?.quality)?storedPrefs.quality:'auto',mute:!!storedPrefs?.mute,hints:storedPrefs?.hints!==false,
     favorites:[...new Set(saved.filter(id=>typeof id==='string'&&own(RECIPES,id)))]};
   const view=await FarmView.create(canvas),ui=FarmUI.create(view,prefs),aim=FarmAim.create(view);
+  view.rig.quality(prefs.quality);
   let practice=!!storedPrefs?.practice,main=null,trial=null;
   function recover(raw){
     try{
       const data=reloadFarm(raw?.farm);
       if(!data)return null;
       if(dev&&data.unlockAll)dev.expand(data,raw.farm);
-      const elapsed=clamp(Date.now()-raw.at,0,CFG.MAX_AWAY);
+      const elapsed=clamp(Date.now()-raw.at,0,ESTATE.away);
       if(Number.isFinite(elapsed))advance(data,data.now+elapsed);
       return data;
     }catch{return null;}
   }
-  main=recover(read(rootKey))||makeFarm();
+  main=recover(read(rootKey))||makeHomestead();
   trial=recover(read(tryKey));
   if(!trial)practice=false;
   let f=practice?trial:main;
   let site='farm',tool='',held=null,nextSave=0,lastSave=0,lastDraw=-Infinity,hint=null,hintKey='',lastHintCheck=-1e4,
     dirty=true,hiddenAt=0,lastWidth=0,lastHeight=0,previousWorker=null,staleUI=true,flashAt=0;
+  let tail=null,pulseAt=-1e4,lastDelivery=f.town?.deliveries||0,tipErrors=0;
+  const sources=[];
+  // A short-lived pose can finish on the last material. The next touch has
+  // priority. These poses are never used by the economy or saved.
+  const thanks=document.createElement('div');
+  thanks.id='work-receipt';thanks.setAttribute('role','status');thanks.hidden=true;frame.append(thanks);
+  let thanksUntil=0;
+  function clearTail(){tail=null;thanks.hidden=true;}
+  function success(g){
+    if(g.confirmed)return;
+    const source=f.beds[g.site];
+    const left=g.tool==='harvest'&&source?.crop?ROOTS.length-sum(source.picked):
+      g.tool==='apple'&&!f.tree.until?APPLES.length-sum(f.tree.picked):0;
+    const label=left?'+1 · '+left+' left':g.tool==='grind'?'Flour ready':
+      g.tool==='waterStrip'?BLOOMS[f.apiary.row]+' honey':g.tool==='uncap'?'Wax lifted':'Done';
+    thanks.hidden=false;thanks.classList.toggle('piece',!!left);
+    thanks.innerHTML='<i>✓</i>'+label;
+    thanksUntil=performance.now()+(left?500:1170);
+    if(!left){haptic(9);if(!g.sounded)SFX.complete(false);}
+    g.confirmed=true;
+  }
+  function detent(x=200){
+    const t=performance.now();
+    if(t-pulseAt<64)return;
+    pulseAt=t;haptic(5);SFX.impact('wood',x);
+  }
   let wall=performance.now(),now=f.now,scale=1,advanceBy=0,lastUse=wall;
   function calibrate(){wall=performance.now();now=f.now;advanceBy=0;}
   function freeGap(i,p){
@@ -106009,6 +107348,12 @@ async function startFarm(){
     if(!f.begun){wall=time;now=f.now;return;}
     const next=now+(time-wall)*scale+advanceBy;
     if(next>=f.now&&advance(f,next,freeGap))schedule();
+    if(f.town&&lastDelivery!==f.town.deliveries){
+      const count=f.town.deliveries-lastDelivery;
+      lastDelivery=f.town.deliveries;
+      if(count>0&&!held&&!ui.open){SFX.complete(true);notice(count===1?'Ready · '+jobName(f.town.receipts[0].id):count+' jobs delivered');}
+      staleUI=true;
+    }
     if(previousWorker!==null&&!f.worker){notice('Ready · Bed '+(previousWorker+1));schedule();}
     previousWorker=f.worker?.i??null;
   }
@@ -106037,7 +107382,7 @@ async function startFarm(){
     flashAt=performance.now()+CFG.TOAST_MS;
   }
   function numText(k){return k.toLocaleString('en-US');}
-  const named=s=>typeof s==='string'&&/^[0-3]$/.test(s)?+s:s;
+  const named=s=>typeof s==='string'&&/^\d{1,2}$/.test(s)?+s:s;
   function syncTool(force=false){
     if(held?.g&&!force)return;
     const available=tasks(f,site);
@@ -106051,6 +107396,15 @@ async function startFarm(){
   function modal(id='',focus=null){
     if(held)release();
     if((id==='seeds'||id==='extraSeeds')&&(!f.beds[site]||f.beds[site].phase==='grow'||sum(f.beds[site].seeds)))return false;
+    if(f.town){
+      if(id==='preview'){id='plot';focus=focus==='bed'?'land':focus;}
+      if(id==='powerBuy'||id==='hiveShop'){focus=id==='powerBuy'?'power':'hive';id='plot';}
+      if(id==='shop'&&focus&&!installed(f,focus==='bed'?'land':focus)){
+        focus=focus==='bed'?'land':focus;if(lot(f,focus))id='plot';
+      }
+      if(id==='cellar'&&!installed(f,'pantryRack')){id='plot';focus='pantryRack';}
+      if(!id)sources.length=0;
+    }
     if(id==='preview'){
       const places=['tree','bed','sheep'];
       focus??=places.find(k=>!f.upgrades[k]);
@@ -106064,7 +107418,19 @@ async function startFarm(){
   function visit(id,instant=false,atPier=false){
     id=named(id);
     if(id==='yard'||id==='game'||id==='home')id='farm';
+    if(id==='cellar')return modal('cellar');
     if(id!=='farm'&&!view.areas[id])return false;
+    if(f.town){
+      const district=own(DISTRICTS,id)?id:CountryMap.district(id);
+      if(typeof id==='number'&&!f.beds[id])return modal('plot','land');
+      const key=AT_SITE[id];
+      if(key&&!installed(f,key))return modal('plot',key);
+      if(DISTRICTS[district]>reputation(f).level)return modal('territory',district);
+      if(typeof id!=='number'&&raising(f,id))id=BUILD_SITE[raising(f,id)];
+      if(view.roaming&&!CountryMap.accepts(id)){view.remember();view.backMap=true;}
+      else if(CountryMap.accepts(id))view.backMap=false;
+      tipErrors=0;
+    }
     if(['trellis','planter'].includes(id)&&!roofReady(f))id='glasshouse';
     if(typeof id==='number'&&!f.beds[id])return modal(site==='farm'?'preview':'shop','bed');
     if((id==='tree'||id==='sheep')&&!f.upgrades[id])return modal(site==='farm'?'preview':'shop',id);
@@ -106076,7 +107442,7 @@ async function startFarm(){
     if(id==='bakery'&&site!==id&&!f.bakery&&projectGoal(f.pinned)&&f.glass.stage==='offer'&&f.glass.route==='trade')f.recipe='bread';
     const portable=!!(atPier&&id===pierTool(f)&&own(PORTABLE,id));
     view.world.locate(portable?id:null);
-    site=id;tool='';aim.clear();ui.clearNotice();
+    clearTail();site=id;tool='';aim.clear();ui.clearNotice();
     resetHint();syncTool(true);view.go(site,performance.now(),instant);
     SFX.ambience(site,!!f.upgrades.well);
     log('screen',String(site));schedule();staleUI=true;return true;
@@ -106093,10 +107459,11 @@ async function startFarm(){
   function makePractice(base){
     // Keep tests of ongoing work in the regular preview. DEV has a separate,
     // fully built fixture so construction can't invalidate an active project.
-    const data=base&&!dev?clone(base):makeFarm();
+    const data=makeHomestead();
     data.unlockAll=true;
     for(const id of Object.keys(SHOP))if(!data.upgrades[id])act(data,{type:'buy',id});
     for(const k of Object.keys(data.stock))data.stock[k]=Math.max(data.stock[k],12);
+    showEstate(data);
     dev?.furnish(data);
     return data;
   }
@@ -106109,15 +107476,15 @@ async function startFarm(){
       if(!trial)trial=makePractice(main);
       f=trial;
     }else f=recover(read(rootKey))||main;
-    previousWorker=f.worker?.i??null;
+    previousWorker=f.worker?.i??null;lastDelivery=f.town?.deliveries||0;
     calibrate();visit('farm',true);save();
     notice(enabled?'Test farm unlocked':'Your farm');log('event','unlock',enabled);return enabled;
   }
   function reset(){
     if(held)release();
-    f=practice?makePractice():makeFarm();
+    f=practice?makePractice():makeHomestead();
     if(!practice){trial=null;prefs.favorites.length=0;write(tryKey,null);}
-    previousWorker=null;scale=1;calibrate();visit('farm',true);save();
+    previousWorker=null;lastDelivery=0;scale=1;calibrate();visit('farm',true);save();
     log('event','reset',practice?'practice':'farm');
   }
   function command(a,render=true){
@@ -106128,7 +107495,9 @@ async function startFarm(){
     if(!r)return null;
     if(cold)calibrate();
     log('event',a.type,a);resetHint();syncTool();
-    if(a.type==='buy'){
+    if(a.type==='buildLot'||a.type==='hire'||a.type==='assign'||a.type==='group'||a.type==='age'){
+      SFX.complete(true);haptic(11);
+    }else if(a.type==='buy'){
       SFX.complete(true);haptic(15);notice(SHOP[a.id].name+' unlocked');
       if(a.id==='tree'&&(own(GROVES,site)||own(FRUIT_MENU,site)||site==='bakery'||VISTAS.includes(site))){
         if(ui.open)modal();
@@ -106220,19 +107589,146 @@ async function startFarm(){
       coins(r.earned,r);
     }
     else if(a.type==='pin'&&a.slot==='feed')notice(f.pinned==='feed'?'Sheep feed pinned':'Unpinned');
-    else if(a.type==='help')notice('Misha’s on it');
+    else if(a.type==='help')notice('Helper at work');
     else if(a.type==='unwash')notice('Back in your basket');
     else if(a.type==='feed')notice('Ready to shear');
     if(ui.open)ui.present(ui.open,f,site,prefs,ui.focus);
     if(render)loop(performance.now(),true);
     save();return r;
   }
+  function handleEstate(id,key,arg,dest){
+    const t=f.town;
+    const run=a=>command(a,false);
+    const back=()=>{
+      const page=sources.pop();if(!page)return modal();
+      modal(page.id,page.focus);
+    };
+    switch(id){
+      case 'goBack':
+        if(view.backMap&&key==='valley'){
+          visit('valley');view.restore(performance.now());view.backMap=false;
+        }else visit(key);
+        break;
+      case 'zoom':mapControls.zoom(key==='in'?1.42:.71);break;
+      case 'plot':case 'preview':case 'buy':
+        if(key==='hand')modal('helpers');
+        else modal('plot',key==='bed'?'land':key);break;
+      case 'construct':{
+        const q=lot(f,key);
+        if(!q||ui.open!=='plot'||ui.focus!==key)break;
+        if(!run({type:'buildLot',id:key})){notice('Check materials and balance');break;}
+        modal();
+        if(q.site!==undefined){
+          visit(q.site);
+          if(key==='power'){
+            const first=Object.keys(MOTORS).find(k=>familiar(f,k)&&canConnect(f,k));
+            if(first)run({type:'rig',id:first});
+          }
+        }
+        notice(q.name+' ready');break;
+      }
+      case 'markLot':if(run({type:'bookmarkLot',id:key})){modal();if(t.project)notice('Project pinned');}break;
+      case 'helpers':case 'cellar':case 'reputation':case 'batchFields':modal(id);break;
+      case 'delegate':{
+        const station=named(key);
+        if(!crewMenu(f,station).length)break;
+        if(offLimits(f,station)){visit(station);break;}
+        modal('delegate',Homestead.pause(f,station)?.site??station);break;
+      }
+      case 'recruit':modal('hireOffer');break;
+      case 'hire':
+        if(ui.open==='hireOffer'&&run({type:'hire'})){
+          if(crewMenu(f,site).length)modal('delegate',site);else modal('helpers');
+        }
+        break;
+      case 'give':{
+        const s=named(key);
+        if(ui.open==='delegate'&&ui.focus===s&&run({type:'assign',site:s,id:arg,n:+dest})){
+          staleUI=true;
+          if(crewLimit(f)===1){modal();notice('Assigned · '+Homestead.time(hiredAt(f,s).list[0].ms));}
+          else modal('delegate',s);
+        }
+        break;
+      }
+      case 'inspectJob':modal('cancelWork',{site:named(key),index:+arg});break;
+      case 'stop':
+        if(ui.open==='cancelWork'&&run({type:'stopWork',site:named(key),index:+arg})){
+          if(+arg)modal('delegate',named(key));else visit(named(key));
+        }
+        break;
+      case 'age':if(ui.open==='cellar'&&run({type:'age',id:key}))modal('cellar');break;
+      case 'stopAge':if(ui.open==='cellar'&&run({type:id}))modal('cellar');break;
+      case 'garden':
+        if(run({type:'group',kind:key,id:arg})){modal();notice(key==='water'?'Garden watered':'Beds planted');}
+        else modal('market');break;
+      case 'plantHere':
+        if(f.beds[+key]){
+          visit(+key);
+          const b=f.beds[+key];
+          if(!sum(b.seeds)&&b.phase!=='grow')run({type:'seed',i:+key,crop:arg});
+        }break;
+      case 'ingredient':{
+        const want=productGoal(key)&&ingredients(key,portions(f,key),f)[arg];
+        if(!want||f.stock[arg]>=want)return false;
+        dispatch('find:'+arg+':'+want);break;
+      }
+      case 'find':
+        if(!productGoal(key))break;
+        if(ui.open)sources.push({id:ui.open,focus:ui.focus});
+        modal('sources',{id:key,n:Math.max(1,+arg||1)});break;
+      case 'supplyBack':back();break;
+      case 'purchase':
+        if(ui.open==='sources'&&own(SUPPLIERS,key)){
+          sources.push({id:'sources',focus:ui.focus});
+          modal('newSupplies',{id:key,n:Math.min(+arg,CFG.POWER_LIMIT),rev:f.pier.rev});
+        }
+        break;
+      case 'supplyBuy':{
+        const history=sources.slice(0,-1);
+        if(ui.open==='newSupplies'&&key===ui.focus.id&&+arg===ui.focus.n&&
+           run({type:'dockBuy',id:key,n:+arg,confirm:true,rev:ui.focus.rev})){
+          const page=history.pop();
+          sources.length=0;sources.push(...history);
+          if(page)modal(page.id,page.focus);
+        }
+        break;
+      }
+      case 'produce':{
+        if(!productGoal(key))break;
+        const s=CATALOG[key].site;
+        if(s==='cellar'){modal('cellar');break;}
+        if(!installed(f,AT_SITE[s])){modal('plot',AT_SITE[s]);break;}
+        if(pastry(key))dispatch('openRecipe:'+key);
+        else if(MEADOW_SITES[key])dispatch('openCraft:'+key);
+        else if(own(API_SITE,key))dispatch('openApi:'+key);
+        else if(own(WOOD_SITE,key))dispatch('openWood:'+key);
+        else if(own(BEND_SITE,key))dispatch('openBend:'+key);
+        else if(fruitStation(key))dispatch('openFruit:'+key);
+        else visit(s);
+        break;
+      }
+      case 'card':case 'read':
+        if(!own(ESTATE.cellars,key))return false;
+        modal('cellar');break;
+      case 'replayHints':prefs.hints=true;t.intro={};tipErrors=0;save();modal();notice('Gesture hints on');break;
+      case 'deliver':
+        if(run({type:'order',slot:+key})){
+          if(f.stats.orders===1){modal();visit('farm');notice('Anna · +24 coins');}
+          else if(f.stats.orders===2&&f.coins>=40&&!t.helpers){modal();visit('farm');notice('A helper is available');}
+        }
+        break;
+      default:return false;
+    }
+    return true;
+  }
   function dispatch(input){
     if(held?.g)return;
     const [id,key,arg,dest]=input.split(':');
+    if(tail){clearTail();dirty=true;}
     resetHint();
     if(id!=='mute')SFX.ui(['yard','close'].includes(id));
     log('input','button',input);
+    if(f.town&&handleEstate(id,key,arg,dest)){loop(performance.now(),true);return;}
     if(EveningUI.handle({id,key,arg,dest,f,site,visit,modal,command,ui,notice})){
       loop(performance.now(),true);return;
     }
@@ -106494,6 +107990,9 @@ async function startFarm(){
       case 'recall':case 'unwash':command({type:id},false);break;
       case 'wash':command({type:'wash',id:key},false);break;
       case 'helping':command({type:'help',i:site},false);break;
+      case 'quality':
+        prefs.quality=({auto:'eco',eco:'high',high:'auto'})[prefs.quality];
+        pressure=0;view.rig.quality(prefs.quality);ui.present('menu',f,site,prefs);save();dirty=true;break;
       case 'mute':case 'hints':
         prefs[id]=!prefs[id];
         if(id==='mute'){SFX.mute(prefs.mute);if(!prefs.mute)SFX.ui();}
@@ -106589,7 +108088,9 @@ async function startFarm(){
     }
     if(type==='finish'&&id==='sendSkiff')SFX.ferry(x);
     if(type==='stoneTap'){SFX.impact(id==='pressBrick'?'wheelClay':'anvil',x);haptic(7);}
-    if(type==='apiTouch'&&id==='rubSeeds')SFX.impact('seed',x);
+    if(type==='seedsFree'){SFX.impact('seed',x);haptic(8);}
+    if(type==='detent')detent(x);
+    if(held?.g&&['finish','basket','loaf','clean'].includes(type))held.g.sounded=true;
     if(type==='loaf'&&springCrop(id))SFX.impact(id==='herbs'?'leaf':'fruit',x);
     if(type==='apiTouch'&&id==='fluteTart')SFX.impact('dough',x);
     if(type==='apiTouch'&&id==='sliceCitrus')SFX.impact('slice',x);
@@ -106658,6 +108159,8 @@ async function startFarm(){
   // Commit before a following frame, cancellation or pagehide. A credited
   // stroke keeps the pointer, sound and prop, but can no longer earn anything.
   function record(g){
+    if(g.changed&&f.town){f.town.intro[g.tool]=true;tipErrors=0;}
+    if(g.done)success(g);
     if(g.done||g.tool==='grind'||g.tool==='harvest'||g.batch)ui.credit(f,g);
     if(g.produced||g.done&&!g.saved){save();g.saved=g.done;g.produced=false;}
     else if(!g.saved)schedule();
@@ -106681,22 +108184,46 @@ async function startFarm(){
       const theta=Math.atan2(old[0]*p[1]-old[1]*p[0],old[0]*p[0]+old[1]*p[1]);
       if(Math.abs(theta)<1.9)f.turn+=theta;
     }
+    if(g.pose){
+      g.pose.p=p.slice();
+      if((MEADOW_TURNS[g.tool]||WOOD_TURNS[g.tool]||BEND_TURNS[g.tool]||swirlTurns(g.tool))&&
+          Number.isFinite(g.pose.angle)&&Math.hypot(...old)>.11&&Math.hypot(...p)>.11){
+        const angle=Math.atan2(old[0]*p[1]-old[1]*p[0],old[0]*p[0]+old[1]*p[1]);
+        if(Math.abs(angle)<1.9)g.pose.angle+=angle;
+      }
+    }
     g.length+=dist(old,p);g.p=p.slice();
     return 0;
+  }
+  // Use the lifted pot itself as a new handle after an interruption.
+  // Its visual height changes, while processing measures travel on a level plane.
+  function vesselGrab(){
+    if(!['drawOil','pourWax'].includes(tool))return null;
+    const b=apiBusy(f,site);
+    if(!b||b.stage!==tool)return null;
+    const {center,handle}=Apiary.vessel(tool,b.progress);
+    const screen=([x,h,z])=>view.project(site,[x,z],h).slice(0,2);
+    const [point,end]=apiPath(f,site,tool);
+    const start=view.project(site,point,plane()),target=view.project(site,end,plane());
+    const from=screen(center),grip=screen(handle),dx=target[0]-start[0],dy=target[1]-start[1];
+    return {point,start,from,grip,to:[from[0]+dx,from[1]+dy]};
   }
   // Acquire the visible crown in screen space, then measure tension from that anchor.
   // This keeps the same finger travel for the near and far ends of the bed.
   function begin(x,y,id,time){
     if(held||ui.open||view.flight)return;
-    resetHint();clock();syncTool();
+    clearTail();resetHint();clock();syncTool();
     if(['pathView','teaShell','teaOpen','postPlan','roofPlan','houseReady','potPlan','springRest','apiPlan','apiDone','bendPlan','bendDone','rackPlan','woodPlan','woodDone','routeBoard','dockOffer','tablePlan','shortCargo'].includes(tool)){
       held={id,x,y,lastX:x,lastY:y,at:time};return;
     }
     if(site==='farm'||VISTAS.includes(site)||tool==='recipe'||tool==='sugarRecipe'||tool==='offer'){
       held={id,x,y,lastX:x,lastY:y,at:time};return;
     }
-    const brush=aim.sync(f,site,tool);
-    let p=brush?brush.p.slice():mapPoint(x,y);
+    const brush=aim.sync(f,site,tool),vessel=vesselGrab();
+    if(vessel&&Math.min(dist(vessel.from,[x,y]),dist(vessel.grip,[x,y]))>Math.min(57,view.rig.width*.151)){
+      tipErrors++;lastUse=time-CFG.HINT_MS+340;return;
+    }
+    let p=brush?brush.p.slice():vessel?vessel.point:mapPoint(x,y);
     if(!p)return;
     const options=pullPoints();
     if(options){
@@ -106712,17 +108239,18 @@ async function startFarm(){
         const d=Math.hypot(x-mix(px,tx,q),y-mix(py,ty,q))+.15*Math.hypot(x-px,y-py);
         if(d<best){best=d;found=k;}
       });
-      if(found===-1){lastUse=time-CFG.HINT_MS+380;return;}
+      if(found===-1){tipErrors++;lastUse=time-CFG.HINT_MS+380;return;}
       p=points[found].slice();
     }
     const g=startStroke(f,site,tool,p);
     if(!g){
+      tipErrors++;
       if(tool==='sow'&&f.beds[site].crop){
         notice('Pick affordable seeds');modal('seeds');
       }
       return;
     }
-    held={g,id,x,y,lastX:x,lastY:y,at:time,moved:false,pull:!!options,relative:!!brush};
+    held={g,id,x,y,lastX:x,lastY:y,at:time,moved:false,pull:!!options,relative:!!brush,vessel};
     g.relative=!!brush;
     frame.classList.add('working');
     // Two gestures can arrive between animation frames.
@@ -106733,7 +108261,7 @@ async function startFarm(){
     SFX.start(mat,tip);
     log('input','down',{site,tool,p});
     log('fx.start','contact',tool);
-    if(tool==='water'){
+    if(tool==='water'||tool==='rubSeeds'){
       if(moveStroke(f,g,p,emit,true))record(g);
       SFX.glide(tip,0,true);
     }
@@ -106748,14 +108276,22 @@ async function startFarm(){
     if(!g)return;
     const dx=x-h.x,dy=y-h.y;
     const scale=clamp(view.rig.width*.236,72,109);
-    const p=h.relative?aim.steer(x-h.lastX,y-h.lastY):h.pull?[g.p0[0]+dx/scale,g.p0[1]+dy/scale]:mapPoint(x,y);
+    const p=h.relative?aim.steer(x-h.lastX,y-h.lastY):h.pull?[g.p0[0]+dx/scale,g.p0[1]+dy/scale]:
+      h.vessel?mapPoint(h.vessel.start[0]+dx,h.vessel.start[1]+dy):mapPoint(x,y);
     if(!p)return;
     if(g.tool==='furrow'&&Math.abs(g.p0[0])>.13&&Math.abs(p[0])<.17)p[0]=.17*Math.sign(g.p0[0]);
     const old=g.p.slice(),travel=Math.hypot(x-h.lastX,y-h.lastY);
     h.sweep={p,x,y};
     clock(time);
     h.sweep=null;
+    const was=f.turn,progress=g.batch?.progress;
     const amount=g.done?followThrough(g,p):moveStroke(f,g,p,emit);
+    if(g.tool==='grind'&&Math.trunc(f.turn/(Math.PI/2))!==Math.trunc(was/(Math.PI/2)))detent();
+    else if(amount&&!g.done&&!own(API_ROTARY,g.tool)&&progress>=0&&g.batch?.progress>progress){
+      const ticks=(MEADOW_TURNS[g.tool]||WOOD_TURNS[g.tool]||BEND_TURNS[g.tool]||(['pressJuice','melt','grate'].includes(g.tool)?1.5:0))*4;
+      if(ticks&&Math.floor(progress*ticks)<Math.floor(g.batch.progress*ticks))detent();
+      else if(Math.floor(progress*4)<Math.floor(g.batch.progress*4)&&time-pulseAt>110){pulseAt=time;haptic(4);}
+    }
     if(amount)record(g);
     if(dist(g.p,old)>.0001){
       view.effects.drag(g,old,time,amount,f);
@@ -106825,11 +108361,15 @@ async function startFarm(){
       }
       return;
     }
+    if(g.confirmed)thanksUntil=Math.max(thanksUntil,time+475);
+    if(g.done&&(g.pose||apiarySite(site)&&g.tool!=='waterStrip')){
+      tail={g,until:time+(['pourWax','drawOil'].includes(g.tool)?491:241)};
+    }
     log('input','up',{tool:g.tool,changed:g.changed,length:+g.length.toFixed(3)});
     log('fx.end','contact',g.tool);
     if(g.coast){f.turn+=g.coast;g.saved=false;}
     if(g.changed&&!g.saved)save();
-    if(!g.changed)lastUse=time-CFG.HINT_MS+370;
+    if(!g.changed){tipErrors++;lastUse=time-CFG.HINT_MS+370;}
     syncTool(true);
     aim.sync(f,site,tool);
     ui.draw(f,site,tool,prefs);
@@ -106853,6 +108393,8 @@ async function startFarm(){
     const path=nextPath(f,site,tool);
     if(!path||path.length<2)return null;
     if(aim.current)return aim.suggestion(path);
+    const vessel=vesselGrab();
+    if(vessel)return {site,tool,path,pixels:[vessel.from,vessel.to].map(clampPixel)};
     const amount=pullPoints();
     const world=path.map(p=>view.project(site,p,plane()));
     if(amount){
@@ -106864,7 +108406,9 @@ async function startFarm(){
     return {site,tool,path,pixels:result};
   }
   function guide(time){
-    if(!prefs.hints||site==='farm'||held||ui.open||time-lastUse<CFG.HINT_MS||view.flight||
+    const first=f.town&&!f.town.intro[tool];
+    const delay=tipErrors>=2?90:first?525:CFG.HINT_MS;
+    if(!prefs.hints||CountryMap.accepts(site)||held?.g?.changed||ui.open||time-lastUse<delay||view.flight||
        tool==='weed'&&f.beds[site].weedBonus)return null;
     const key=site+'-'+tool;
     if(key!==hintKey||time-lastHintCheck>3200){
@@ -106888,7 +108432,9 @@ async function startFarm(){
     if(nextSave&&time>=nextSave)save();
     if(flashAt&&time>=flashAt){log('fx.end','sale');flashAt=0;}
     ui.tick(time);
-    const gap=held||view.busy?13.5:ui.open?250:37;
+    if(!held?.g?.confirmed&&time>=thanksUntil)thanks.hidden=true;
+    if(tail&&(time>=tail.until||tail.g.site!==site||ui.open||!tail.g.pose&&apiBusy(f,site)!==tail.g.batch)){tail=null;dirty=true;}
+    const gap=held||view.busy?(view.rig.low?30:13.5):ui.open?320:view.rig.low?66:42;
     if(!force&&!dirty&&time-lastDraw<gap)return;
     clock(time);syncTool();
     if(f.milestone&&!f.seenFair&&!ui.open&&!held&&!view.flight)modal('fair');
@@ -106903,7 +108449,7 @@ async function startFarm(){
       if(p)sprout={p,height:view.areas[site].y(...p)+.031};
     }
     const visible=ui.open==='tryRoom'&&site==='willow'?EveningUI.preview(f,ui.focus):f;
-    view.refresh(visible,tool,held?.g||null,time,h,cursor,sprout,ui.open==='preview'?ui.focus:null);
+    view.refresh(visible,tail?.g.tool||tool,held?.g||tail?.g||null,time,tail?null:h,cursor,sprout,ui.open==='preview'?ui.focus:null);
     if(!held?.g){ui.draw(f,site,tool,prefs,staleUI);staleUI=false;}
     lastDraw=time;dirty=false;
   }
@@ -106911,7 +108457,7 @@ async function startFarm(){
   function onFrame(t){
     requestAnimationFrame(onFrame);
     const interval=t-lastFrame;lastFrame=t;
-    if(!view.rig.low&&!document.hidden&&interval>0&&interval<240){
+    if(prefs.quality==='auto'&&!view.rig.low&&!document.hidden&&interval>0&&interval<240){
       pressure=clamp(pressure+(interval>CFG.SOFT_LIMIT?1:-.61),0,64);
       if(pressure>=48)view.rig.lighten();
     }
@@ -106999,15 +108545,17 @@ async function startFarm(){
   function hash(){
     const key=location.hash.slice(1);
     if(!key)return;
-    if(key==='unlock')practiceMode(true);
-    else if(key==='yard'||own(FarmUI.names,key)||/^[0-3]$/.test(key))show(key);
+    if(dev&&key==='start'){practiceMode(false);visit('farm',true);}
+    else if(dev&&key.startsWith('unlock-')){practiceMode(true);show(key.slice(7));}
+    else if(key==='unlock'){practiceMode(true);visit('farm',true);}
+    else if(key==='yard'||own(FarmUI.names,key)||/^\d{1,2}$/.test(key))show(key);
   }
   function keys(e){
     if(e.repeat||e.ctrlKey||e.altKey||e.metaKey||e.target.tagName==='INPUT')return;
     if(e.key==='Escape'){dispatch(ui.open?'close':site==='farm'?'menu':'yard');return;}
     if(ui.open)return;
     const key=e.key.toLowerCase(),n=Number(key)-1;
-    if(n>=0&&n<=3)dispatch('site:'+n);
+    if(n>=0&&n<f.beds.length)dispatch('site:'+n);
     else if(key===' '&&site!=='farm'&&e.target.tagName!=='BUTTON'){e.preventDefault();next();}
     else if(key==='tab'&&site!=='farm'&&tasks(f,site).length>1){
       e.preventDefault();const a=tasks(f,site);dispatch('tool:'+a[(a.indexOf(tool)+1)%a.length]);
@@ -107021,7 +108569,7 @@ async function startFarm(){
     if(document.hidden){hiddenAt=Date.now();if(held)release();clock();save();SFX.visibility(false);}
     else{
       if(hiddenAt){
-        if(advance(f,f.now+clamp(Date.now()-hiddenAt,0,CFG.MAX_AWAY)*scale))schedule();
+        if(advance(f,f.now+clamp(Date.now()-hiddenAt,0,ESTATE.away)*scale))schedule();
         calibrate();hiddenAt=0;
       }
       resetHint();SFX.visibility(true);resize();loop(performance.now(),true);
@@ -107043,6 +108591,8 @@ async function startFarm(){
     if(e.target===canvas||x<30||x>innerWidth-30)e.preventDefault();
   }
   document.addEventListener('touchstart',keepGameSwipe,{capture:true,passive:false});
+  const mapControls=CountryMap.controls({frame,canvas,view,scene:()=>site,opened:()=>!!ui.open,
+    enter:()=>visit('valley',true),redraw:()=>{dirty=true;},visit,click:dispatch});
   canvas.addEventListener('contextmenu',e=>e.preventDefault());
   canvas.addEventListener('pointerdown',press);
   canvas.addEventListener('pointermove',move);
