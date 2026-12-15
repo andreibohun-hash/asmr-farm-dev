@@ -106705,9 +106705,16 @@ const Homestead=(()=>{
       if(!installed(f,'wash')&&fieldCount(f)===2&&f.coins>=18&&site==='farm'&&!installed(f,'mill'))
         return ['plot:wash','tub','Build a wash tub',coins(18)];
       if(installed(f,'wash')&&!f.stats.wash&&cur.name==='Lida’s Bakery'){
-        if(!f.wash&&n<6&&roots&&site===0)return ['site:wash','tub','Wash tub built','Pick 6 carrots to wash'];
-        if((n>=6||f.wash)&&site!=='wash')return ['site:wash','tub','Wash & sell 6 carrots',coins(31)];
-        if(!f.wash&&n<6&&roots&&site!==0)return ['site:0','carrot','Pick 6 for the tub',n+' / 6'];
+        const batch=CFG.WASH;
+        if(!f.wash&&n<batch&&roots){
+          if(site===0)return ['showGesture','tub','Pick '+(batch-n)+' for the tub','Show me how'];
+          return ['site:0','carrot','Pick '+batch+' for the tub',n+' / '+batch];
+        }
+        if(site!=='wash'&&(f.wash||n)){
+          const {id,qty}=f.wash||{id:'carrot',qty:Math.min(n,batch)};
+          return ['site:wash','tub',f.wash?'Finish washing':'Wash & sell '+qty+(qty===1?' carrot':' carrots'),
+            coins(valueOfGoods(f,{[id]:qty},CFG.WASH_PREMIUM))];
+        }
       }
       if(f.stats.orders===1&&cur.ready)return ['orders',cur.name,'Deliver 6 flour',coins(cur.pay)+stars(orderStars(0))];
       if(f.stats.orders===1&&!installed(f,'mill')&&f.stock.wheat&&f.coins>=36&&
@@ -108711,6 +108718,9 @@ async function startFarm(){
       case 'card':case 'read':
         if(!own(ESTATE.cellars,key))return false;
         modal('cellar');break;
+      case 'showGesture':
+        // Replay the next reachable motion without moving the camera or resetting lessons.
+        lastUse=performance.now()-CFG.HINT_MS;break;
       case 'replayHints':prefs.hints=true;t.intro={};tipErrors=0;save();modal();notice('Gesture hints on');break;
       case 'deliver':
         if(run({type:'order',slot:+key})){
