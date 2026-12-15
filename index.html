@@ -833,8 +833,7 @@ article.tracked{box-shadow:inset 0 0 0 2px #466e47,0 2px 5px #5a572620;backgroun
 #hud .workdock .hint .doughTrack{background:#0b211f;height:7px;box-shadow:0 1px #fffdba36}
 #hud .workdock .hint .doughTrack>i{background:var(--brass)}
 .practice-tab{position:absolute;left:50%;top:calc(var(--t) + 62px);translate:-50% 0;white-space:nowrap;display:flex;align-items:center}
-#frame:not(.working) #hud .station-tools,#hud .field-note{transition:opacity .2s}
-#frame.working #hud .station-tools{opacity:.39}
+#hud .field-note{transition:opacity .2s}
 
 /* Paper sheets. One primary action, a smaller secondary and a quiet dismiss. */
 #overlay{background:linear-gradient(180deg,#0e242890,#071e1cbb)}
@@ -1089,6 +1088,76 @@ article.tracked{box-shadow:inset 0 0 0 2px #466e47,0 2px 5px #5a572620;backgroun
   #hud .map-scale{bottom:calc(var(--b) + 86px)}
   #hud .map-tip{bottom:calc(var(--b) + 90px)}
 }
+
+/* Keep the bed exit in thumb reach. The tool choices have their own row. */
+#hud.at-bed>.return-sign{position:absolute;bottom:calc(var(--b) + 1px);left:11px;z-index:3;display:flex;
+  align-items:center;justify-content:center;min-width:0;width:clamp(83px,25vw,108px);height:48px;
+  padding:0 10px 0 7px;font-size:clamp(14px,4vw,16px);font-weight:950;gap:4px;line-height:1}
+#hud.at-bed>.return-sign svg{flex:none;width:19px}
+#hud.at-bed .workdock{flex-direction:column-reverse;align-items:flex-end;justify-content:flex-start;bottom:var(--b);gap:10px}
+#hud.at-bed .workdock .actions{order:1;justify-content:center;min-height:44px}
+#hud.at-bed .workdock:not(:has(.hint)) .actions{margin-bottom:59px}
+#hud.at-bed .workdock .hint{width:calc(100% - clamp(96px,29vw,122px));min-height:48px;line-height:1.13;
+  padding:6px 11px;display:flex;align-items:center;margin:0 2px 1px 0}
+#hud.at-bed .workdock .hint:has(.gain){padding-left:6px}
+#hud.at-bed .packets{bottom:calc(var(--b) + 57px);border-radius:24px;padding-bottom:11px}
+#hud.at-bed .station-board{bottom:calc(var(--b) + 58px)}
+#hud.at-bed .station-tools{top:calc(var(--t) + 64px);bottom:auto;right:11px;flex-direction:row}
+#hud.at-bed:has(.field-note) .station-tools{top:calc(var(--t) + 131px)}
+#hud.at-bed .station-tools .hand-job{animation:none}
+#frame .barter-row{display:flex;flex-direction:column;gap:9px;background:#fff2d6;color:#423720;
+  margin:8px 0 12px;padding:8px 15px 13px;border-radius:20px;box-shadow:inset 0 0 0 1px #8f6e343d}
+.barter-row .trade-action{display:flex;justify-content:space-between;align-items:center;font-size:16px;font-weight:850}
+.barter-row .trade-action button{min-width:108px;gap:6px}
+@media(max-width:358px){#hud.at-bed .workdock .hint{font-size:13px;gap:4px}}
+
+
+/* The amber surface rises with the real production clock. The label stays on top. */
+#hud .marker.has-growth:not(.proposed){
+  color:#153c34;
+  background:linear-gradient(to top,#87d99d 0,#bbeb97 max(0%,calc(var(--grown) - 2px)),#4c996c var(--grown),#fff5df var(--grown),#fffdf4 100%);
+  border-color:#fffde0;box-shadow:0 2px #4d6544,0 3px 8px #2c211854,inset 0 1px #fff}
+#hud .marker.crop-ready:not(.proposed){background:var(--brass);color:#583312;border-color:#fff2b0}
+#hud .marker.crop-ready:not(.proposed):after{background:#ffbf4b}
+#hud .marker.has-growth:not(.proposed):after{background:linear-gradient(#a3df91 20%,#4d6544 28%)}
+#hud .marker.has-growth .farm-time,#hud .marker.has-growth span[data-until]{font-variant-numeric:tabular-nums}
+
+
+/* The oven has a reading and a distinct ready state. The finished
+   batch has just its actions, with no second, button-shaped title. */
+#hud .oven-stage{
+  min-width:232px;max-width:96%;padding:6px 13px 10px 9px;border-radius:22px;
+  color:#fff9dd;background:linear-gradient(#624531f7,#42291ff7);box-shadow:var(--base);
+  border:1.5px solid #ffc875d6;text-shadow:0 1px 2px #32180b;font-variant-numeric:tabular-nums
+}
+.oven-label{display:flex;align-items:center;gap:8px;line-height:1.15;font-size:16px}
+.oven-label b{flex:1;font-weight:900}
+.oven-label strong{font-size:15px;color:#ffe599}
+#hud .oven-stage .doughTrack{height:7px;width:calc(100% - 6px);margin:4px 2px 0 4px;background:#1f1510;box-shadow:0 1px #ffefae52}
+#hud .oven-stage .doughTrack>i{background:linear-gradient(#fff0a1,#fda434);border-radius:8px;transition:transform .19s linear}
+#hud .oven-stage.toasted{background:var(--enamel);border-color:#dcf4ac;padding-bottom:6px}
+#hud .oven-stage.toasted .doughTrack>i{background:linear-gradient(#ecffbb,#97db76)}
+.oven-stage.toasted .oven-label svg{color:#d8ffac;stroke-width:3}
+#hud .workdock.resolved .actions{gap:7px;max-width:390px}
+#hud .workdock.resolved .actions>.chip{
+  min-width:0;flex:1 1 auto;padding-inline:clamp(7px,2.4vw,14px);gap:4px;
+  min-height:49px;line-height:1.12;font-size:clamp(14px,4.1vw,16px)
+}
+#hud .workdock.resolved .actions>.chip.replay{background:var(--linen);color:var(--jade);box-shadow:var(--lip);border-color:#fff8d9}
+#hud .workdock.resolved .actions:has(>:nth-child(4)){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+#hud .workdock.resolved .actions:has(>:nth-child(4))>.chip{min-height:44px}
+#hud .workdock.resolved .coins .art{--s:21px!important}
+#hud .belt-tip{
+  display:flex;align-items:center;gap:6px;position:absolute;left:50%;transform:translateX(-50%);
+  bottom:calc(var(--b) + 129px);font-size:14px;line-height:1.15;font-weight:850;white-space:nowrap;
+  border-radius:17px;color:#fff4d6;background:#153b32e8;padding:5px 12px;box-shadow:var(--base);pointer-events:none
+}
+@media(max-width:349px){
+  #hud .workdock.resolved .actions>.chip{font-size:14px;padding-inline:7px}
+  #hud .workdock.resolved .actions>.chip.replay svg{display:none}
+}
+@media(max-height:710px){#hud .belt-tip{bottom:calc(var(--b) + 117px);font-size:13px}}
+@media(prefers-reduced-motion:reduce){#hud .oven-stage .doughTrack>i{transition:none}}
 
 </style>
 <style>
@@ -81538,6 +81607,8 @@ const CFG = Object.freeze({
   TURN_MS:106,                  // Tool body response, independent of the contact point
   LIFT_MS:345,                 // Follow-through never locks out another gesture
   DROP_MS:254,                 // Fall from the packet to the furrow
+  WEED_FORK:.247,              // Distance at which a moving fork hooks a stem
+  WEED_LIFT:.395,              // Travel after the fork reaches the root
   WEED_LEAVES:1500,            // First graspable pair of leaves
   WEED_FLOWER:5000,            // Time to unfold, independent of watering
   WASH_EDGE:.442,              // Outer bristles soften the dirt
@@ -81560,40 +81631,43 @@ const CFG = Object.freeze({
   TOOL_SIZE:1.40,              // Working reach after upgrading the hoe
   CAN_SIZE:1.5,                // Shower width with a new spout
   HELP_MS:28500,               // Time for one assistant to prepare an empty plot
-  APPLE_MS:198000,             // Time to ripen fruit after a complete basket
-  WOOL_MS:213000,              // Wool regrowth time
+  APPLE_MS:240000,             // Time to ripen fruit after a complete basket
+  WOOL_MS:255000,              // Wool regrowth time
   FEED:3,                      // Grain used to regrow wool
   WOOL:4,                      // Bundles after shearing
   MILL_TURN:.738,               // Rotations per sack
   MILL_UP:.56,                 // Fraction of a rotation cost with a new gear
-  KNEAD:9.78,                   // Palm travel across the dough in board units
-  ROUND:5.46,                   // Tuck the edge into a loaf with a shorter roll
+  KNEAD:12.32,                   // Palm travel across the dough in board units
+  ROUND:6.62,                   // Tuck the edge into a loaf with a shorter roll
   SCORE:.46,                   // A short incision is enough to load the peel
   CUT_POINTS:96,               // Maximum samples in one personal line
   CUT_LINES:6,                 // Optional extra cuts before loading
   PEEL:1.75,                   // Stroke to slide the peel in or out
-  BAKE_MS:12600,               // From raw dough to golden, never burns
-  GRATE:6.25,                  // Travel along the teeth, shared by three roots
-  PRESS:1.36,                  // Downstroke of the juice press
-  SCRAPER:.425,                // Half-width of the sugar spatula
+  TOAST_MS_OVEN:8400,          // Initial colour on pastries before a manual turn
+  SYRUP_TURNS:2.16,            // Liquid lightens into crystals around the paddle
+  OVEN_EDGE:.56,               // Remaining crust develops with the last turn
+  BAKE_MS:15100,               // From raw dough to golden, never burns
+  GRATE:10.31,                  // Travel along the teeth, shared by three roots
+  PRESS:1.68,                  // Downstroke of the juice press
+  SCRAPER:.338,                // Half-width of the sugar spatula
   CRYSTAL_COVER:.89,           // Gather the last few crystals at the edge
-  COIL:1.08,                   // Hand turns to wind one bun
-  SPRINKLE:2.86,               // Travel over the pastry with the sugar bowl
-  TURN_BUN:1.36,               // Horizontal travel of the peel by the fire
+  COIL:1.48,                   // Hand turns to wind one bun
+  SPRINKLE:7.84,               // Travel over the pastry with the sugar bowl
+  TURN_BUN:1.46,               // Horizontal travel of the peel by the fire
   PANE_PRICE:65,               // One window only, no stall premium on barter
   LOAVES:2,                    // Bread held in Theo's crate
   MINT_PAY:46,                 // Anna pays for a finished mint drop
-  MINT_WATER:3.74,             // Hand watering, no second growing clock
-  SWEET_TURNS:1.14,            // Stir sugar into clear caramel
+  MINT_WATER:4.85,             // Hand watering, no second growing clock
+  SWEET_TURNS:2.28,            // Stir sugar into clear caramel
   WOOD_MS:145000,              // Rest only after the last log or willow rod
   BENCH_PRICE:74,
   RIFFLE_MS:110000,           // Fresh sediment after the last basket
   BEND_LOADS:3,
   HIVE_PRICE:52,               // Can also build with three boards
-  COMB_MS:137000,              // Each frame refills once and waits for a hand
-  SUN_MS:98000,
-  CITRUS_MS:114000,
-  FLOWER_BED_MS:85000,
+  COMB_MS:165000,              // Each frame refills once and waits for a hand
+  SUN_MS:118000,
+  CITRUS_MS:137000,
+  FLOWER_BED_MS:102000,
   COIL_SPEED:1.55,
   LAMP_POSTS:3,PIER_OVEN:78,PIER_PRESS:62,
   SAMPLES:4,HELP_SHARE:.2,GUEST_RATE:1.15,
@@ -81602,7 +81676,7 @@ const CFG = Object.freeze({
   POWER_LIMIT:99,              // No repeating queue, even during a long absence
   WATER_MILL_MS:5100,
   WATER_SUGAR_MS:12400,
-  MILK_MS:162000, NEST_MS:144000, // Rest only. No hunger or quality loss.
+  MILK_MS:194000, NEST_MS:173000, // Rest only. No hunger or quality loss.
   WATER_BUTTER_MS:8700, WATER_THREAD_MS:6800,
   WATER_PRESS_MS:14700,         // A four-fruit loading, one jar or jug
   GRAFT_YIELD:4,               // One basket per new branch
@@ -82120,12 +82194,16 @@ function newApiary(){
 // skip the introductions. The later chapters have no calendar requirements.
 const ESTATE={
   coins:0,levels:[0,6,18,40,82,132,205,296,420,570,760,995,1280,1600,2000,2440],
+  // Intro prices are guaranteed for the first two neighbours. From then on
+  // a board order earns a smaller premium, especially for bulk produce.
+  premium:[1.18,1.27,1.36],cropTime:1.2,woodsLevel:10,windfallMs:12*60*1000,
+  cart:{plank:{need:{bread:1},qty:2},brick:{need:{flour:6},qty:3}},
   stars:{orders:[6,8,10],first:2,land:2,cycle:2},
   packets:{carrot:1,wheat:1,potato:3,beet:3,onion:4,oats:5,flax:7},
   hires:[40,240,850,1800,3900],benches:[5,8,11,13,16],
   queues:[[1,1],[9,2],[12,3],[15,5]],
-  extraBeds:[{price:24,level:2},{price:60,level:3},{price:86,level:7},{price:118,level:7},
-    {price:160,level:8},{price:210,level:9},{price:275,level:10},{price:350,level:11},
+  extraBeds:[{price:24,level:2},{price:82,level:3},{price:128,level:7},{price:164,level:7},
+    {price:188,level:8},{price:221,level:9},{price:275,level:10},{price:350,level:11},
     {price:480,level:12},{price:625,level:13}],
   // Minutes for a whole job. Only the mill works by measures.
   minutes:{field:45,harvest:10,prepare:5,mill:20,bakery:30,kitchen:25,press:30,dryer:55,
@@ -82171,7 +82249,7 @@ const MOTORS={
   sugar:{ms:CFG.WATER_SUGAR_MS,name:'Grater',socket:[.072,.79]},
   juice:{ms:CFG.WATER_PRESS_MS,name:'Press',socket:[-.834,-.221]},
   butter:{ms:CFG.WATER_BUTTER_MS,name:'Churn',socket:[-.814,-.993]},
-  thread:{ms:CFG.WATER_THREAD_MS,name:'Carder',socket:[-.814,-.993]},
+  thread:{ms:CFG.WATER_THREAD_MS,name:'Carder',socket:[.783,-1.035]},
   puree:{ms:CFG.WATER_PRESS_MS,name:'Press',socket:[-.834,-.221]}
 };
 const pastry=id=>BOARD.includes(id);
@@ -82285,7 +82363,12 @@ const GRIPS={
   liftCandy:[[0,.962],[0,-.17]]
 };
 const TIPS=[[-.544,.161],[.031,-.488],[.531,.235]];
-const newGlass=()=>({stage:'offer',route:null,progress:0,cargo:[],leaf:null});
+const newGlass=()=>({stage:'offer',route:null,progress:0,cargo:[],leaf:null,sprig:[],tin:[]});
+const mintCount=f=>Number(f.glass.leaf!==null)+(f.glass.sprig?.length||0);
+function takeNextLeaf(f){
+  const w=f.glass;
+  w.leaf=w.sprig?.shift()??null;w.stage=w.leaf===null?'grow':'cut';w.progress=0;
+}
 const newDrive=()=>({id:null,mounted:false,progress:0,qty:1,run:null,history:[]});
 const portions=(f,id)=>f.portions[id]||1;
 const familiar=(f,id)=>!!(f.unlockAll||f.stats[id]);
@@ -82343,7 +82426,7 @@ function planWeeds(f,b,i){
     const one=counts.indexOf(1);
     [counts[0],counts[one]]=[1,counts[0]];
   }
-  const r=mulberry32(seed+173*n+47*i+31*b.cycle),duration=CROPS[b.crop].ms;
+  const r=mulberry32(seed+173*n+47*i+31*b.cycle),duration=fieldDuration(f,b.crop);
   const windows=[[4000,7000],[.11*duration,.14*duration],[.20*duration,.22*duration]];
   const order=first?[0]:shuffled([0,1,2],r).slice(0,counts[index%8]);
   b.weedPlan=order.sort((a,b)=>a-b).map(j=>({
@@ -82413,6 +82496,7 @@ function takeFruit(f,id,k){
   const row=orchardRow(f,id);
   if(!f.upgrades.tree||row.until||row.picked[k]!==0||id!=='apple'&&!row.grafted)return false;
   row.picked[k]=1;f.stock[id]++;f.stats.fruit++;
+  if(f.town)f.town.seen[id]=true;
   if(!row.picked.includes(0))row.until=f.now+CFG.APPLE_MS;
   return true;
 }
@@ -82517,30 +82601,33 @@ function useFruitAction(f,a){
 const LOTS={
   wash:{name:'Wash tub',icon:'drop',level:2,price:18,site:'wash',why:'Rinse 6 carrots for 31 coins'},
   mill:{name:'Millstones',icon:'sack',level:2,price:36,site:'mill',why:'Grind wheat for Lida',source:'wheat'},
-  oven:{name:'Bread oven',icon:'bread',level:4,price:100,need:{brick:6,plank:2},site:'bakery',why:'Bake 3 flour into a loaf',source:'flour'},
-  kitchen:{name:'Sugar kettle',icon:'sugar',level:4,price:48,need:{plank:2},site:'kitchen',why:'Boil 3 beets into sugar',source:'beet'},
-  press:{name:'Fruit press',icon:'juice',level:7,price:58,need:{plank:2,clasp:1},site:'press',why:'Press fruit for juice or purée',source:'apple'},
-  rack:{name:'Drying rack',icon:'dried',level:7,price:32,need:{plank:2},site:'dryer',why:'Dry fruit for trail food',source:'apple'},
+  oven:{name:'Bread oven',icon:'bread',level:4,price:130,need:{brick:6,plank:2},site:'bakery',why:'Bake 3 flour into a loaf',source:'flour'},
+  kitchen:{name:'Sugar kettle',icon:'sugar',level:4,price:85,need:{plank:2},site:'kitchen',why:'Boil 3 beets into sugar',source:'beet'},
+  press:{name:'Fruit press',icon:'juice',level:7,price:94,need:{plank:2,clasp:1},site:'press',why:'Press fruit for juice or purée',source:'apple'},
+  rack:{name:'Drying rack',icon:'dried',level:7,price:68,need:{plank:2},site:'dryer',why:'Dry fruit for trail food',source:'apple'},
   oil:{name:'Oil press',icon:'oil',level:14,price:72,need:{plank:2},site:'oilpress',why:'Turn seeds into cooking oil',source:'sunSeed'},
   candles:{name:'Candle bench',icon:'candle',level:15,price:78,need:{plank:3},site:'chandler',why:'Pour wax around a wick',source:'wax'},
   preserves:{name:'Copper pot',icon:'jam',level:8,price:68,need:{brick:3},site:'copper',why:'Cook fruit preserves',source:'puree'},
   griddle:{name:'Farm stove',icon:'soup',level:8,price:72,need:{brick:4},site:'stove',why:'Cook soup and noodles'},
   pantryRack:{name:'Cool cellar',icon:'cheese',level:10,price:85,need:{brick:4,plank:3},site:'cellar',why:'Age cheese, cider and honey while away'},
   honeyOven:{name:'Honey kitchen',icon:'gingerbread',level:14,price:96,need:{brick:4},site:'honeyKitchen',why:'Glaze buns and bake gingerbread',source:'honey'},
-  sugarMould:{name:'Candy mould',icon:'candy',level:6,price:35,site:'candy',why:'Pour a glassy mint drop',source:'sugar'},
+  sugarMould:{name:'Candy mould',icon:'candy',level:6,price:90,site:'candy',why:'Pour a glassy mint drop',source:'sugar'},
   loom:{level:9,need:{plank:4},site:'loom',source:'wool'},
   barn:{level:10,need:{plank:5,clasp:2},site:'cow'},
   coop:{level:9,price:70,need:{plank:4,clasp:2},site:'coop'},
   sheep:{level:8,need:{plank:3},site:'sheep'},
-  tree:{level:6,site:'grove'},power:{level:7,site:'wheel',why:'Run a batch while you work'},
+  tree:{level:6,price:295,site:'grove',desc:'Eight apples per harvest'},
+  pearTree:{level:6,price:125,name:'Pear tree',site:'pearTree',icon:'pear',source:'apple',why:'Graft a pear branch · four per harvest'},
+  plumTree:{level:7,price:165,name:'Plum tree',site:'plumTree',icon:'plum',source:'apple',why:'Graft a plum branch · four per harvest'},
+  power:{level:12,price:145,site:'wheel',why:'Automate a batch of any size'},
   hoe:{level:3},can:{level:4},basket:{level:5},gears:{level:7,source:'flour'},well:{level:6},stall:{level:8},
   hive:{level:14,price:30,need:{plank:3},site:'hive',icon:'honey',name:'Beehive',why:'Draw frames, honey and wax'}
 };
 const BUILDINGS=Object.fromEntries(Object.entries(LOTS).map(([id,v])=>[id,{id,...SHOP[id],...v}]));
 const AT_SITE={...Object.fromEntries(Object.entries(LOTS).filter(([,v])=>v.site).map(([id,v])=>[v.site,id])),
-  tree:'tree',pearTree:'tree',plumTree:'tree',frame:'sheep',dairy:'barn',vat:'loom',spindle:'loom',flaxBench:'loom',
+  tree:'tree',frame:'sheep',dairy:'barn',vat:'loom',spindle:'loom',flaxBench:'loom',
   skillet:'griddle',flaker:'griddle',mould:'sugarMould',tea:'oven',mint:'oven',gate:'oven'};
-const DISTRICTS={farm:1,valley:1,bank:4,slope:6,fields:7,meadow:8,pier:9,woodland:10,quarry:11,apiary:14,springs:16};
+const DISTRICTS={farm:1,valley:1,bank:4,slope:6,fields:7,meadow:8,pier:9,woodland:4,quarry:11,apiary:14,springs:16};
 function districtOf(site){
   if(typeof site==='number')return site<4?'farm':'fields';
   if(own(DISTRICTS,site))return site;
@@ -82556,21 +82643,37 @@ function districtOf(site){
   if(['bakery','kitchen','candy','mould','copper','tea'].includes(site))return 'bank';
   return 'farm';
 }
-function districtOpen(f,site){
-  return !f.town||reputation(f).level>=DISTRICTS[districtOf(site)];
+function siteLevel(site){
+  if(['joinery','smithy','weavery'].includes(site))return ESTATE.woodsLevel;
+  if(site==='mint')return BUILDINGS.sugarMould.level;
+  if(site==='tea')return BUILDINGS.preserves.level;
+  if(site==='gate')return BUILDINGS.oven.level;
+  return DISTRICTS[districtOf(site)]||1;
 }
+function districtOpen(f,site){
+  return !f.town||reputation(f).level>=siteLevel(site);
+}
+function earlyWoods(f){return !!f.town&&reputation(f).level<ESTATE.woodsLevel;}
+function freshLogs(f){return {taken:earlyWoods(f)?[1,0,1]:mask(BUSHES.log.length),until:0};}
+function fieldDuration(f,id){return CROPS[id].ms*(f.town?ESTATE.cropTime:1);}
+function knownJam(f){return !f.town||f.unlockAll||!!(f.stats.jam||f.stock.jam||f.orchard.tea.jam||f.orchard.tea.set);}
+function canVisitStation(f,id){
+  return districtOpen(f,id)&&(id!=='tea'||knownJam(f))&&(id!=='mint'||!f.town||installed(f,'oven'));
+}
+function cartOpen(f){return !!f.town&&districtOpen(f,'gate')&&installed(f,'mill');}
 // Farm level limits destinations, lessons and the recipe index together.
 // A material for sale is still findable through a construction bill even if
 // its workshop is in a later district.
 function recipeLevel(id){
   const site=CATALOG[id]?.site,lot=AT_SITE[site];
-  const later=({tree:6,wool:8,apple:6,tea:8,galette:8,fruitLoaf:7,seedLoaf:14,lemonTart:16,
+  const later=({tree:6,wool:8,apple:6,tea:8,galette:8,fruitLoaf:7,seedLoaf:14,mint:6,glass:6,
+    osier:10,slat:10,kindling:10,plank:4,log:4,curl:4,lemonTart:16,
     lemon:16,marmalade:16,lemonade:16,yogurt:16,scentedCandle:16,herbOil:16,dryHerbs:16,
     shutter:11,caramel:6,cider:10,velvetHoney:14,agedCheese:10})[id]||1;
-  return Math.max(ESTATE.packets[id]||1,BUILDINGS[lot]?.level||1,DISTRICTS[districtOf(site)]||1,later);
+  return Math.max(ESTATE.packets[id]||1,BUILDINGS[lot]?.level||1,siteLevel(site),later);
 }
 function discoverable(f,id){
-  return !f.town||f.unlockAll||reputation(f).level>=recipeLevel(id);
+  return !f.town||f.unlockAll||reputation(f).level>=recipeLevel(id)&&(id!=='tea'||knownJam(f));
 }
 function gainStars(f,n){
   if(!f.town||f.unlockAll||!n)return;
@@ -82578,22 +82681,24 @@ function gainStars(f,n){
 }
 function orderStars(slot){return ESTATE.stars.orders[slot]||0;}
 function chapterName(level){
-  return ['','First harvest','Wash tub & mill','Root crops','Baking bank','Your first helper','Orchard',
-    'West gardens & wheel','Meadow & sheep','Two jobs per station','Woodland & cellar',
-    'Stone bend','Three jobs per station','Fourth helper','Apiary & honey','Candle making','Warm springs'][level];
+  return ['','First harvest','Wash tub & mill','Root crops','Bakery & sawmill','Your first helper','Orchard',
+    'West gardens & plums','Meadow & sheep','Two jobs per station','Woodland & cellar',
+    'Stone bend','Water drive & 3 jobs','Fourth helper','Apiary & honey','Candle making','Warm springs'][level];
 }
 function makeHomestead(){
   const f=makeFarm();
   f.coins=ESTATE.coins;f.beds=[f.beds[0],f.beds[2],null,null];
   f.town={marks:0,firsts:{},built:{},seen:{},intro:{},helpers:0,work:[],cellar:null,receipts:[],project:null,rev:0,deliveries:0};
+  f.wood.log=freshLogs(f);
   return f;
 }
 function showEstate(f){
+  f.wood.log={taken:mask(BUSHES.log.length),until:0};
   f.town.built=Object.fromEntries(Object.keys(LOTS).map(id=>[id,true]));
   f.town.helpers=5;
   f.beds=Array.from({length:ESTATE.extraBeds.length+2},(_,i)=>f.beds[i]||makeBed());
   for(const [i,crop,q] of [[4,'wheat',1],[5,'flax',.73],[7,'beet',1],[8,'carrot',.41],[10,'oats',.89]]){
-    const b=f.beds[i]=makeBed(crop,-CROPS[crop].ms*q,q===1);
+    const b=f.beds[i]=makeBed(crop,-fieldDuration(f,crop)*q,q===1);
     if(q<1)planWeeds(f,b,i);
   }
   f.upgrades.bed=true;delete f.upgrades.hand;
@@ -82622,6 +82727,8 @@ function requirement(f,id){
   if(!item||installed(f,id))return '';
   if(item.level>reputation(f).level)return 'Level '+item.level;
   if(id==='power'&&!powerKnown(f))return 'Grind your first flour';
+  if((id==='pearTree'||id==='plumTree')&&!installed(f,'tree'))return 'Plant an apple tree';
+  if(id==='sugarMould'&&!installed(f,'oven'))return 'Build the bread oven';
   if(item.source&&!(f.town.seen[item.source]||f.stock[item.source]||f.stats[item.source]))
     return 'First get '+GOODS[item.source].name.toLowerCase();
   return '';
@@ -82735,7 +82842,7 @@ function crewQuote(f,site,id,index=0,n=1){
   else if(id==='sunSeed'){minutes=25;}
   else if(FRUIT.includes(id)){
     const row=orchardRow(f,id);
-    if(id!=='apple'&&!row.grafted)return null;
+    if(id!=='apple'&&(!row.grafted||!installed(f,GROW_SITE[id])))return null;
     count=row.picked.length-(index?0:sum(row.picked));
   }else{
     cost=ingredients(id,n,f);
@@ -82783,7 +82890,7 @@ function releaseTask(f,task){
 }
 function enqueue(f,site,id,n=1){
   const town=f.town,current=hiredAt(f,site);
-  if(!town||!current&&(town.work.length>=town.helpers||crewConflict(f,site)))return false;
+  if(!town||offLimits(f,site)||!current&&(town.work.length>=town.helpers||crewConflict(f,site)))return false;
   const row=current||{site,list:[]},index=row.list.length;
   if(index>=crewLimit(f)||index&&row.list[0].id==='prepare')return false;
   const task=crewQuote(f,site,id,index,n);
@@ -82882,9 +82989,14 @@ function fieldGroup(f,kind,id){
 function townOrder(f,a){
   const t=f.town;if(!t)return false;
   switch(a.type){
+    case 'cartTrade':{
+      const deal=own(ESTATE.cart,a.id)&&ESTATE.cart[a.id];
+      if(!deal||!cartOpen(f)||!available(f,deal.need))return false;
+      takeIngredients(f,deal.need);f.stock[a.id]+=deal.qty;t.rev++;return true;
+    }
     case 'buildLot':return buyLot(f,a.id);
     case 'bookmarkLot':
-      if(!lot(f,a.id)||installed(f,a.id))return false;
+      if(!lot(f,a.id)||installed(f,a.id)||requirement(f,a.id))return false;
       t.project=t.project===a.id?null:a.id;
       if(t.project){f.pinned=null;f.pier.pin=null;}t.rev++;return true;
     case 'hire':{
@@ -82957,6 +83069,23 @@ function makeFarm(){
     stats:{...Object.fromEntries(Object.keys({...FRUIT_GOODS,...MEADOW_GOODS,...WOOD_GOODS,...WOOD_COST,...BEND_GOODS,...SPRING_GOODS,...API_GOODS,...freightGoods}).map(id=>[id,0])),orders:0,harvest:0,fruit:0,field:0,flour:0,wool:0,wash:0,bread:0,sugar:0,bun:0,pie:0,dumplings:0,
       panes:0,mint:0,drops:0,gifts:0,actions:0}};
 }
+const needsTurning=id=>['bun','pie','galette'].includes(id);
+function ovenProgress(f,b=f.bakery){
+  if(!b)return 0;
+  if(b.stage!=='baking')return ['turnBun','take','baked'].includes(b.stage)?1:0;
+  const span=b.until-(b.bakeAt??(b.until-CFG.BAKE_MS)),q=1-(b.until-f.now)/Math.max(1,span);
+  return mix(b.heatBase||0,1,clamp(q));
+}
+function crustProgress(f,b=f.bakery){
+  if(!b)return 0;
+  if(!needsTurning(b.id))return ovenProgress(f,b);
+  if(b.stage==='baking')return ovenProgress(f,b)*CFG.OVEN_EDGE;
+  return b.stage==='turnBun'?mix(CFG.OVEN_EDGE,1,b.gold):b.gold;
+}
+function bakeInOven(f,b){
+  b.bakeAt=f.now;b.heatBase=0;
+  b.until=f.now+(needsTurning(b.id)?CFG.TOAST_MS_OVEN:CFG.BAKE_MS)*(yardProject(f,'shutters')?.75:1);
+}
 function advance(f,now,free){
   if(!f.begun||!Number.isFinite(now)||now<f.now)return;
   f.now=now;
@@ -82970,7 +83099,9 @@ function advance(f,now,free){
   if(refreshPasture(f))resolved=true;
   const dough=f.bakery;
   if(dough?.stage==='baking'&&now>=dough.until){
-    dough.stage='take';resolved=true; // A ready loaf waits in the oven indefinitely.
+    if(needsTurning(dough.id)){dough.stage='turnBun';dough.until=0;}
+    else dough.stage='take';
+    resolved=true; // It waits here indefinitely, even if the player leaves.
   }
   f.beds.forEach((b,i)=>{if(sprout(f,b,i,free))resolved=true;});
   ripenTrees(f);
@@ -82997,7 +83128,7 @@ function eachTill(b,p){
 function growth(f,b,k,extraMs=0){
   if(!b||b.phase!=='grow')return 0;
   if(b.initial)return 1;
-  const duration=CROPS[b.crop].ms,when=b.waterAt[k];
+  const duration=fieldDuration(f,b.crop),when=b.waterAt[k];
   const elapsed=from=>f.now-from+(f.upgrades.well?Math.max(0,f.now-Math.max(from,f.wellAt||0))*(CFG.WELL_RATE-1):0);
   const watered=when===null?0:duration*CFG.WATER_SKIP+elapsed(when)*(CFG.WATER_RATE-1);
   return clamp((elapsed(b.since)+watered+Math.max(0,extraMs))/duration);
@@ -83077,10 +83208,19 @@ function quote(f,base){
   return {amount,carry:f.upgrades.stall?exact-amount*CFG.UNITS:0};
 }
 function valueOfGoods(f,goods,extra=1){return invoice(f,goods,extra).amount;}
+function orderRate(f,slot){
+  return !f.town||slot===0&&f.stats.orders<2?RATES[slot]:ESTATE.premium[slot];
+}
 function order(f,slot){
   if(!Number.isInteger(slot)||!ORDERS[slot])return null;
-  const offers=requests(f,slot),[name,icon,need]=offers[f.next[slot]%offers.length];
-  return {slot,name,buyer:CUSTOMERS[name],icon,need,ready:available(f,need),pay:valueOfGoods(f,need,RATES[slot])};
+  const offers=requests(f,slot);
+  // Only recommend craftable supplies. Lida's first order introduces the mill.
+  const allowed=([name,icon,need])=>Object.keys(need).every(k=>
+    discoverable(f,k)&&(k==='flour'&&slot===0||installed(f,AT_SITE[CATALOG[k].site])));
+  const index=f.next[slot]%offers.length;
+  const [name,icon,need]=!f.town||allowed(offers[index])?offers[index]:
+    offers.slice(index).concat(offers.slice(0,index)).find(allowed)||ORDERS[0][0];
+  return {slot,name,buyer:CUSTOMERS[name],icon,need,ready:available(f,need),pay:valueOfGoods(f,need,orderRate(f,slot))};
 }
 // Free inventory is the only spendable pool. Both sides of an unfinished
 // transformation have names, but its inputs and its future output never
@@ -83127,9 +83267,9 @@ function pantry(f){
   }
   for(const v of Object.values(f.pier.guest))bins[v.id].packed++;
   bins.glass.packed=Number(w.stage==='parcel');bins.glass.free=Number(w.stage==='pane');
-  bins.mint.free=Number(w.leaf!==null);bins.mint.ripe=Number(w.stage==='pluck');
-  bins.mint.growing=Number(['grow','pluck'].includes(w.stage));
-  bins.candy.free=Number(!!f.sample)+Number(f.candy?.stage==='candyDone');
+  bins.mint.free=mintCount(f);bins.mint.ripe=w.stage==='pluck'?(f.town?TIPS.length:1):0;
+  bins.mint.growing=Number(['grow','pluck'].includes(w.stage))*(f.town?TIPS.length:1);
+  bins.candy.free=(w.tin?.length||0)+Number(!!f.sample)+Number(f.candy?.stage==='candyDone');
   const use=(id,n,site,output)=>{
     const bin=bins[id];bin.working+=n;bin.jobs.push({site,n,output});
   };
@@ -83188,7 +83328,8 @@ function pantry(f){
   if(f.bend.drink)bins.juice.packed++;
   for(const id of Object.keys(BUSHES)){
     const row=f.wood[id];
-    bins[id].growing=row.taken.length-(row.until?0:sum(row.taken));
+    if(!discoverable(f,id))continue;
+    bins[id].growing=row.until&&id==='log'&&earlyWoods(f)?1:row.taken.length-(row.until?0:sum(row.taken));
     if(!row.until)bins[id].ripe=bins[id].growing;
   }
   for(const id of Object.keys(f.wood.fitted))bins[id].packed++;
@@ -84077,7 +84218,7 @@ function forestGrowth(f){
   for(const id of Object.keys(BUSHES)){
     const row=f.wood[id];
     if(row.until&&row.until<=f.now){
-      f.wood[id]={taken:mask(BUSHES[id].length),until:0};changed=true;
+      f.wood[id]=id==='log'?freshLogs(f):{taken:mask(BUSHES[id].length),until:0};changed=true;
     }
   }
   return changed;
@@ -84197,6 +84338,7 @@ function timberOrder(f,a){
       const batch=f.bakery;
       if(batch?.stage!=='baking'||batch.trial||batch.stoked||!f.stock.kindling)return false;
       takeIngredients(f,{kindling:1});
+      batch.heatBase=ovenProgress(f,batch);batch.bakeAt=f.now;
       batch.stoked=true;batch.until=f.now+(batch.until-f.now)*.42;break;
     }
     case 'startFork':
@@ -84287,7 +84429,7 @@ function finishWood(f,g,p,emit){
   if(woodPick(t)){
     const id=w.source;
     b.taken[g.grab]=1;f.stock[id]++;f.stats[id]++;
-    if(b.taken.every(Boolean))b.until=f.now+CFG.WOOD_MS;
+    if(b.taken.every(Boolean))b.until=f.now+(id==='log'&&earlyWoods(f)?ESTATE.windfallMs:CFG.WOOD_MS);
     if(f.pinned===id)f.pinned=null;
     emit('gather',p,g.grab,t);
   }else if(t==='raiseTent'){
@@ -85125,7 +85267,7 @@ function finishApi(f,g,p,emit){
         f.stock.wax++;f.stats.wax++;
       }
       if(id==='sunSeed')w.sunAt=f.now+CFG.SUN_MS;
-      if(apiHerb(id)){f.glass.stage='grow';f.glass.progress=0;delete b.leaf;}
+      if(apiHerb(id)){takeNextLeaf(f);delete b.leaf;}
       if(id==='glazedBun'&&!f.stock.bun)f.glaze=null;
       f.stock[id]+=qty;f.stats[id]+=qty;
       if(w.styles[id])w.styles[id].push(...b.variants);
@@ -85699,15 +85841,38 @@ function validDisplayPiece(v){
     (!API_STYLES.includes(v.id)||[0,1,2,undefined].includes(v.bloom))&&(!PATTERNED.includes(v.id)||validSwatch(v.style));
 }
 
+// The last motion has already credited its output. Close only that exact
+// result, then use the normal recipe path for the next, paid batch.
+function repeatBatch(f,site,expected){
+  const [job,keep,start]=site==='bakery'?[f.bakery,'keep','bake']:
+    site==='kitchen'?[f.kitchen,'keepSugar','makeSugar']:
+    site==='candy'?[f.candy,'keepCandy','cast']:
+    own(FRUIT_MENU,site)?[f.orchard[site],'keepFruit','process']:
+    own(MEADOW_MENU,site)?[f.meadow.jobs[site],'keepCraft','craft']:
+    own(WOOD_MENU,site)?[f.wood.jobs[site],'woodKeep','woodMake']:
+    own(BEND_MENU,site)?[f.bend.jobs[site],'bendKeep','bendStart']:
+    own(API_MENU,site)?[f.apiary.jobs[site],'apiKeep','apiStart']:[];
+  if(!job||job.trial||!['baked','sugarDone','candyDone','meadowDone','fruitDone','apiDone','bendDone','woodDone'].includes(job.stage))return null;
+  const id=job.id||(site==='kitchen'?'sugar':'candy'),n=job.n||1;
+  if(id!==expected||!act(f,{type:keep,id}))return null;
+  const began=!!act(f,{type:start,id,n});
+  const missing=!began&&Object.entries(ingredients(id,n,f)).find(([k,q])=>q>(k==='mint'?Number(f.glass.leaf!==null):f.stock[k]));
+  return {type:'again',id,n,began,missing};
+}
 function act(f,a){
+  if(a.type==='again')return repeatBatch(f,a.site,a.id);
   const result={type:a.type};
   if(f.town){
     if(a.type==='pin'){
-      if(Number.isInteger(a.slot)&&a.slot>=openOrders(f))return null;
+      if(Number.isInteger(a.slot)&&a.slot>=openOrders(f)||productGoal(a.slot)&&!discoverable(f,a.slot))return null;
       f.town.project=null;
     }
-    if(['bake','recipe','process','craft','apiPick','apiStart','woodMake','bendStart'].includes(a.type)&&
+    if(['bake','recipe','process','craft','apiPick','apiStart','woodMake','woodChoice','pickWood','bendStart'].includes(a.type)&&
       own(CATALOG,a.id)&&!discoverable(f,a.id))return null;
+    if(a.type==='page'&&!discoverable(f,a.id))return null;
+    if(['route','buyGlass','pack'].includes(a.type)&&(!discoverable(f,'glass')||!installed(f,'oven')))return null;
+    if(a.type==='teaPlace'&&!discoverable(f,'tea'))return null;
+    if(a.type==='cast'&&(!installed(f,'sugarMould')||!discoverable(f,'candy')))return null;
     const place=({bake:'bakery',resume:'bakery',wash:'wash',makeSugar:'kitchen',seed:a.i,feed:'sheep',feedCow:'cow',
       craft:MEADOW_SITES[a.id],process:fruitStation(a.id),apiStart:API_SITE[a.id],bendStart:BEND_SITE[a.id],woodMake:WOOD_SITE[a.id]})[a.type];
     if(place!=null){
@@ -85719,7 +85884,7 @@ function act(f,a){
   }
   switch(a.type){
     case 'hire':case 'assign':case 'stopWork':case 'age':case 'stopAge':
-    case 'group':case 'buildLot':case 'bookmarkLot':
+    case 'cartTrade':case 'group':case 'buildLot':case 'bookmarkLot':
       if(!townOrder(f,a))return null;
       break;
     case 'layout':case 'undoLayout':case 'invite':case 'steep':case 'liftTray':case 'useMark':
@@ -85772,7 +85937,8 @@ function act(f,a){
       if(!f.upgrades.power||!own(MOTORS,id)||!familiar(f,id)||id===d.id||sameSocket(id,f.wood.second?.id))return null;
       if(d.run&&a.confirm!==true)return null;
       if(isPress(id)&&!f.upgrades.tree||!canConnect(f,id))return null;
-      const keepBelt=isPress(id)&&isPress(d.id)&&d.mounted;
+      if(a.from!=null&&(a.from!==d.id||!beltDestinations(f).includes(id)))return null;
+      const keepBelt=a.from!=null||isPress(id)&&isPress(d.id)&&d.mounted;
       closeDrive(f);f.drive={...d,id,mounted:keepBelt,progress:0,qty:1};
       break;
     }
@@ -85883,12 +86049,13 @@ function act(f,a){
       f.glass.leaf=f.candy.leaf;f.stock.sugar++;f.candy=null;break;
     }
     case 'keepCandy':{
-      if(f.candy?.stage!=='candyDone'||f.sample)return null;
+      if(f.candy?.stage!=='candyDone'||f.sample&&!f.town)return null;
+      if(f.sample)(f.glass.tin??=[]).push(f.sample);
       const {leaf,angle}=f.candy;
       f.sample={leaf,angle};f.candy=null;break;
     }
     case 'giveCandy':{
-      if(a.id==='sample'&&f.sample)f.sample=null;
+      if(a.id==='sample'&&f.sample)f.sample=f.glass.tin?.pop()??null;
       else if(a.id==='drop'&&f.candy?.stage==='candyDone')f.candy=null;
       else return null;
       f.stats.gifts++;result.buyer=CUSTOMERS.Anna;result.goods={candy:1};
@@ -85952,7 +86119,7 @@ function act(f,a){
       if(!q||!q.ready||a.slot>=openOrders(f))return null;
       for(const [k,n] of Object.entries(q.need))moveStyle(f,k,n);
       takeIngredients(f,q.need);
-      result.earned=income(f,q.need,RATES[q.slot]);result.buyer=q.buyer;result.goods=q.need;f.stats.orders++;
+      result.earned=income(f,q.need,orderRate(f,q.slot));result.buyer=q.buyer;result.goods=q.need;f.stats.orders++;
       gainStars(f,orderStars(q.slot));
       if(f.pinned===q.slot)f.pinned=null;
       const variants=requests(f,q.slot);
@@ -86026,6 +86193,15 @@ function toolRadius(f,tool){
 function washSpot(k){
   const [x,z]=TUB[Math.floor(k/9)];
   return [x+((k%3)-1)*.19,z+(Math.floor(k/3)%3-1)*.24];
+}
+// The two press recipes share a physical pulley. For a transfer we
+// prefer its current setting and never steal a pulley from the other lane.
+function beltDestinations(f){
+  const d=f.drive;
+  if(!f.upgrades.power||!d.mounted||!d.id)return [];
+  const press=[f.orchard.choice.press,...PRESS_IDS].find(id=>isPress(id)&&familiar(f,id));
+  return ['flour','sugar',press,'butter','thread'].filter(id=>id&&!sameSocket(d.id,id)&&
+    !sameSocket(f.wood.second?.id,id)&&(!isPress(id)||f.upgrades.tree)&&familiar(f,id)&&canConnect(f,id));
 }
 function projectGrip(job,t){
   const [a,b]=track(job,t);
@@ -86160,6 +86336,7 @@ function orchardPattern(b,t){
   return null;
 }
 function startStroke(f,site,tool,p){
+  if(f.town&&(!canVisitStation(f,site)||site==='tree'||own(GROVES,site)&&!installed(f,AT_SITE[site])))return null;
   if(hiredAt(f,site)||!districtOpen(f,site)||!installed(f,AT_SITE[site])&&!sampling(f,site))return null;
   if(!Array.isArray(p)||p.length!==2||!p.every(Number.isFinite)||!tasks(f,site).includes(tool))return null;
   const b=f.beds[site];
@@ -86216,7 +86393,7 @@ function startStroke(f,site,tool,p){
     if(tool==='grate'&&Math.abs(p[0])>.83)return null;
     g.batch=f.kitchen;
   }
-  if(tool==='weed')g.grab=nearest(b.weedPlan.map(w=>w.p),p,k=>weedReady(f,b,k),.52);
+  if(tool==='weed')g.grab=nearest(b.weedPlan.map(w=>w.p),p,k=>weedReady(f,b,k),CFG.WEED_FORK);
   if(tool==='grind'&&dist(p,[Math.cos(f.turn)*1.13,Math.sin(f.turn)*1.13])>.54)return null;
   if(tool==='apple')g.grab=nearest(APPLES,p,k=>!f.tree.picked[k],.61);
   if(tool==='harvest'&&!cutCrop(b.crop))g.grab=nearest(ROOTS,p,k=>!b.picked[k]&&growth(f,b,k)>=1,.57);
@@ -86397,11 +86574,14 @@ function workProject(f,g,p,emit){
       if(b.route!=='trade'||b.cargo.length!==CFG.LOAVES||b.stage!=='offer')return 0;
       deliverGlass(f);
     }else if(t==='pluckMint'){
-      b.leaf=f.stats.mint*TIPS.length+g.grab;f.stats.mint++;b.stage='cut';
-      if(f.pinned==='glass')f.pinned='candy';
+      // The selected tip makes the first imprint. The other tips retain
+      // their own shape and identity for the next two recipes.
+      const leaves=list(f.town?TIPS.length:1,j=>(f.stats.mint+j)*TIPS.length+(g.grab+j)%TIPS.length);
+      f.stats.mint+=leaves.length;b.leaf=leaves.shift();b.sprig=leaves;b.stage='cut';
+      if(f.pinned==='glass')f.pinned=discoverable(f,'candy')&&installed(f,'sugarMould')?'candy':null;
     }else if(t==='liftCandy'){
       b.stage='candyDone';f.stats.drops++;
-      f.glass.stage='grow';f.glass.progress=0;
+      takeNextLeaf(f);
       if(projectGoal(f.pinned))f.pinned=null;
     }else{
       b.stage=({unwrap:'pane',fitPane:'cutting',cutting:'grow',waterMint:'pluck',
@@ -86426,6 +86606,12 @@ function workSugar(f,g,p,emit){
   }else if(t==='pressJuice'){
     const down=clamp(p[1],-1.11,1.12)-clamp(from[1],-1.11,1.12);
     b.progress=clamp(before+Math.max(0,down)/CFG.PRESS);
+  }else if(t==='crystallize'){
+    if([from,p].some(v=>Math.hypot(...v)<.112||Math.hypot(...v)>1.24))return 0;
+    const turn=Math.atan2(from[0]*p[1]-from[1]*p[0],from[0]*p[0]+from[1]*p[1]);
+    if(Math.abs(turn)>1.82)return 0;
+    b.stir=Math.atan2(p[1],p[0]);
+    b.progress=clamp(before+Math.abs(turn)/(TAU*CFG.SYRUP_TURNS));
   }else if(t==='scrape'){
     b.spoon=[clamp(p[0],-1,1),clamp(p[1],-1.05,1.05)];
     const steps=clamp(Math.ceil(d/CFG.STEP),1,100);
@@ -86448,7 +86634,7 @@ function workSugar(f,g,p,emit){
       if(f.pinned==='sugar'&&f.stock.sugar>=portions(f,'sugar'))f.pinned=null;
       emit('basket',p,b.n,'sugar');
     }else{
-      b.stage=t==='grate'?'pressJuice':'scrape';b.progress=0;
+      b.stage=t==='grate'?'pressJuice':t==='pressJuice'&&f.town?'crystallize':'scrape';b.progress=0;
       emit('finish',p,0,t);
     }
   }
@@ -86540,8 +86726,8 @@ function workDough(f,g,p,emit){
     if(b.peel===slide)return 0;
     b.peel=slide;g.changed++;
     if(t==='load'&&slide===1){
-      if(['bun','pie','galette'].includes(b.id))finish('turnBun');
-      else {b.until=f.now+CFG.BAKE_MS*(yardProject(f,'shutters')?.75:1);finish('baking');}
+      if(needsTurning(b.id)&&!f.town)finish('turnBun');
+      else {bakeInOven(f,b);finish('baking');}
     }else if(t==='take'&&!slide){
       settlePastry(f,b,p,emit);g.done=true;
     }
@@ -86565,7 +86751,9 @@ function workDough(f,g,p,emit){
       if(t==='sprinkle'){
         if(Math.hypot(...q)>.982)continue;
         if(b.dust.length<256&&(!b.dust.length||dist(b.dust.at(-1),q)>.032))b.dust.push(q);
-        b.progress=clamp(b.progress+d/steps/CFG.SPRINKLE);g.changed++;
+        // A sprinkle follows the moving mouth of the jar. Fast jumps
+        // can't consume the whole jar in one diagonal.
+        b.progress=clamp(b.progress+Math.min(d/steps,CFG.STEP)/CFG.SPRINKLE);g.changed++;
         if(b.progress===1)finish('load');
       }else if(t==='score'){
         if(r>.94||!g.cut&&b.cuts.length>=CFG.CUT_LINES)continue;
@@ -86656,19 +86844,32 @@ function sampleStroke(f,g,p,emit,pour){
         }
       }
     }
-  }else if(t==='weed'||t==='apple'||(t==='harvest'&&!cutCrop(b.crop))){
+  }else if(t==='weed'){
+    // Sweep the entire segment so a brisk pass cannot jump over a stem.
+    if(g.grab<0){
+      const samples=clamp(Math.ceil(travel/CFG.STEP),1,160);
+      for(let j=1;j<=samples;j++){
+        const tip=between(a,p,j/samples);
+        const hit=nearest(b.weedPlan.map(w=>w.p),tip,k=>weedReady(f,b,k),CFG.WEED_FORK);
+        if(hit>=0){g.grab=hit;g.p0=tip;break;}
+      }
+    }
+    if(g.grab<0)return 0;
+    const w=b.weedPlan[g.grab];
+    g.pull=clamp(dist(g.p0,p)/CFG.WEED_LIFT);
+    if(g.pull===1&&!b.weeds[g.grab]){
+      b.weeds[g.grab]=1;b.weedBonus=true;w.pulled=f.now;g.changed++;
+      emit('weed',w.p,g.grab,w.kind);finishContact(f,g,emit);g.done=true;
+    }
+  }else if(t==='apple'||(t==='harvest'&&!cutCrop(b.crop))){
     if(k<0)return 0;
     const len=t==='apple'?dist(g.p0,p):Math.max(0,g.p0[1]-p[1])+.42*Math.abs(g.p0[0]-p[0]);
-    g.pull=clamp(len/(t==='apple'?.42:t==='harvest'&&b.crop==='potato'?CFG.DIG:CFG.PULL));
+    g.pull=clamp(len/(t==='apple'?.42:b.crop==='potato'?CFG.DIG:CFG.PULL));
     if(g.pull===1){
-      if(t==='weed'&&!b.weeds[k]){
-        const w=b.weedPlan[k];
-        b.weeds[k]=1;b.weedBonus=true;w.pulled=f.now;g.changed++;emit('weed',w.p,k,w.kind);
-      }else if(t==='apple'&&takeFruit(f,'apple',k)){
+      if(t==='apple'&&takeFruit(f,'apple',k)){
         g.changed++;emit('pluck',APPLES[k],k,'apple');
         if(f.tree.until)emit('basket',null,APPLES.length,'apple');
       }else if(t==='harvest')takeRoot(f,b,g,k,emit);
-      if(t==='weed')finishContact(f,g,emit);
       g.done=true;
     }
   }else{
@@ -86734,6 +86935,9 @@ function nextPath(f,site,t){
     const k=f.kitchen;if(!k)return null;
     if(t==='grate')return [k.root.slice(),[-k.root[0]*.4,k.root[1]<0?.66:-.78]];
     if(t==='pressJuice')return line(0,-.8+k.progress*CFG.PRESS,0,.91);
+    if(t==='crystallize')return list(33,j=>{
+      const a=(k.stir||0)+j/32*TAU*1.14;return [.526*Math.cos(a),.561*Math.sin(a)];
+    });
     if(t==='scrape'){
       const first=k.swept.indexOf(0);
       if(first===-1)return null;
@@ -86756,7 +86960,7 @@ function nextPath(f,site,t){
         return [.624*Math.cos(a),.624*Math.sin(a)];
       });
     }
-    if(t==='sprinkle')return [[-.61,.42],[.55,.29],[.48,-.33],[-.53,-.42],[-.1,.092]];
+    if(t==='sprinkle')return [[-.43,.55],[.44,.55],[.67,.26],[-.68,.22],[-.73,-.081],[.71,-.107],[.612,-.424],[-.57,-.421],[-.34,-.6],[.26,-.606],[.5,.075],[-.34,.19],[.24,.19]];
     if(t==='turnBun')return line(-.738,.276,.763,.24);
     if(t==='score')return [[-.57,.48],[-.27,.14],[.08,-.09],[.37,-.31],[.59,-.60]];
     if(t==='load')return line(.03,.93-b.peel*CFG.PEEL,.32,-1.13);
@@ -86786,7 +86990,8 @@ function nextPath(f,site,t){
     return p?pull(p):null;
   }
   if(t==='weed'){
-    const w=b.weedPlan[nextWeed(f,b)];return w?pull(w.p):null;
+    const w=b.weedPlan[nextWeed(f,b)];if(!w)return null;
+    const [x,z]=w.p;return [w.p.slice(),[x,z+(z< -1.32?.72:-.72)]];
   }
   if(t==='apple'){
     const p=APPLES[f.tree.picked.indexOf(0)];return p?[p,[p[0],p[1]+.63]]:null;
@@ -86830,6 +87035,9 @@ function validBatch(f){
      ![b.progress,b.peel].every(unit)||
      ![b.at,b.until,b.score].every(v=>Number.isFinite(v)&&v>=0)||b.at>f.now||
      b.press!==null&&(!Array.isArray(b.press)||b.press.length!==4||!b.press.every(v=>Number.isFinite(v)&&Math.abs(v)<1.2)))return false;
+  if(b.bakeAt!==undefined&&(!Number.isFinite(b.bakeAt)||b.bakeAt>f.now||b.bakeAt<0||!unit(b.heatBase)))return false;
+  const heating=b.stage==='baking'&&needsTurning(b.id);
+  if(heating&&(!b.until||b.until>f.now+CFG.TOAST_MS_OVEN||b.peel!==1||b.gold!==0))return false;
   if(b.id==='dumplings'){
     if(b.peel||b.until||b.cuts.length)return false;
     return ['mash','stampRounds','sealDumplings'].includes(b.stage)||
@@ -86837,19 +87045,21 @@ function validBatch(f){
   }
   if(['galette','fruitLoaf','seedLoaf'].includes(b.id)&&(!Array.isArray(b.swipe)||b.swipe.length&&!(b.swipe.length===SPREAD.length&&b.swipe.every(v=>v===0||v===1))))return false;
   if(b.id==='pie'||b.id==='galette'){
-    if(!Array.isArray(b.seam)||b.seam.length!==CFG.CRIMPS||!b.seam.every(unit)||b.cuts.length||b.until||!unit(b.gold))return false;
+    if(!Array.isArray(b.seam)||b.seam.length!==CFG.CRIMPS||!b.seam.every(unit)||b.cuts.length||!heating&&b.until||!unit(b.gold))return false;
     if((b.id==='galette'?['spreadJam','pleat']:['rollPie','foldPie','crimp']).includes(b.stage))return !b.peel&&!b.gold;
     if(b.seam.filter(Boolean).length<CFG.CRIMPS*CFG.CRIMP_COVER)return false;
     if(b.stage==='load')return !b.gold&&b.peel<1;
+    if(heating)return true;
     if(b.stage==='turnBun')return b.peel===1&&b.gold<1;
     if(b.stage==='take')return b.peel>0&&b.gold===1;
     return b.stage==='baked'&&!b.peel&&b.gold===1&&(b.trial||f.stock[b.id]>0);
   }
   if(b.id==='bun'){
-    if(!validGlaze(b)||b.until||!unit(b.gold)||b.cuts.length)return false;
+    if(!validGlaze(b)||!heating&&b.until||!unit(b.gold)||b.cuts.length)return false;
     if(['knead','roll','sprinkle'].includes(b.stage))return !b.peel&&!b.gold;
     if(!b.spin||!b.dust.length)return false;
     if(b.stage==='load')return !b.gold&&b.peel<1;
+    if(heating)return true;
     if(b.stage==='turnBun')return b.peel===1&&b.gold<1;
     if(b.stage==='take')return b.peel>0&&b.gold===1;
     return b.stage==='baked'&&!b.peel&&b.gold===1&&(b.trial||f.stock.bun>0);
@@ -86922,8 +87132,13 @@ function validWindow(f,integer){
   const busy=cooking||steeping;
   if((w.stage==='cut')!==(busy||w.leaf!==null)||busy&&w.leaf!==null)return false;
   if((s.mint||c||f.sample)&&!['cut','pluck','grow'].includes(w.stage))return false;
-  return s.mint===s.drops+s.infusion+s.herbOil+Number(w.stage==='cut')&&
-    s.drops===s.gifts+Number(!!f.sample)+Number(c?.stage==='candyDone');
+  const sprig=w.sprig??[],tin=w.tin??[];
+  if(!Array.isArray(sprig)||sprig.length>=TIPS.length||sprig.length&&w.stage!=='cut'||!sprig.every(leaf)||
+     !Array.isArray(tin)||tin.length&&!f.sample||!tin.every(stamp))return false;
+  const held=[...sprig,...tin.map(x=>x.leaf),w.leaf,f.sample?.leaf,c?.leaf,apiLeafJob(f)?.leaf].filter(x=>x!=null);
+  if(new Set(held).size!==held.length)return false;
+  return s.mint===s.drops+s.infusion+s.herbOil+Number(w.stage==='cut')+sprig.length&&
+    s.drops===s.gifts+Number(!!f.sample)+tin.length+Number(c?.stage==='candyDone');
 }
 function validOrchard(f,integer,validMask){
   const o=f.orchard;
@@ -87162,6 +87377,7 @@ function reloadFarm(raw){
   if(f.kitchen&&typeof f.kitchen==='object'&&f.kitchen.n===undefined)f.kitchen.n=1;
   if(f.glaze===undefined)f.glaze=null;
   if(f.glass===undefined)f.glass=newGlass();
+  if(f.glass&&typeof f.glass==='object'){f.glass.sprig??=[];f.glass.tin??=[];}
   if(f.candy===undefined)f.candy=null;
   if(f.sample===undefined)f.sample=null;
   if(f.stats&&typeof f.stats==='object')for(const k of ['panes','mint','drops','gifts']){
@@ -87192,7 +87408,7 @@ function reloadFarm(raw){
     f.glass.knots.length!==f.glass.cargo.length||!f.glass.knots.every(v=>typeof v==='boolean')))return null;
   if(f.kitchen!==null){
     const k=f.kitchen;
-    if(!k||!numberAllowed(f,'sugar',k.n)||!['grate','pressJuice','scrape','sugarDone'].includes(k.stage)||!unit(k.progress)||
+    if(!k||!numberAllowed(f,'sugar',k.n)||!['grate','pressJuice','crystallize','scrape','sugarDone'].includes(k.stage)||!unit(k.progress)||k.stir!==undefined&&!Number.isFinite(k.stir)||
       !point2(k.root,.8)||!point2(k.spoon,1.05)||!validMask(k.swept,TRAY.length)||
       (k.stage==='sugarDone'&&(!f.stock.sugar||k.progress!==1))||
       (k.stage!=='sugarDone'&&k.progress===1))return null;
@@ -87206,6 +87422,16 @@ function reloadFarm(raw){
   if(f.carry===undefined)f.carry=0; // Earlier v3 saves predate fractional stall credit.
   if(!Number.isInteger(f.carry)||f.carry< -CFG.UNITS/2||f.carry>=CFG.UNITS/2||(!f.upgrades.stall&&f.carry))return null;
   if(Boolean(f.beds[3])!==Boolean(f.upgrades.bed))return null;
+  if(f.town){
+    if(productGoal(f.pinned)&&!discoverable(f,f.pinned)&&f.pier.pin===null)f.pinned=null;
+    if(f.town.project==='power'&&requirement(f,'power'))f.town.project=null;
+    // Keep an already grafted or partially grafted tree when reopening playtest 8.
+    if(f.town.built&&f.upgrades.tree){
+      if(f.stats.fruit&&f.town.seen)f.town.seen.apple=true;
+      for(const id of ['pear','plum'])if(orchardRow(f,id).grafted||orchardNet(f,id).progress)f.town.built[GROW_SITE[id]]=true;
+    }
+    if(earlyWoods(f)&&!f.wood.log.until&&!sum(f.wood.log.taken))f.wood.log=freshLogs(f);
+  }
   if(f.town&&(!validTown(f,integer)||f.beds.slice(0,fieldCount(f)).some(b=>!b)))return null;
   for(let i=0;i<f.beds.length;i++){
     const b=f.beds[i];
@@ -87684,9 +87910,9 @@ const SFX=(()=>{
   function levels(){
     if(!ac)return;
     smooth(level.gain,muted||hidden?0:CFG.GAIN,.014);
-    smooth(breeze.amp,inside?0:.029,inside?.05:.28);
-    smooth(water.amp,inside?0:flow?.025:.001,inside?.05:.25);
-    smooth(breeze.filter.frequency,inside?245:686,.28);
+    smooth(breeze.amp,inside?0:.018,inside?.05:.28);
+    smooth(water.amp,inside?0:flow?.007:.0005,inside?.05:.25);
+    smooth(breeze.filter.frequency,inside?245:526,.28);
   }
   // Opening the iOS audio device synchronously inside pointerdown can delay
   // the cancelable touchstart past Safari's native navigation deadline.
@@ -87722,7 +87948,7 @@ const SFX=(()=>{
         pan=ac.createStereoPanner?ac.createStereoPanner():ac.createGain();pan.connect(bus);
         body=continuous(1466,1,pan);air=continuous(3300,.74,pan);
         rumble=continuous(134,.8,pan,'lowpass');
-        breeze=continuous(410,1.2);water=continuous(2340,.92);meal=continuous(1890,1.23);
+        breeze=continuous(410,1.2);water=continuous(1190,1.18);meal=continuous(1890,1.23);
         loop=ac.createOscillator();loop.type='triangle';loop.frequency.value=163;
         hum=ac.createGain();hum.gain.value=0;loop.connect(hum);hum.connect(pan);loop.start();
         nextBird=ac.currentTime+1.3;nextStream=ac.currentTime+1;levels();
@@ -87751,7 +87977,7 @@ const SFX=(()=>{
       else grain(stone?385:1480,1.19,.384,wheel?.045:.101,112);
       note(r(143,161),91,.107,.019,176,.012,'triangle');
       if(wheel){
-        grain(r(1460,1840),.643,.52,.064,274,.047);
+        grain(r(1030,1330),.745,.37,.025,274,.047);
         note(428,639,.087,.009,288,.124);
       }
     }
@@ -87778,8 +88004,8 @@ const SFX=(()=>{
       }
     }
     if(t>nextStream&&flow&&!inside){
-      nextStream=t+r(.35,1.8);
-      const f=r(340,815);note(f,f*2,.089,.009,r(215,346));
+      nextStream=t+r(1.25,3.8);
+      const f=r(340,815);note(f,f*1.72,.094,.004,r(215,346));
     }
   }
   function start(mat,x){
@@ -88066,6 +88292,44 @@ const SFX=(()=>{
     note(f,f*.98,.112,.024,190,0,'triangle');
     note(f*1.5,f*1.45,.138,.012,210,.05);
   }
+  // Three different signatures. The coin has a metallic, inharmonic rim,
+  // reputation is a pair of softer chimes and only a new level resolves the chord.
+  function reward(paid,stars){
+    if(!ac||muted||hidden)return;
+    if(paid>0){
+      const taps=paid>=10?3:2;
+      for(let j=0;j<taps;j++){
+        const f=[1140,1396,1513][j],t=.056*j;
+        note(f,f*.978,.132,.029,273,t,'sine',.001);
+        note(f*2.39,f*2.36,.066,.007,273,t,'sine',.001);
+        grain(3660,1.44,.032,.031,273,t);
+      }
+      log('sound','cash.in',paid);
+    }
+    if(stars>0){
+      const s=paid>0?.127:0;
+      for(const [j,hz] of [784,1046.5].entries()){
+        note(hz*.985,hz,.318,.032,102,s+j*.084,'sine',.017);
+        note(hz*2.004,hz*2,.228,.009,102,s+j*.084,'sine',.009);
+      }
+      log('sound','stars.in',stars);
+    }
+  }
+  function oven(){
+    if(!ac||muted||hidden)return;
+    for(const [freq,amp] of [[684,.04],[1378,.015],[2173,.005]])note(freq,freq*.999,.78,amp,191,.005,'sine',.003);
+    log('sound','oven.ready');
+  }
+  function rankUp(){
+    if(!ac||muted||hidden)return;
+    for(const [j,hz] of [392,493.88,587.33,783.99].entries()){
+      const x=139+42*j,t=.084*j;
+      note(hz,hz,.46+.115*j,.043,x,t,'sine',.01);
+      note(hz/2,hz*.5,.402,.022,x,t+.009,'triangle',.019);
+      note(hz*2,hz*2.002,.225,.011,x,t,'sine',.003);
+    }
+    log('sound','farm.level');
+  }
   function complete(major=false,finish=false){
     if(!ac||muted)return;
     if(!major&&!finish){
@@ -88092,7 +88356,7 @@ const SFX=(()=>{
     }
     return {state:ac?.state||(standby?'standby':'cold'),rate:ac?.sampleRate||0,muted,started,pouring,tag,strokes,hits,snips,ties,rms,peak,peaks};
   }
-  return {prepare,init,tick,start,glide,impact,ferry,plant,uproot,snip,fibre,sack,stop,complete,ui,mute,visibility,ambience,stats,tones};
+  return {prepare,init,tick,start,glide,impact,ferry,plant,uproot,snip,fibre,sack,stop,complete,reward,rankUp,oven,ui,mute,visibility,ambience,stats,tones};
 })();
 
 </script>
@@ -88962,7 +89226,7 @@ const FarmAim=(()=>{
   const rest=t=>(home[t]||home.till).slice();
   const hotRoll=t=>['rollGlass','rollTile','uncap','buffSign','rollSpice'].includes(t);
   const apiSweep=t=>t==='wipeGlass'||t==='drizzle';
-  const relative=(f,i,t)=>apiSweep(t)||hotRoll(t)||spreading(t)||t==='till'||t==='furrow'||t==='water'||t==='waterMint'||t==='scrub'||t==='shear'||t==='scrape'||t==='sprinkle'||
+  const relative=(f,i,t)=>apiSweep(t)||hotRoll(t)||spreading(t)||t==='till'||t==='furrow'||t==='weed'||t==='water'||t==='waterMint'||t==='scrub'||t==='shear'||t==='scrape'||t==='sprinkle'||
     (t==='harvest'&&['wheat','oats'].includes(f.beds[i]?.crop));
 
   function create(view){
@@ -88997,7 +89261,8 @@ const FarmAim=(()=>{
         const batch=spreading(t)?FRUIT_SURFACE[t]?orchardJob(f,i):meadowJob(f,i):null;
         const gap=t==='furrow'?f.beds[i].rows.indexOf(0):-1;
         const row=gap<0?null:ROWS[gap],last=row?ROWS.findLast((p,k)=>p[0]===row[0]&&!f.beds[i].rows[k]):null;
-        const saved=row?[row[0],Math.min(last[1],1.83)]:t==='wipeGlass'?f.springs.roof.p:apiSweep(t)?(apiBusy(f,i)?.progress?apiBusy(f,i).p:nextPath(f,i,t)[0]):
+        const spot=t==='weed'?nextPath(f,i,t):null;
+        const saved=spot?[spot[0][0],clamp(spot[0][1]+(spot[1][1]<spot[0][1]?.43:-.43),-1.92,1.92)]:row?[row[0],Math.min(last[1],1.83)]:t==='wipeGlass'?f.springs.roof.p:apiSweep(t)?(apiBusy(f,i)?.progress?apiBusy(f,i).p:nextPath(f,i,t)[0]):
           Object.hasOwn(API_HEIGHT,t)?nextPath(f,i,t)[0]:hotRoll(t)?between(...BEND_TRACK[t],bendBusy(f,i)?.progress||0):batch?.progress?batch.p:t==='scrape'?f.kitchen?.spoon:t==='sprinkle'?f.bakery?.dust.at(-1):null;
         current={site:i,tool:t,cycle:f.beds[i]?.cycle,p:saved?.slice()||rest(t),height,limit,gain};
       }
@@ -89033,7 +89298,7 @@ const FarmAim=(()=>{
     // the near corners can be reached without starting on a control.
     function suggestion(path){
       const from=screen(),ends=path.map(p=>project(point(project(bounds(p)))));
-      if(current.tool!=='uncap'&&dist(from,ends.at(-1))<dist(from,ends[0]))ends.reverse();
+      if(!['uncap','weed'].includes(current.tool)&&dist(from,ends.at(-1))<dist(from,ends[0]))ends.reverse();
       const plan=[from,...ends.filter(p=>dist(p,from)>.4)];
       if(plan.length<2)return null;
       const raw=current.free||current.p;
@@ -89082,6 +89347,23 @@ const Implements=(()=>{
     m.ring(a,r,.003,c,v,24);m.ring(b,top,.003,c,v,24);
   }
   // Forged, slightly dished hoe plate. The worn cutting edge is polished.
+  // Pair of polished tines. The little brass bridge frames the root.
+  function weeder(parent){
+    const {wood,steel,trim,finish}=stock(true);
+    for(const s of [-1,1]){
+      const root=[0,.124,.266],arm=[.084*s,.064,.148];
+      steel.bar(root,arm,.033,'63584a',.023,9);
+      steel.bar(arm,[.071*s,.003,-.085],.024,'d5c7a6',.007,9);
+      trim.bar([.083*s,.082,.14],[.074*s,.029,-.045],.005,'fff1c9',.003,6);
+    }
+    const a=[0,.12,.241],b=[.17,.29,.505],end=[.65,.716,1.23];
+    steel.bar(a,b,.039,'867766',.056,13);
+    trim.bar(b,[.236,.35,.602],.069,'e3af54',.066,15);
+    wood.bar([.232,.346,.60],end,.064,'b36836',.087,16);
+    wood.ball(end,[.084,.093,.092],'bf7739',14);
+    trim.bar([.59,.66,1.136],[.611,.68,1.169],.088,'efbc65',.088,16);
+    finish(parent);
+  }
   function hoe(parent,kind,wide=false){
     const {wood,steel,trim,body,finish}=stock(true);
     const cut=kind==='furrow',dig=kind==='dig',w=(cut?.116:dig?.179:.249)*(wide?1.32:1),h=dig?.32:.173;
@@ -89348,7 +89630,7 @@ const Implements=(()=>{
     parent.add(k.mesh());
   }
   function artifact(name,variant){
-    const fn={hoe:p=>hoe(p,'till',variant),furrow:p=>hoe(p,'furrow'),dig:p=>hoe(p,'dig'),
+    const fn={weeder,hoe:p=>hoe(p,'till',variant),furrow:p=>hoe(p,'furrow'),dig:p=>hoe(p,'dig'),
       can:p=>can(p,variant),bag:p=>bag(p,variant),hook,brush,shears,basket:p=>basket(p,variant)};
     return built(name+'-'+variant,fn[name]);
   }
@@ -89459,7 +89741,7 @@ const TouchFX=(()=>{
         a.anchor.add(node);
       }
       const crop=f.beds[loc]?.crop;
-      const name=({till:'hoe',hill:'hoe',furrow:'furrow',sow:crop?'bag':'',water:'can',waterMint:'can',
+      const name=({weed:'weeder',till:'hoe',hill:'hoe',furrow:'furrow',sow:crop?'bag':'',water:'can',waterMint:'can',
         harvest:cutCrop(crop)?'hook':crop==='potato'?'dig':'',shear:'shears',scrub:'brush'})[t]||'';
       const style=name==='can'?(f.bend?.nozzle?'rose':!!f.upgrades.can):name==='hoe'?!!f.upgrades.hoe:name==='bag'?crop:false;
       const newKey=t+'-'+name+'-'+style;
@@ -89653,6 +89935,15 @@ const TouchFX=(()=>{
         case 'hoe':case 'furrow':{
           prop.position.y=Math.max(h,mix(-.27,.121,ease((Math.abs(p[1])-1.866)/.151)));
           prop.rotation.set(.043+.046*swing,.139*mirror-.51*handTurn,-handTurn*.065);
+          break;
+        }
+        case 'weeder':{
+          const q=soften('liftRoot',active&&g.grab>=0?g.pull:0,time,52);
+          if(active&&g.grab>=0&&!g.done){
+            const w=g.p0;
+            prop.position.set(mix(w[0],p[0],.28),y(w)+q*q*.173,mix(w[1],p[1],.28));
+          }
+          prop.rotation.set(-.073+q*.244,.12-.23*handTurn,-q*.185);
           break;
         }
         case 'dig':{
@@ -90450,6 +90741,11 @@ const Orchard=(()=>{
       const sag=(1-u*u)*(1-w*w);
       return .566-(.277+.016*n)*sag+.018*Math.sin(16*x+1.83*z)+.039*Math.cos(6.414*z)*(1-sag);
     };
+    // Cache the resting net. A landing sends one short wave through the
+    // weave, factored into two strips instead of a distance per vertex.
+    const calm=new Float32Array(v.count),ys=new Float32Array(v.count);
+    let lastLean,lastBag,lastSpread,lastWave=false;
+    v.setUsage(T.DynamicDrawUsage);
     return {yAt,update(b,drops,time,reduced,waiting,lined){
       pull.visible=false;
       o.visible=b.stage!=='graft';if(!o.visible)return;
@@ -90461,20 +90757,31 @@ const Orchard=(()=>{
         const [x,z]=projectGrip(b,'bendBranch');pull.position.set(x+.227*b.lean,1.69-.207*b.progress,z);
       }
       if(lined){o.visible=false;return;}
-      for(let j=0;j<v.count;j++){
-        const u=(j%41)/40,w=(j/41|0)/36;
-        const x=-1.108+2.216*u*spread,z=mix(-.942,.943,w);
-        let y=mix(.565+.071*Math.sin(45*u),yAt(x,z,b.lean,b.bag),q);
-        if(!reduced){
-          y+=.016*Math.sin(time*.004+x*4)*Math.sin(w*Math.PI);
-          for(const d of drops){
-            const ms=time-d.hit;
-            if(ms<0||ms>440)continue;
-            const r=Math.hypot(x-d.x,z-d.z);y-=.14*Math.sin(ms*.024-r*2)*Math.exp(-ms*.009-3*r*r);
-          }
+      const changed=lastLean!==b.lean||lastBag!==b.bag||lastSpread!==spread;
+      lastLean=b.lean;lastBag=b.bag;lastSpread=spread;
+      if(changed){
+        for(let j=0;j<v.count;j++){
+          const u=(j%41)/40,w=(j/41|0)/36;
+          const x=-1.108+2.216*u*spread,z=mix(-.942,.943,w);
+          calm[j]=mix(.565+.071*Math.sin(45*u),yAt(x,z,b.lean,b.bag),q);
+          v.setXYZ(j,x,calm[j],z);
         }
-        v.setXYZ(j,x,y,z);
       }
+      let wave=false;
+      if(!reduced)for(const d of drops){
+        const ms=time-d.hit;
+        if(ms<0||ms>499)continue;
+        if(!wave)ys.set(calm);
+        wave=true;
+        const amp=.106*Math.sin(ms*.024)*Math.exp(-ms*.008);
+        for(let z=0;z<37;z++){
+          const n=z*41,mag=amp*d.v[z];
+          for(let x=0;x<41;x++)ys[n+x]-=mag*d.u[x];
+        }
+      }
+      if(!changed&&!wave&&!lastWave)return;
+      if(wave||lastWave)for(let i=0;i<v.count;i++)v.setY(i,wave?ys[i]:calm[i]);
+      lastWave=wave;
       v.needsUpdate=true;geo.computeVertexNormals();
     }};
   }
@@ -90496,14 +90803,16 @@ const Orchard=(()=>{
       const b=orchardNet(f,id),pos=anchor.worldToLocal(source.hanging(k));
       const x=clamp(pos.x,-.954,.962),z=clamp(pos.z,-.772,.765);
       const n=b.bag-1,delay=clamp(351*Math.sqrt(Math.max(.12,pos.y-.366)),172,625);
-      drops.push({x,z,from:pos,n,at:time,hit:time+delay,land:false});
+      const u=list(41,i=>Math.exp(-4.3*(-1.108+2.216*i/40-x)**2));
+      const v=list(37,i=>Math.exp(-4.3*(mix(-.942,.943,i/36)-z)**2));
+      drops.push({x,z,from:pos,n,at:time,hit:time+delay,land:false,u,v});a.animating=true;
     };
     a.refresh=(f,g,t,detail,reduced,siteNow)=>{
       const b=orchardNet(f,id),row=orchardRow(f,id);
       if(!tree)source.refresh(f,b,detail,t,reduced);
       const {lined,lifting}=kit(f,site,detail,reduced?0:t);
       rig.visible=detail&&!lifting;loops.visible=!lined;
-      if(seen!==b||!detail)drops.length=0;
+      if(seen!==b||!detail){drops.length=0;a.animating=false;}
       seen=b;
       if(!detail)return;
       net.update(b,drops,t,reduced,!!row.until,lined);
@@ -90517,6 +90826,7 @@ const Orchard=(()=>{
         cord.scale.y=start.distanceTo(end);
       }
       while(drops[0]?.hit+811<t)drops.shift();
+      a.animating=!reduced&&drops.length>0;
       for(let j=0;j<gathered.length;j++){
         const item=gathered[j];
         item.visible=j<b.bag&&(b.trial||j<f.stock[id]);
@@ -92068,30 +92378,48 @@ const Sweets=(()=>{
   function sprinkle(parent){
     const pot=jar(parent),fall=grains(parent,91);
     pot.o.scale.setScalar(.841);
-    let at=-1e5,last=[-.59,.49],previous=-1e5;
+    // The lip stays over the gesture. Roll the jar around it instead of
+    // flipping its side as the hand crosses the middle of the board.
+    let at=-1e5,last=[-.59,.49],previous=-1e5,azimuth=0,tilt=0,job=null;
+    const trail=[];let falling=false;
     return (b,g,time,reduce)=>{
       const active=b?.stage==='sprinkle',p=active?g?.p||b.dust.at(-1)||[-.59,.49]:last;
-      if(active&&g?.changed&&dist(last,p)>.002)at=time;
-      if(active)last=p.slice();
-      const f=clamp(1-(time-at)/206);
-      pot.o.visible=active;
-      if(active){
-        const side=last[0]>.24?-1:1;
-        pot.fill(1-.72*b.progress);
-        pot.o.position.set(p[0]+side*.34,1.04+.037*f,p[1]-.072);
-        pot.o.rotation.z=side*(.34+f*.79);
+      if(active&&job!==b){
+        job=b;last=p.slice();trail.length=0;tilt=0;azimuth=.87;at=-1e5;
       }
-      if(!f&&time-previous>250)return;
+      const dt=clamp(time-previous,0,85);
+      previous=time;
+      if(active&&g?.changed&&dist(last,p)>.002){
+        at=time;trail.push([p[0],p[1],time]);last=p.slice();
+      }
+      while(trail.length&&time-trail[0][2]>347)trail.shift();
+      const f=1-ease((time-at-38)/271),blend=reduce?1:1-Math.exp(-dt/103);
+      tilt+=(f-tilt)*blend;
+      pot.o.visible=active||tilt>.025;
+      if(pot.o.visible){
+        const delta=Math.PI*.5+clamp(p[0],-.878,.878)*1.12-azimuth;
+        azimuth+=delta*blend;
+        if(active)pot.fill(1-.72*b.progress);
+        const lean=.36+tilt*.766;
+        const away=active?0:1-tilt;
+        pot.o.position.set(p[0]+Math.cos(azimuth)*.346+(p[0]<0?-1:1)*away*1.72,
+          1.001+.063*tilt+away*.27,p[1]-Math.sin(azimuth)*.346);
+        pot.o.rotation.set(0,azimuth,lean,'YXZ');
+        pot.o.scale.setScalar(.842);
+      }
+      if(!trail.length&&!falling)return;
       fall.clear();
-      if(f&&active){
-        previous=time;
-        for(let i=0;i<(reduce?21:88);i++){
-          const u=(time/233+i*.618)%1;
-          if(u<1-f)continue;
-          const a=i*2.399,r=.043+.104*u;
-          fall.add('grain',[last[0]+r*Math.cos(a),1.01-.558*u*u,last[1]+r*Math.sin(a)],
-            .009+(i%7)*.0019,[a,time*.019,a*3],whites[i%6]);
-        }
+      falling=trail.length>0;
+      for(let i=0;i<(reduce?21:88)&&falling;i++){
+        const u=(time/271+i*.618)%1,origin=time-271*u;
+        if(origin>at+57||origin<trail[0][2]-34)continue;
+        let j=trail.length-1;
+        while(j>0&&trail[j][2]>origin)j--;
+        const source=trail[j],next=trail[j+1]||source;
+        const q=clamp((origin-source[2])/Math.max(1,next[2]-source[2]));
+        const a=i*2.399,r=.043+.104*u,x=mix(source[0],next[0],q),z=mix(source[1],next[1],q);
+        fall.add('grain',[x+r*Math.cos(a),1.01-.558*u*u,z+r*Math.sin(a)],
+          .009+(i%7)*.0019,[a,time*.019,a*3],whites[i%6]);
       }
       fall.commit();
     };
@@ -93098,15 +93426,16 @@ const Bakery=(()=>{
   function create(scene){
     const water=stream(scene),origin=FarmWorld.spots.bakery;
     const anchor=group(scene,origin);anchor.scale.setScalar(.47);anchor.rotation.y=-2.556;
-    // Offset the hearth so the same wheel stays in the opening to its left.
-    const heat=oven(group(anchor,[.59,0,-.056])),counter=group(anchor),tray=table(counter);
+    // Keep both edges of the crust inside the portrait crop throughout the bake.
+    const hearth=group(anchor,[.08,0,0]);
+    const heat=oven(group(hearth,[-.55,0,-.056])),counter=group(anchor),tray=table(counter);
     const peel=paddle(counter),food=group(peel),loaf=dough(food),trail=flourTrail(counter);
     const plait=braids(food);
     const bun=group(food),shape=Sweets.spiral(bun,loaf.texture),pour=Sweets.sprinkle(counter);
     const meals=BoardMeals.create(peel,food,counter,loaf.texture);
     const mist=smoke(peel,[0,.56,0],7,.59,0xffeee0);
     const showSample=MintDrops.display(counter);
-    const a={anchor,pose:[3.28,3.57,.605,56],marker:[-.065,.52,-7.65],y:loaf.height,
+    const a={anchor,hearth,pose:[3.28,3.57,.605,56],marker:[-.065,.52,-7.65],y:loaf.height,
       contains(rig,x,y){
         const p=rig.ground(x,y,.23);
         return p&&Math.abs(p[0]+.065)<.95&&p[1]>-11.6&&p[1]<-6.12;
@@ -93120,16 +93449,16 @@ const Bakery=(()=>{
       water(t,reduced);heat(t);counter.visible=detail;
       if(!detail){last=null;return;}
       const b=f.bakery,slide=b?.peel||0,id=b?.id||f.recipe;
-      const brown=!b?1:id==='bun'||id==='pie'||id==='galette'?b.gold:b.until?clamp(1-(b.until-f.now)/CFG.BAKE_MS):0;
+      const brown=b?crustProgress(f,b):1;
       // Slide over the stone sill without shrinking or replacing the loaf.
-      peel.position.set(1.05*slide,.031*Math.sin(Math.PI*slide),-2.328*slide);
+      peel.position.set(hearth.position.x*slide,.031*Math.sin(Math.PI*slide),-2.328*slide);
       const turn=b?.stage==='turnBun'?Math.sin(b.gold*TAU)*.122:0;
-      peel.rotation.y=-.358*slide+turn;
+      peel.rotation.y=-.033*slide+turn;
       tray(f);showSample(f);
       bun.visible=id==='bun'&&b?.stage!=='knead';
       plait(b);loaf.loaf.visible=b?.stage!=='plait'&&!bun.visible&&(id==='bread'||id==='bun'||id==='fruitLoaf'||id==='seedLoaf');
       if(bun.visible){
-        bun.rotation.y=b?(b.spin||1)*brown*TAU:0;
+        bun.rotation.y=b?(b.spin||1)*b.gold*TAU:0;
         shape(f,b,brown);
       }else if(loaf.loaf.visible)loaf.rebuild(f,g,time,reduced,brown);
       meals(f,id,b,brown,t,g,bun.visible?bun:loaf.loaf);
@@ -93168,6 +93497,7 @@ const Bakery=(()=>{
 const SugarKitchen=(()=>{
   const {T,Kit,group,attach,mesh,blob,instances,shade}=Shapes;
   const {workshop}=FarmWorld;
+  const smooth=t=>(t=clamp(t),t*t*(3-2*t));
   const reds=['ac1844','d9335a','e85a6b','9e133a','c52045','ec7584'];
   const copper=['c47849','db844d','a45630','efac75'];
   function counter(parent){
@@ -93282,24 +93612,23 @@ const SugarKitchen=(()=>{
     const curl=new T.CatmullRomCurve3(list(13,i=>new T.Vector3(.056*Math.cos(i*.53),.046*Math.sin(i*.53),i*.019-.096)));
     const pieces=instances(o,[['peel',new T.TubeGeometry(curl,14,.014,4,false),143]],Shapes.shiny,false);
     const scatter=list(135,i=>[r()*1.214-.607,.827+r()*.118,.082+.082*r(),TAU*r(),r()*.416+.722,reds[i%6]]);
-    let last=-1,phase=-1e4;
-    return (stage,k,f,time,g)=>{
-      const parked=stage==='scrape'||stage==='sugarDone';
+    let last=-1,phase=-1e4,still=false;
+    return (stage,k,f,time,g,park)=>{
+      const parked=park>0;
       rack.visible=parked;
       if(parked)stash.forEach((v,i)=>v.visible=i<f.stock.beet);
-      o.visible=stage!=='pressJuice';
-      if(!o.visible){last=-1;return;}
-      o.position.set(parked?-.432:0,parked?.64:0,parked?-1.773:0);
-      o.rotation.set(parked?.94:0,0,parked?.135:0);
-      o.scale.setScalar(parked?.77:1);
-      const q=stage==='grate'?k.progress:0,p=stage==='grate'?k.root:[0,-.435];
-      root.visible=stage==='grate';
+      o.position.set(-.432*park,.64*park+.28*Math.sin(Math.PI*park),-1.773*park);
+      o.rotation.set(.94*park,0,.135*park);
+      o.scale.setScalar(1-.23*park);
+      const q=stage==='grate'?k.progress:park>0&&park<1?1-park:0,p=stage==='grate'?k.root:[0,-.435];
+      root.visible=stage==='grate'&&q<1;
       const n=stage==='grate'?Math.max(1,3-Math.floor(q*3)):0;
       spares.forEach((v,i)=>v.visible=i+1<n);
       const size=stage==='grate'?.982-.435*(q*3%1):1;
       root.scale.set(size,.55*size+.38,size);
       root.position.set(p[0],.435-.245*p[1]+.248*(.55*size+.38),p[1]);
       root.rotation.set(-.054,p[0]*.797+.12,-.295*p[1]);
+      if(q===last&&still)return;
       if(q!==last){
         if(last>=0&&g)phase=time;
         marks.clear();
@@ -93309,7 +93638,7 @@ const SugarKitchen=(()=>{
         }
         marks.commit();last=q;
       }
-      const settling=clamp((time-phase)/281);
+      const settling=clamp((time-phase)/281);still=settling===1;
       pieces.clear();
       const count=Math.floor(q*scatter.length);
       for(let i=0;i<count;i++){
@@ -93402,6 +93731,13 @@ const SugarKitchen=(()=>{
       .086+.032*h,'dcab61',.086+.032*h,19);
     for(let i=0;i<11;i++)kit.shiny.ball([-.34+i*.066,.048,-.116],[.028,.012,.016],'ffedce',6);
     kit.finish();
+    const stir=group(parent),sp=workshop(stir,7829);
+    sp.wood.ball([0,.005,0],[.122,.049,.186],'c77b36',22,[-.27,.3,0]);
+    sp.shiny.ball([-.012,.036,-.02],[.102,.021,.118],'a64323',18,[-.27,.3,0]);
+    sp.wood.bar([.045,.012,.081],[.52,.715,.582],.037,'d78c47',.077,16);
+    for(const n of [.74,.8,.93])sp.trim.bar([.045+.475*n,.012+.703*n,.081+.501*n],
+      [.057+.475*n,.029+.703*n,.094+.501*n],.043+.04*n,'f6bd69',.044+.04*n,14);
+    sp.finish();
     const mound=group(parent),m=new Kit(9532);
     m.vase([0,0,0],[[.582,0],[.48,.032],[.36,.102],[.25,.18],[.111,.264],[.017,.302],[.001,.307]],
       'f6ddb8',42);
@@ -93419,19 +93755,27 @@ const SugarKitchen=(()=>{
     bowl.o.position.set(0,.067,0);bowl.o.scale.setScalar(2.141);
     const shadow=blob(parent,[0,.064,0],1.967,1.935,.84,0x79391d);
     const born=Array(TRAY.length).fill(-1e6);
-    let last='',lastStage='',dirtyTo=0,settled=0,activeJob=null;
+    let last='',lastStage='',dirtyTo=0,settled=-1e6,since=-1e6,activeJob=null;
     return (stage,k,g,time,reduced)=>{
-      const pressing=stage==='pressJuice',sweeping=stage==='scrape',done=stage==='sugarDone';
+      const pressing=stage==='pressJuice',stirring=stage==='crystallize',sweeping=stage==='scrape',done=stage==='sugarDone';
       if(lastStage!==stage){
         if(done&&lastStage==='scrape')settled=time;
-        lastStage=stage;
+        since=lastStage&&!reduced?time:-1e6;lastStage=stage;
       }
       const q=k?.progress||0,p=k?.spoon||[-.54,-.84];
-      const amount=pressing?q:sweeping?1:0;
+      const amount=pressing?q:stirring||sweeping?1:0;
+      const entry=smooth((time-since)/428),angle=k?.stir||0,seeds=sweeping?1:stirring?smooth(q):0;
+      stir.visible=stirring||sweeping&&entry<1;
+      if(stir.visible){
+        const lift=stirring?1-entry:entry;
+        stir.position.set(.526*Math.cos(angle)+lift*.73,.097+.45*lift,.561*Math.sin(angle)+lift*1.04);
+        stir.rotation.y=.266*Math.sin(angle)-.173;
+        stir.scale.setScalar(1-lift*.98);
+      }
       if(k&&k.swept!==activeJob){
         activeJob=k.swept;k.swept.forEach((v,j)=>born[j]=v?-1e5:0);last='';
       }
-      const spot=[p[0]*.285,p[1]*.27],end=Math.max(0,1-(time-settled)/370);
+      const spot=[p[0]*.285,p[1]*.27],end=reduced?0:1-smooth((time-settled)/540);
       if(sweeping){
         const n=Math.max(sum(k.swept),1);
         for(let i=0;i<TRAY.length;i++)if(k.swept[i]){
@@ -93444,17 +93788,19 @@ const SugarKitchen=(()=>{
       bowl.o.visible=done;
       if(done){
         bowl.fill(1);
-        bowl.o.position.y=.068+(reduced?0:end*.165);
+        bowl.o.position.set(-1.28*end,.068+.119*Math.sin(end*Math.PI),.41*end);
+        bowl.o.scale.setScalar(2.141*(1-.64*end));
         bowl.o.rotation.y=end*.18-.226;
       }
       scraper.visible=sweeping;
       if(sweeping){
         const [x,z]=g?.p||p;
-        scraper.position.set(clamp(x,-.75,.75),.074+q*.067,clamp(z,-.901,.959));
+        scraper.position.set(clamp(x,-.75,.75),.074+q*.067+.17*(1-entry),clamp(z,-.901,.959)+.72*(1-entry));
+        scraper.scale.setScalar(.68+.32*entry);
         scraper.rotation.y=.344*(g?.dir?.[0]||0);
         mound.scale.setScalar(pile);mound.position.set(spot[0],.069,spot[1]);
       }
-      const key=[stage,q,...p].join('/');
+      const key=[stage,q,angle,...p].join('/');
       if(key===last&&time>dirtyTo)return;
       const changed=key!==last;
       last=key;
@@ -93468,17 +93814,19 @@ const SugarKitchen=(()=>{
           const wetEdge=.029*Math.sin(16*z+x*6)+.012*Math.sin(73*z+4*x)+.023*wave;
           const ix=clamp(Math.round((x+wetEdge)/.136+5.5),0,11),iz=clamp(Math.round((z+wetEdge)/.13+6.5),0,13);
           const hit=sweeping?k.swept[iz*12+ix]:0;
-          const r=Math.hypot(x,z-.55),depth=.009*Math.sin(r*22+wave*2)+.003*Math.sin(z*61-x*19);
+          const r=Math.hypot(x,z-.55),swirl=stirring?.016*Math.sin(16*(x*x+z*z)-angle*2+x*7+z*4):0;
+          const depth=.009*Math.sin(r*22+wave*2)+.003*Math.sin(z*61-x*19)+swirl;
           const honey=amount*.57+(sweeping?.17:0)+.105*wave;
           const rim=clamp((Math.max(Math.abs(x)/.91,Math.abs(z)/.99)-.945)*24);
           v.setY(i,hit?.011:.084+depth*.83+.017*rim);
           const light=.773+depth*11+.105*Math.cos(x*6+z*2);
-          cols.setXYZ(i,light*(.285+.269*honey),light*(.002+.13*honey**2),.038-.022*honey);
+          const curd=seeds*(.65+.24*wave);
+          cols.setXYZ(i,light*(.285+.269*honey+curd),light*(.002+.13*honey**2+.756*curd),.038-.022*honey+.411*curd);
         }
         v.needsUpdate=cols.needsUpdate=true;film.computeVertexNormals();
       }
       sugar.clear();
-      if(sweeping||done){
+      if(stirring||sweeping||done){
         if(sweeping&&changed)for(let i=0;i<k.swept.length;i++){
           if(k.swept[i]&&!born[i]){born[i]=time;dirtyTo=time+359;}
         }
@@ -93487,7 +93835,13 @@ const SugarKitchen=(()=>{
             if(a.h<.644||Math.hypot(a.x,a.z)<.674)continue;
             sugar.add('grain',[a.x,.068,a.z],a.s*.61,[a.a,1,a.h],a.c);continue;
           }
-          if(!k.swept[a.i])continue;
+          if(stirring||!k.swept[a.i]){
+            const u=clamp((seeds-a.h*.85)*6.67);
+            if(!u)continue;
+            const d=stirring?(1-seeds)*.084:0;
+            sugar.add('grain',[a.x+d*Math.cos(angle+a.a),.102+.018*a.h,a.z+d*Math.sin(angle+a.a)],
+              a.s*u,[a.a,1,a.h],a.c);continue;
+          }
           const u=reduced?1:clamp((time-born[a.i])/341);
           const trail=a.h<.165,center=trail?u*.079:u;
           const x=mix(a.x,spot[0]+a.u*pile,center),z=mix(a.z,spot[1]+a.v*pile,center);
@@ -93522,13 +93876,13 @@ const SugarKitchen=(()=>{
     const pos=bakery.anchor.localToWorld(new T.Vector3(-3.535,0,.104)).toArray();
     const anchor=group(scene,pos);anchor.scale.copy(bakery.anchor.scale);anchor.rotation.copy(bakery.anchor.rotation);
     counter(anchor);pan(anchor);
-    const grate=slicer(anchor),press=extractor(anchor),tray=gather(anchor),stock=places(anchor);
+    const rig=group(anchor),grate=slicer(anchor),press=extractor(rig),tray=gather(anchor),stock=places(anchor);
     const jars=list(CFG.BOARD_LIMIT-1,i=>{
       const j=Sweets.jar(anchor,true);j.fill(1);
       j.o.position.set(i?.547:-.547,.067,-.541);j.o.scale.setScalar(1.47);
       return j.o;
     });
-    let stage='sugarRecipe',motor=null,lastRun=null,lastPortion=-1;
+    let stage='sugarRecipe',pending='',swap=-1e6,motor=null,lastRun=null,lastPortion=-1;
     const a={anchor,marker:pos,contains:()=>false,pose:[3.36,3.77,.61,55.8],
       y:(x,z)=>stage==='grate'?.669-.245*z:stage==='pressJuice'?.825:.106,
       hit(rig,x,y){
@@ -93553,11 +93907,19 @@ const SugarKitchen=(()=>{
       const hand=g?.done&&g.batch===k;
       stage=hand?g.tool:k?.stage||'sugarRecipe';
       const job=hand?{...k,progress:1}:k;
-      stock(f);grate(stage,job,f,time,g);press(stage,job?.progress||0,g,time);
+      if(pending!==stage){swap=pending&&!reduced?time:-1e6;pending=stage;}
+      const t=(time-swap)/560,opening=stage==='pressJuice',closing=stage==='crystallize'&&t<1;
+      const park=opening?smooth(t*1.59):['grate','sugarRecipe'].includes(stage)?0:1;
+      const lift=closing?smooth(t*1.37):1-smooth((t-.22)/.78);
+      rig.position.set(lift*2.83,.21*Math.sin(Math.PI*lift),-.38*lift);
+      rig.rotation.y=lift*.43;
+      stock(f);grate(stage,job,f,time,g,park);
+      press(closing?'pressJuice':stage,closing?1-lift:job?.progress||0,g,time);
+      a.animating=t<1;
       tray(stage,job,g,time,reduced);
       jars.forEach((v,i)=>v.visible=stage==='sugarDone'&&i+1<k.n);
       a.work={stage,progress:job?.progress||0,crystals:job?sum(job.swept):0,
-        juice:stage==='pressJuice'?job.progress:stage==='scrape'?1:0,sugar:f.stock.sugar};
+        juice:stage==='pressJuice'?job.progress:['crystallize','scrape'].includes(stage)?1:0,sugar:f.stock.sugar};
     };
     return a;
   }
@@ -93724,7 +94086,7 @@ const ColdFrame=(()=>{
     const tips=TIPS.map(([x,z],i)=>{
       const o=group(sprig,[x,.61,z]),angle=Math.atan2(-x,-z);
       o.rotation.set(.277,angle,0,'YXZ');
-      const surface=attach(o,blade(i),[0,0,0],null,[.968,.924,.968]);
+      const surface=attach(o,blade(i),[0,0,0],null,[.858,.855,.882]);
       const ex=x*.32,ez=z*.32;
       stems.body.arc([[.015,.312,0],[ex,.463,ez],[ex*1.42,.531,ez*1.42]],.016,'759541',6);
       const drops=new Kit(i+93),sparkle=new Kit();
@@ -93746,19 +94108,19 @@ const ColdFrame=(()=>{
     }
     stems.finish();
     const shade=blob(parent,[0,.104,0],1.977,1.721,.51,0x23170a);
-    return {base,tips,foliage,pose(x,z,level,t,time,leaf,g){
+    return {base,tips,foliage,pose(x,z,level,t,time,leaf,g,regrowth){
       base.position.set(x,level,z);
-      const size=.335+.665*t;
+      const size=regrowth?.91+.09*t:.335+.665*t;
       sprig.position.y=.127*(1-size);sprig.scale.setScalar(size);
       shade.visible=level<.17;shade.scale.set(1.98*size,1.62*size,1);shade.position.x=x;shade.position.z=z;
       tips.forEach((o,i)=>{
-        const lift=g?.tool==='pluckMint'&&g.grab===i?g.pull:0;
-        o.visible=leaf===null||leaf%3!==i;
+        const lift=g?.tool==='pluckMint'?g.pull*(g.grab===i?1:.54):0;
+        o.visible=leaf!=='sprig'&&(leaf===null||leaf%3!==i);
         const [u,v]=TIPS[i];
         o.position.set(u,.61+lift*.305,v-lift*.138);
         o.rotation.x=.277+.034*Math.sin(i+time*.0028)+.39*lift;
         o.rotation.z=.049*Math.sin(i*3+time*.0018)-lift*.12;
-        o.scale.setScalar(.767+.233*t);
+        o.scale.setScalar(regrowth?.118+.882*t:.767+.233*t);
       });
       foliage.rotation.y=.013*Math.sin(time*.002);
     }};
@@ -93770,7 +94132,7 @@ const ColdFrame=(()=>{
       y:()=>a.contact,contains(rig,x,y){
         const p=rig.local(anchor,x,y,.13);return p&&Math.abs(p[0])<1.32&&Math.abs(p[1])<1.48;
       }};
-    let opened=-Infinity,snipped=-Infinity,last='',index=-1;
+    let opened=-Infinity,snipped=-Infinity,last='';
     a.impact=(event,p,k,id,time,f)=>{
       if(event!=='finish')return;
       if(id==='fitPane')opened=time;
@@ -93794,20 +94156,22 @@ const ColdFrame=(()=>{
       const y=t==='cutting'?.174*(1-q)+Math.sin(q*Math.PI)*.324:seed?.174:0;
       const id=w.leaf??(phase==='cut'?apiLeafJob(f)?.leaf??f.candy?.leaf:null);
       const tick=reduced?0:time;
-      bed.dampen(size);mint.pose(x,z,y,size,tick,id,g);
+      const multi=!!f.town;
+      bed.dampen(size);mint.pose(x,z,y,size,tick,phase==='cut'&&multi?'sprig':id,g,multi&&f.stats.mint>0);
       mint.foliage.visible=detail;
-      if(index!==w.leaf){
-        index=w.leaf;
-        picked.forEach((o,i)=>o.visible=index!==null&&i===index%3);
-      }
-      if(w.leaf!==null){
-        const i=w.leaf%3,obj=picked[i],r=reduced||!detail?1:smooth((time-snipped)/420);
-        const [u,v]=TIPS[i];
-        obj.position.set(mix(u,-.321,r),mix(.914,.09,r)+Math.sin(r*Math.PI)*.53,mix(v-.138,1.116,r));
-        obj.rotation.set(.049+.637*(1-r),mix(Math.atan2(-u,-v),1.425,r),0,'YXZ');
-        obj.scale.setScalar(mix(.94,.694,r));
-      }
-      if(detail)a.work={phase,installed:!seed,leaf:w.leaf,growth:size,progress:q};
+      const leaves=[id,...w.sprig||[]].filter(i=>i!=null);
+      picked.forEach((obj,i)=>{
+        const slot=leaves.findIndex(j=>j%3===i);
+        obj.visible=phase==='cut'&&slot>=0;
+        if(!obj.visible)return;
+        const r=reduced||!detail?1:smooth((time-snipped-slot*78)/536);
+        const [u,v]=TIPS[i],target=multi?-.379+(slot-(leaves.length-1)*.5)*.417:-.321;
+        obj.position.set(mix(u,target,r),mix(slot?.78:.914,.104,r)+Math.sin(r*Math.PI)*.443,mix(v-.124,1.103,r));
+        obj.rotation.set(.049+.637*(1-r),mix(Math.atan2(-u,-v),.336-.167*slot,r),.058*r,'YXZ');
+        obj.scale.setScalar(mix(.86,.526,r));
+      });
+      a.animating=detail&&time-snipped<715;
+      if(detail)a.work={phase,installed:!seed,leaf:w.leaf,leaves:mintCount(f),growth:size,progress:q};
     };
     return a;
   }
@@ -94020,6 +94384,9 @@ const MintDrops=(()=>{
   const {T,Kit,group,mesh,attach,blob,shade,instances,bead}=Shapes,{workshop}=FarmWorld;
   const smooth=t=>(t=clamp(t),t*t*(3-2*t));
   const sin=Math.sin,cos=Math.cos;
+  // A small boiled sweet on a full-size saucer. Keep the handle where
+  // the player can still reach it, independent of the size of the cast.
+  const dropSize=.556;
   const porcelain=new T.MeshPhysicalMaterial({vertexColors:true,clearcoat:.77,roughness:.285});
   const copper=new T.MeshStandardMaterial({vertexColors:true,metalness:.71,roughness:.24});
   const syrup=new T.MeshPhysicalMaterial({color:0xd66a16,roughness:.138,clearcoat:.95,metalness:.08});
@@ -94047,14 +94414,14 @@ const MintDrops=(()=>{
   // readback or extra full-screen transmission pass is needed on mobile.
   function batch(){
     const profile=[[.001,0,'ffaf30'],[.78,.008,'ec821b'],[.91,.029,'9c3c0c'],
-      [.989,.071,'832a0b'],[1,.12,'c74d06'],[.984,.165,'f77c0a'],[.95,.193,'ffb529'],
+      [.989,.071,'732509'],[1,.12,'b03b03'],[.984,.165,'ed6202'],[.95,.193,'ffab27'],
       [.88,.208,'f9950c'],[.73,.218,'ffbe30'],[.52,.227,'ffcd50'],[.001,.233,'ffdf80']];
     function surface(rings,opacity,layer){
       const k=new Kit(),N=100;
       for(let j=0;j<rings.length;j++){
         const [radius,y,color]=rings[j];
         for(let i=0;i<N;i++){
-          const a=i*TAU/N,r=radius*(1+.018*cos(20*a)+.0032*sin(a*7));
+          const a=i*TAU/N,r=radius*(1+.008*cos(20*a)+.0023*sin(a*7));
           k.p.push(.72*r*cos(a),y+.002*cos(a*20)*r,.804*r*sin(a));
           k.n.push(0,1,0);k.uv.push(i/N,j/rings.length);
           const tone=layer===1?.96+.227*cos(a*20)+.25*cos(a-.35):1;
@@ -94074,10 +94441,10 @@ const MintDrops=(()=>{
       return obj;
     }
     const root=group(),bottom=surface(profile.slice(0,8),.95,1);
-    const top=surface(profile.slice(7),.227,4);
+    const top=surface(profile.slice(7),.162,4);
     // Warm translucent floor beneath the impression.
     const pool=surface([[.881,.158,'b94506'],[.832,.158,'f98b09'],[.804,.158,'ffbb37'],
-      [.744,.158,'f28c0d'],[.44,.158,'ed7910'],[.001,.158,'ffac21']],.785,2);
+      [.744,.158,'b84404'],[.44,.158,'ea6b06'],[.001,.158,'ffa51e']],.712,2);
     root.add(bottom,top,pool);
     const glint=new Kit(442),light=new Kit(911),speck=new Kit(51);
     // Broken arcs and tiny bubbles trace the scalloped lens, on different levels.
@@ -94088,6 +94455,11 @@ const MintDrops=(()=>{
         return [.72*d*cos(a),h,.804*d*sin(a)];
       });
       glint.arc(arc,t,'fff7db',6,16);
+    }
+    // The broken reflection of the bakery window reads on phone screens.
+    for(const [a,d] of [[3.91,.714],[4.07,.728],[4.45,.862],[.88,.74]]){
+      const size=a===3.91?.041:.019;
+      glint.ball([.72*d*cos(a),.238,.804*d*sin(a)],[size*.81,.009,size*2.35],'fff8df',12,[0,-a,0]);
     }
     for(let i=0;i<77;i++){
       const a=i*2.39,r=light.rand(.48,.85),x=.72*r*sin(a),z=.804*r*cos(a);
@@ -94115,7 +94487,7 @@ const MintDrops=(()=>{
   function display(parent){
     const o=group(parent,[-.982,.143,-.455]),sample=drop(o);
     dish(o);o.rotation.set(.55,-.19,0,'YXZ');o.scale.setScalar(.236);
-    sample.o.position.y=.019;
+    sample.o.position.y=.019;sample.o.scale.setScalar(dropSize);
     return f=>{
       o.visible=!!f.sample&&!f.bakery;
       if(o.visible)sample.set(true,f.sample,true);
@@ -94134,16 +94506,16 @@ const MintDrops=(()=>{
       rim.cylinder([.814*cos(a),.171,.814*sin(a)],.023,.196,'b26b3a',.023,8);
     }
     pan.add(rim.mesh(copper));k.finish();
-    pan.scale.z=1.103;
+    pan.scale.set(dropSize,dropSize,1.103*dropSize);
     const eject=group(parent),lever=workshop(eject);
-    lever.trim.block([0,.088,.925],[.241,.058,.265],'cb7944',.015);
+    lever.trim.block([0,.088,.712],[.153,.047,.625],'cb7944',.015);
     lever.shiny.block([0,.14,.978],[.332,.083,.162],'37766e',.035);
     for(const s of [-1,1])lever.trim.ball([s*.105,.181,.983],[.021,.009,.021],'e9be6a',8);
     lever.finish();
     return (enabled,q)=>{
       pan.visible=eject.visible=enabled;
       if(!enabled)return;
-      pan.scale.y=1-.943*smooth(q);
+      pan.scale.y=dropSize*(1-.943*smooth(q));
       eject.position.set(0,.134*sin(q*Math.PI),-.43*q);
       eject.rotation.x=.22*sin(q*Math.PI);
     };
@@ -94177,14 +94549,16 @@ const MintDrops=(()=>{
         pos.needsUpdate=true;geo.computeVertexNormals();geo.computeBoundingSphere();
       }
     }
-    return (id,angle,stage,q)=>{
+    return (id,angle,stage,q,entry)=>{
       pivot.visible=id!=null&&['stamp','peelLeaf','sweetRecipe'].includes(stage);
       if(!pivot.visible)return;
       const i=id%3,flat=stage==='peelLeaf'?1:stage==='stamp'?smooth(q):0;
       const pull=stage==='peelLeaf'?q:0;
       leaves.forEach(({node},j)=>node.visible=i===j);bend(i,pull);
       const [x,z]=stage==='peelLeaf'?GRIPS.stamp[1]:between(...GRIPS.stamp,q);
-      pivot.position.set(x-.013,stage==='sweetRecipe'?.272:.318+.106*sin(q*Math.PI)*(1-flat),z-.028-.019);
+      const arriving=stage==='stamp'?1-entry:0;
+      pivot.position.set(x-.013+arriving*.45,stage==='sweetRecipe'?.137:.177+.102*(1-flat)+.147*sin(q*Math.PI)*(1-flat)+arriving*.23,z-.028-.01);
+      pivot.scale.setScalar(dropSize*(1+.18*(1-flat)));
       pivot.rotation.set(.081*(1-flat),mix(-.38,angle,flat),.073*(1-flat),'YXZ');
       o.scale.set(mix(.898,1.34,flat),mix(.845,.11,flat)+.921*smooth(pull*3),mix(.876,1.187,flat));
     };
@@ -94198,10 +94572,10 @@ const MintDrops=(()=>{
     return (lip,q,strength,clock)=>{
       stream.visible=bead.visible=!!(lip&&strength>0);
       if(!stream.visible)return;
-      const [x,y,z]=lip,base=.118+q*.17,landX=x*.19,landZ=z*.17;
+      const [x,y,z]=lip,base=dropSize*(.118+q*.17),landX=x*.185,landZ=z*.126;
       for(let j=0;j<pos.count;j++){
         const s=.5-rest[3*j+1],reach=1-(1-s)**2;
-        const r=(.043+.036*(1-s)**3+.027*s**6+.004*cos(s*22-clock*.017))*strength;
+        const r=(.035+.034*(1-s)**3+.033*s**6+.004*cos(s*22-clock*.017))*strength;
         pos.setXYZ(j,mix(x,landX,reach)+rest[j*3]*r,mix(y,base,s*s),
           mix(z,landZ,reach)+rest[j*3+2]*r+.013*sin(clock*.014-s*13));
       }
@@ -94237,31 +94611,35 @@ const MintDrops=(()=>{
     const vapor=instances(o,[['bubble',bead(8),28]],Shapes.shiny,false);
     const pour=ribbon(parent);
     const cream=new T.Color(0xffedc4),amber=new T.Color(0xd96607);
-    let at=-Infinity,prev=-1;
-    return (stage,q,g,clock,time)=>{
-      const stir=stage==='melt',tip=stage==='pour';
-      o.visible=stir||tip;
+    let at=-Infinity,prev=-1,spoonAngle=0;
+    return (stage,q,g,clock,time,entry,afterPour)=>{
+      const stir=stage==='melt',tip=stage==='pour',drip=afterPour&&entry<1;
+      o.visible=stir||tip||drip;
       if(!o.visible){pour(null);prev=-1;return;}
-      const brown=stir?smooth(q):1;
-      const tilt=tip?.376+q*.921:0;
-      const size=stir?1:.689;
+      const brown=stir?smooth(q):1,t=tip?entry:stir?0:1,lean=tip?smooth(q):drip?1:0;
+      const retreat=drip?smooth((entry-.212)/.788):0;
+      const tilt=(.376+.921*lean)*t*(1-retreat),size=1-.311*t;
       o.scale.setScalar(size);
-      o.position.set(stir?0:-.69+.118*q,stir?.027:.524+.388*q,stir?0:-.62+.397*q);
+      o.position.set(t*(-.69+.118*lean)-1.81*retreat,
+        .027+t*(.497+.388*lean)+(.56*retreat+.092*sin(t*Math.PI)),
+        t*(-.62+.397*lean)-.59*retreat);
       o.rotation.z=-tilt;
-      const r=stir?.625:.52*(1-.38*q);
-      const h=stir?.311:.303-.137*q;
-      liquid.scale.set(r,.127,r);liquid.position.set(tip?.193*q:0,h-.107,0);
+      const r=mix(.625,.52*(1-.64*lean),t),h=mix(.311,.303-.137*lean,t);
+      liquid.scale.set(r,.127,r);liquid.position.set(.193*lean,h-.107,0);
       liquid.rotation.z=tilt*.52;
       liquid.material.color.copy(cream).lerp(amber,brown);
       grains.visible=stir&&q<.959;
       grains.scale.set(1,.17+.83*(1-brown),1);grains.position.y=.325-.083*brown;
-      const angle=stir&&g?.started?Math.atan2(g.p[1],g.p[0]):q*CFG.SWEET_TURNS*TAU;
+      if(stir&&g?.started)spoonAngle=Math.atan2(g.p[1],g.p[0]);
+      const angle=spoonAngle;
       if(stir){
         grains.rotation.y=-angle*.74;
         spoon.position.set(.416*cos(angle),.327+.022*sin(angle*4),.416*sin(angle));
         spoon.rotation.set(.11*sin(angle),-angle,.035*cos(angle),'YXZ');
       }
-      spoon.visible=stir;vapor.clear();
+      spoon.visible=stir||tip&&t<.98;
+      if(tip)spoon.position.y=.327+t*.749;
+      spoon.scale.setScalar(1-.988*t);vapor.clear();
       if(stir)for(let i=0;i<24;i++){
         const a=i*2.399+angle*.37,r=.117+.472*(i%9)/9;
         const u=(clock*.00154+i*.387)%1,scale=(.02+.016*cos(a))*sin(Math.PI*u)*brown;
@@ -94270,9 +94648,10 @@ const MintDrops=(()=>{
       vapor.commit();
       if(tip&&g?.started&&prev!==q)at=time;
       prev=q;
-      const strength=(1-smooth((time-at-60)/215))*smooth(q/.19)*(1-smooth((q-.87)/.13));
+      const strength=(1-smooth((time-at-91)/259))*smooth(q/.14)*(1-smooth((q-.93)/.07));
       const lip=[o.position.x+size*(.636*cos(tilt)+.419*sin(tilt)),o.position.y+size*(.419*cos(tilt)-.636*sin(tilt)),o.position.z];
-      pour(tip?lip:null,q,strength,clock);
+      const lastDrop=drip?(1-smooth(entry/.291))*.63:0;
+      pour(tip||lastDrop?lip:null,drip?1:q,tip?strength:lastDrop,clock);
     };
   }
   // A real transverse cut. A scalloped peel, the five seed pockets and
@@ -94301,11 +94680,20 @@ const MintDrops=(()=>{
     anchor.scale.copy(bakery.anchor.scale);anchor.rotation.copy(bakery.anchor.rotation);
     const bench=Bakery.table(anchor);bench({bakery:true});
     const jar=Sweets.jar(anchor,true);jar.o.position.set(-.86,-.055,1.067);
-    const saucer=dish(anchor),ring=mold(anchor),kettle=pan(anchor),mint=herb(anchor);
+    const set=group(anchor),saucer=dish(set),ring=mold(set),kettle=pan(anchor),mint=herb(anchor);
+    saucer.scale.set(.843,.86,.932);
+    const garnish=group(set,[-.472,.053,.373]),crystals=Sweets.grains(garnish,24);
+    for(let i=0;i<2;i++)attach(garnish,ColdFrame.blade(1-i),[i*.157,.049*i,.097*i],
+      [i?-.086:.16,i?-1.587:.4,i?.092:-.15],[.343,.334,.376]);
+    for(let i=0;i<24;i++){
+      const a=i*.112-1.6,r=.602+.059*sin(i*7.875);
+      crystals.add('grain',[r*cos(a)+.472,-.016,r*sin(a)-.373],.008+.004*(i%3),[a,0,i],Sweets.whites[i%6]);
+    }
+    crystals.commit();
     const sweet=drop(anchor),slice=appleRound(anchor),copies=[];
     blob(anchor,[0,-.075,.052],2.96,3.068,.78,0x331600);
     const a={anchor,marker:pos,pose:[3.48,3.386,.687,55.8],contact:.3,contains:()=>false,y:()=>a.contact};
-    let landed=-Infinity;
+    let landed=-Infinity,since=-Infinity,previous='',afterPour=false;
     a.impact=(event,p,k,id,time)=>{if(event==='finish'&&id==='liftCandy'||event==='loaf'&&id==='caramel')landed=time;};
     a.refresh=(f,g,time,detail,reduced,here)=>{
       anchor.visible=detail;if(!detail)return;
@@ -94315,39 +94703,47 @@ const MintDrops=(()=>{
       const clock=reduced?0:time,empty=!c&&(apple||!f.sample),show=!apple&&!c&&!!f.sample;
       const done=stage==='candyDone'||show,lift=stage==='liftCandy';
       const peel=stage==='peelLeaf',filled=lift||peel||stage==='stamp'||stage==='inlay'||done;
-      a.contact=({melt:.397,pour:.649,stamp:.377,peelLeaf:.343,liftCandy:.203})[stage]??.266;
-      kettle(stage,q,g,clock,time);
+      if(stage!==previous){
+        afterPour=previous==='pour'&&(stage==='stamp'||stage==='inlay');
+        since=previous&&!reduced?time:-Infinity;previous=stage;
+      }
+      const entry=smooth((time-since)/483);
+      a.animating=entry<1||time-landed<493;
+      a.contact=({melt:.397,pour:.649,stamp:.268,peelLeaf:.203,liftCandy:.176})[stage]??.266;
+      kettle(stage,q,g,clock,time,entry,afterPour);
       jar.o.visible=!c&&!show;
       if(jar.o.visible)jar.fill(f.stock.sugar?1:0);
       const plate=stage!=='melt';
-      saucer.visible=plate;
+      saucer.visible=plate;garnish.visible=plate&&done&&!apple;
+      set.position.x=stage==='pour'?1.98*(1-entry):0;
+      garnish.scale.setScalar(show?1:entry);
       ring(plate&&!done,lift?q:0);
-      mint(apple?null:c?.leaf??f.glass.leaf,c?.angle||0,stage,q);
+      mint(apple?null:c?.leaf??f.glass.leaf,c?.angle||0,stage,q,entry);
       const amount=stage==='pour'?q:filled?1:0;
       sweet.set(!empty&&amount>.006,c||f.sample,!apple&&(peel||lift||done));
       const count=apple&&done&&c.n||1;
-      const scale=count===1?1:count===2?.565:.46;
+      const scale=count===1?1:count===2?.737:.57;
       slice.visible=apple;
       if(apple){
         const press=stage==='inlay'?smooth(q):lift||done?1:0;
         const [x,z]=between(...GRIPS.inlay,press);
-        slice.position.set(x,.276+.291*sin(press*Math.PI),z);
+        slice.position.set(x,.155+.291*sin(press*Math.PI),z);
         slice.rotation.set(.37*sin(press*Math.PI),.26*(1-press),.132*(1-press));
-        slice.scale.setScalar(.68+.32*press);
+        slice.scale.setScalar(dropSize*(.935+.065*press));
       }
       if(sweet.o.visible){
         const air=lift?sin(q*Math.PI):0;
         const settle=done&&!reduced&&!show?1-smooth((time-landed)/303):0;
-        const size=Math.pow(amount,.408)*(1+.067*(done?1:lift?q:0));
-        sweet.o.position.set(0,lift?mix(.081,.042,q)+air*.398:done?.042+.022*settle:.081,
+        const size=dropSize*Math.pow(amount,.407)*(1+.067*(done?1:lift?q:0));
+        sweet.o.position.set(0,lift?mix(.047,.024,q)+air*.358:done?.024+.022*settle:.047,
           lift?-air*.161:0);
         sweet.o.rotation.set(.406*air+.068*settle,.044*air,-.046*air-.028*settle);
-        sweet.o.scale.set(size,.287+.713*amount+.251*(done?1:lift?q:0),size);
+        sweet.o.scale.set(size,dropSize*(.287+.713*amount+.251*(done?1:lift?q:0)),size);
       }
       if(apple&&(lift||done)){
         if(count>1){
           sweet.o.scale.multiplyScalar(scale);
-          sweet.o.position.set(count===2?-.417:0,.043,count===2?0:.406);
+          sweet.o.position.set(count===2?-.316:0,.024,count===2?0:.347);
         }
         slice.position.set(0,.185,0).applyQuaternion(sweet.o.quaternion);
         slice.position.multiply(sweet.o.scale).add(sweet.o.position);
@@ -94356,13 +94752,13 @@ const MintDrops=(()=>{
       while(copies.length<count-1){
         const o=group(anchor),dropCopy=group(o);
         dropCopy.add(template.clone());const garnish=appleRound(dropCopy);
-        garnish.position.y=.185;dropCopy.scale.set(1.067,1.251,1.067);
+        garnish.position.y=.185;dropCopy.scale.set(1.067,1.251,1.067).multiplyScalar(dropSize);
         copies.push(o);
       }
       copies.forEach((v,j)=>{
         v.visible=j<count-1;
         if(!v.visible)return;
-        v.position.set(count===2?.417:j?.375:-.375,.043,count===2?0:-.34);
+        v.position.set(count===2?.316:j?.272:-.272,.024,count===2?0:-.245);
         v.rotation.y=j*.338-.12;v.scale.setScalar(scale);
       });
       a.work={stage:apple?step:stage,progress:q,leaf:apple?null:c?.leaf??f.sample?.leaf??f.glass.leaf,angle:c?.angle??f.sample?.angle,
@@ -94382,6 +94778,11 @@ const WaterDrive=(()=>{
   const {T,Kit,group,attach,blob,instances,bead,mesh}=Shapes;
   const {workshop}=FarmWorld;
   const H=.275,R=.222;
+  function known(f,id){
+    if(!f.town||drives(f).some(d=>sameSocket(d.id,id)))return true;
+    const learned=isPress(id)?PRESS_IDS.some(k=>familiar(f,k)):familiar(f,id);
+    return learned&&installed(f,AT_SITE[CATALOG[id].site])&&discoverable(f,id);
+  }
   function bearing(parent,where,kind){
     const [x,z]=where,o=group(parent,[x,0,z]),base=workshop(o,189),hub=group(o),k=workshop(hub,175);
     blob(o,[0,.009,0],.85,.85,.77);
@@ -94405,7 +94806,7 @@ const WaterDrive=(()=>{
     k.finish();
     if(kind){
       // Embossed ears and roots stay still on the wooden faceplate.
-      const m=workshop(group(o,[MEADOW_DRIVE[kind]?.416:0,.025,MEADOW_DRIVE[kind]?.269:.432]),772);
+      const m=workshop(group(o,[kind==='thread'?-.34:kind==='butter'?.416:0,.025,MEADOW_DRIVE[kind]?.269:.432]),772);
       m.steel.block([0,0,0],[.592,.057,.247],'523921',.028);
       m.oak.block([0,.027,0],[.56,.035,.212],'9b5736',.018);
       for(const s of [-1,1])m.trim.ball([s*.227,.05,0],.017,'efc975');
@@ -94454,7 +94855,7 @@ const WaterDrive=(()=>{
     k.trim.bar([0,.377,-1.286],[0,.377,-1.217],.151,'ca8d41',.152,20);
     k.steel.block([0,.268,-1.133],[.342,.363,.177],'4a5749',.041);
     k.trim.cylinder([0,.459,-1.133],.102,.048,'ca9a51',.088,16);
-    for(const {socket:[x,z]} of [MOTORS.flour,MOTORS.sugar,MOTORS.juice,MOTORS.thread]){
+    for(const {socket:[x,z]} of [MOTORS.flour,MOTORS.sugar,MOTORS.juice,MOTORS.thread,MOTORS.butter]){
       k.steel.bar([x,-.325,z],[x,.16,z],.086,'413a31');
       k.steel.bar([x,-.304,z],[x-1.621,-.344,z+.215],.069,'413a31');
     }
@@ -94495,9 +94896,9 @@ const WaterDrive=(()=>{
     const surface=attach(root,mesh(geo,Shapes.both));surface.frustumCulled=false;
     const seam=instances(root,[['nail',bead(6),40],['strap',new T.BoxGeometry(1,1,1),1]],Shapes.shiny);
     let last=-1,phase=-1;
-    return (id,q,distance)=>{
+    return (id,q,distance,tip)=>{
       root.visible=!!id;if(!id)return;
-      const [[x,z],[x2,z2]]=track({id},'strap'),dx=x2-x,dz=z2-z;
+      const [x,z]=GRIPS.strap[0],[x2,z2]=tip||MOTORS[id].socket,dx=x2-x,dz=z2-z;
       const len=q*Math.hypot(dx,dz),loop=2*(len+Math.PI*R);
       root.rotation.y=Math.atan2(dx,dz);
       if(last===len&&phase===distance)return;
@@ -94578,7 +94979,13 @@ const WaterDrive=(()=>{
   function transmission(anchor){
     const deck=group(anchor),handle=bench(deck),driver=bearing(deck,GRIPS.strap[0]);
     const wheels=Object.fromEntries(Object.keys(MOTORS).filter(id=>id!=='puree').map(id=>[id,bearing(deck,MOTORS[id].socket,id)]));
-    const hide=belt(deck);
+    const hide=belt(deck),targetGeo=new T.TorusGeometry(.298,.019,8,36);
+    const gold=new T.MeshBasicMaterial({color:0xffe994}),green=new T.MeshBasicMaterial({color:0xc2ff92});
+    const rings=Object.fromEntries(Object.keys(wheels).map(id=>{
+      const [x,z]=MOTORS[id].socket;
+      const ring=attach(deck,mesh(targetGeo,gold,false,false),[x,.309,z],[Math.PI/2,0,0]);
+      ring.visible=false;return [id,ring];
+    }));
     const selection=MeadowKit.part(deck,k=>{
       for(const s of [-1,1]){
         k.trim.block([s*1.168,.111,.063],[.071,.041,2.677],'ffc665',.017);
@@ -94586,7 +94993,7 @@ const WaterDrive=(()=>{
       }
     });
     let last=null,rotation=0;
-    return (f,d,detail,dt,mount)=>{
+    return (f,d,detail,dt,mount,drag)=>{
       const dual=!!f.wood.second;
       deck.visible=!!d&&!mount;
       if(!d)return 0;
@@ -94599,10 +95006,17 @@ const WaterDrive=(()=>{
       driver.rotation.y=-rotation;
       const socket=isPress(r?.id)?'juice':r?.id;
       for(const [id,w] of Object.entries(wheels)){
-        if(MEADOW_DRIVE[id])w.parent.visible=id===(d.id==='thread'?'thread':'butter');
+        const ring=rings[id];
+        w.parent.visible=known(f,id);
+        const first=detail&&d===f.drive&&!d.mounted&&sameSocket(d.id,id);
+        ring.visible=!!(first||drag&&d===f.drive&&drag.targets.some(k=>sameSocket(k,id)));
+        if(ring.visible){
+          const ready=sameSocket(drag?.over,id);
+          ring.material=ready?green:gold;ring.scale.setScalar(ready?1.13:1);
+        }
         w.rotation.y=id===socket?-rotation:0;
       }
-      hide(f.upgrades.power&&d.id,q,rotation*R);
+      hide(f.upgrades.power&&d.id,q,rotation*R,d===f.drive&&drag?.tip);
       const [u,v]=between(...GRIPS.sluice,open);handle.position.set(u,0,v);
       if(detail&&last&&!r)SFX.impact('wood',254);
       last=detail&&r;
@@ -94721,17 +95135,17 @@ const WaterDrive=(()=>{
         if(fork)MeadowKit.discard(aux);
         seen=w.fork;fork=w.fork?forkKit(aux,w.fork.style):null;
       }
-      const open=[primary(f,laneAt(f,0),detail,dt,mount),secondary?.(f,laneAt(f,1),detail,dt,mount)||0];
+      const open=[primary(f,laneAt(f,0),detail,dt,mount,a.drag),secondary?.(f,laneAt(f,1),detail,dt,mount,a.drag)||0];
       const water=Math.max(...open,mount&&w.fork.stage==='splitFlow'?w.fork.progress:0);
       rotor.rotation.z-=dt*(water>.14?.00101:.000096);
       flow(water,t,detail);
       if(anchor.visible)fork?.(w,t,open,dt);
-      a.work={belt:d.id,mounted:d.mounted,gate:open[d.slot||0],run:d.run?.id||null,done:d.run?.done||0,
+      a.work={belt:d.id,transfer:a.drag?.over||null,mounted:d.mounted,gate:open[d.slot||0],run:d.run?.id||null,done:d.run?.done||0,
         split:w.fork?.stage,streams:open,lanes:drives(f).map(v=>({id:v.id,slot:v.slot,done:v.run?.done}))};
     };
     return a;
   }
-  return {create};
+  return {create,known};
 })();
 
 </script>
@@ -97543,7 +97957,7 @@ const Timber=(()=>{
       Pier.inkPath(k.oak,style.lines,[0,-.046,1.496],.79,.245,.023,grain[style.grain][2]);
     }else if(id==='shutters'){
       for(const s of [-1,1]){
-        const x=1.14+1.328*s;
+        const x=1.328*s;
         k.wood.block([x,.584,-1.467],[.47,1.328,.088],pitch,.02);
         for(let j=0;j<8;j++)k.oak.block([x,.081+.146*j,-1.417],[.441,.117,.086],c,.013,[-.42,0,0]);
         for(const y of [.244,1.012]){
@@ -97660,10 +98074,10 @@ const Timber=(()=>{
       canopy?.(w.fitted.awning?1:w.tent?.progress||0,here==='willow',t);
       for(const id of ['woodFrame','carvedSign','worktop','shutters']){
         const v=w.fitted[id],o=installed[id];
-        const oven=id==='worktop'||id==='shutters';
+        const parent=id==='shutters'?areas.bakery.hearth:id==='worktop'?areas.bakery.anchor:dock;
         if(o&&v!==o.v){discard(o.node);o.node.removeFromParent();delete installed[id];}
         if(!v)continue;
-        if(!installed[id])installed[id]={v,node:part(oven?areas.bakery.anchor:dock,k=>fixture(k,v,id))};
+        if(!installed[id])installed[id]={v,node:part(parent,k=>fixture(k,v,id))};
         if(id==='worktop')installed[id].node.visible=here==='bakery'||here==='bank'||here==='valley';
       }
     };
@@ -98696,7 +99110,7 @@ const Bend=(()=>{
     return a;
   }
   function installed(areas){
-    const table=group(areas.willow.anchor),pot=group(areas.mint.anchor),oven=group(areas.bakery.anchor);
+    const table=group(areas.willow.anchor),pot=group(areas.mint.anchor),oven=group(areas.bakery.hearth);
     const press=group(areas.bakery.anchor,[-1.126,.04,.733]);
     let jug,jar,tea,flask,mug,mint,tin,can;
     return (f,here)=>{
@@ -98716,12 +99130,12 @@ const Bend=(()=>{
       if(w.oven&&!oven.children.length)part(oven,k=>{
         for(let j=0;j<19;j++){
           const a=Math.PI*(j+.5)/19;
-          k.roof.block([1.14+1.316*Math.cos(a),.488+1.316*Math.sin(a),-1.566],[.243,.211,.144],
+          k.roof.block([1.316*Math.cos(a),.488+1.316*Math.sin(a),-1.566],[.243,.211,.144],
             j%3?brick:'e39363',.012,[0,0,a]);
-          if(j%3===0)k.trim.ball([1.14+1.312*Math.cos(a),.488+1.312*Math.sin(a),-1.477],.037,gold,7);
+          if(j%3===0)k.trim.ball([1.312*Math.cos(a),.488+1.312*Math.sin(a),-1.477],.037,gold,7);
         }
-        for(const y of [.113,.33])for(const side of [-1,1])k.roof.block([1.14+side*1.307,y,-1.562],[.277,.212,.158],brick,.012);
-        k.stone.block([1.14,-.066,-1.343],[3.106,.108,.541],'b0967e',.027);
+        for(const y of [.113,.33])for(const side of [-1,1])k.roof.block([side*1.307,y,-1.562],[.277,.212,.158],brick,.012);
+        k.stone.block([0,-.066,-1.343],[3.106,.108,.541],'b0967e',.027);
       });
       if(u.bunTin!==tin){
         tin=u.bunTin;discard(press);
@@ -103278,9 +103692,10 @@ const Stations=(()=>{
     a.refresh=(f,g,time,detail,reduced,site)=>{
       const behind=site==='grove',net=orchardNet(f,'apple'),sample=behind&&!f.upgrades.tree;
       const weight=behind&&net.stage==='bendBranch'&&!f.tree.until?net.progress:0;
-      trunk.visible=!f.town||!!f.upgrades.tree||sample;
+      const clear=site==='mint'||site==='pearTree'||site==='plumTree';
+      trunk.visible=!clear&&(!f.town||!!f.upgrades.tree||sample);
       trunk.scale.setScalar(f.upgrades.tree||sample?1:.406);
-      fruit.visible=!!f.upgrades.tree||sample;
+      fruit.visible=!clear&&(!!f.upgrades.tree||sample);
       if(!fruit.visible)return;
       for(let k=0;k<nodes.length;k++){
         const n=nodes[k],{apple,flower,twig,material}=n,p=APPLES[k];
@@ -103705,11 +104120,12 @@ const Stations=(()=>{
       }
       if(f.town){
         for(const [key,id] of Object.entries(AT_SITE)){
-          if(key===site||installed(f,id))continue;
+          if(key===site||key==='gate'&&cartOpen(f)||installed(f,id)&&canVisitStation(f,key))continue;
           if(key==='wheel'&&site==='bank')continue;
           if(key==='gate'&&f.glass.route)continue;
           conceal(areas[key]?.anchor);
         }
+        if(earlyWoods(f))for(const id of ['joinery','smithy','weavery'])conceal(areas[id]?.anchor);
         if(!installed(f,'power')&&site!=='wheel')conceal(rotor.parent);
         if(site===0||site===1)conceal(areas.gate.anchor);
         if(site==='pearTree')conceal(areas.plumTree.anchor);
@@ -103951,32 +104367,79 @@ const FarmView=(()=>{
       if(!flight){current=to.slice();apply(to);}
       return true;
     }
+    // Drag against the ground plane without changing the lens of a named
+    // shot. Keep an uncompressed position beyond the edge for a soft return.
+    let glide=null,drag=null;
+    const borders=height=>{
+      const far=clamp((height-11)/38);
+      return [[-17.5+14.2*far,16.9-14.2*far],[-20+17*far,19.5-16*far]];
+    };
+    function panTo(row){
+      current=row;apply(row);revision++;
+    }
+    function shift(row,dx,dz){
+      const p=row.slice();p[0]+=dx;p[2]+=dz;p[5]+=dx;p[6]+=dz;
+      return p;
+    }
+    function stopPan(){glide=null;drag=null;}
     function roam(row){
       if(site!=='valley'||flight)return;
-      free=true;revision++;
-      current=row.slice();apply(current);lastShadow=-Infinity;
+      stopPan();free=true;panTo(row.slice());lastShadow=-Infinity;
+      const at=performance.now();
+      drag={at,v:[0,0],raw:[row[5],row[6]],pinched:false};
     }
     function slide(start,end,zoom=1){
-      if(!free)return;
-      const under=rig.ground(...start),p=current;
+      if(!free||!drag)return;
+      const under=rig.ground(...start),p=current,at=performance.now();
       if(!under)return;
-      const height=clamp(p[1]/zoom,9.45,49),far=clamp((height-11)/38);
-      const pitch=mix(.88,1.068,far),fov=mix(56.7,67,far),reach=height/Math.tan(pitch);
-      const center=rig.ground(rig.width/2,rig.height/2)||[p[5],p[6]];
-      const row=[center[0],height,center[1]+reach,pitch,fov,center[0],center[1],Math.max(9.8,height*.709),height/Math.sin(pitch)+3.3,0];
-      apply(row);
+      let row=p;
+      if(Math.abs(zoom-1)>.0001){
+        const height=clamp(p[1]/zoom,Math.min(p[1],9.45),49),far=clamp((height-11)/38);
+        const ease=clamp(4*Math.abs(Math.log(zoom)));
+        const pitch=mix(p[3],mix(.88,1.068,far),ease),fov=mix(p[4],mix(56.7,67,far),ease);
+        const yaw=p[9],reach=height/Math.tan(pitch);
+        row=[p[5]+Math.sin(yaw)*reach,height,p[6]+Math.cos(yaw)*reach,pitch,fov,p[5],p[6],
+          Math.max(9.8,height*.709),height/Math.sin(pitch)+3.3,yaw];
+        apply(row);drag.pinched=true;
+      }
       const after=rig.ground(...end);
       if(!after){apply(current);return;}
-      const x=clamp(center[0]+under[0]-after[0],-17.5+14.2*far,16.9-14.2*far);
-      const z=clamp(center[1]+under[1]-after[1],-20+17*far,19.5-16*far);
-      row[0]=row[5]=x;row[6]=z;row[2]=z+reach;
-      roam(row);
+      const dt=clamp(at-drag.at,6,96),limit=borders(row[1]),spring=Math.max(.85,row[1]*.135);
+      const shiftBy=limit.map(([lo,hi],i)=>{
+        drag.raw[i]+=under[i]-after[i];
+        const safe=clamp(drag.raw[i],lo,hi),beyond=drag.raw[i]-safe;
+        const x=safe+(reduced?0:beyond*.48/(1+Math.abs(beyond)/spring));
+        const dx=x-row[5+i];
+        const speed=clamp(dx/dt,-row[1]*.0022,row[1]*.0022);
+        drag.v[i]=mix(drag.v[i],speed,1-Math.exp(-dt/36));
+        return dx;
+      });
+      drag.at=at;panTo(shift(row,...shiftBy));
+    }
+    function settle(cancel=false){
+      if(!drag||!free)return;
+      const at=performance.now(),p=current;
+      const scale=cancel||reduced||drag.pinched?0:clamp(1-(at-drag.at)/108);
+      const v=drag.v.map(n=>n*scale);
+      const delta=borders(p[1]).map(([lo,hi],i)=>clamp(p[5+i]+v[i]*138,lo,hi)-p[5+i]);
+      drag=null;
+      if(reduced||Math.hypot(...delta)<.007){panTo(shift(p,...delta));return;}
+      glide={at,p,delta,v};
+    }
+    function coast(time){
+      if(!glide)return;
+      const {at,p,delta,v}=glide,t=Math.max(0,time-at),omega=.0104;
+      // Analytic critically damped spring, using the release velocity.
+      // Keep less momentum when the user has pushed beyond the world.
+      const offset=delta.map((d,i)=>d+(-d+(v[i]*(d*v[i]<0?.18:1)-omega*d)*t)*Math.exp(-omega*t));
+      if(t>=870){glide=null;panTo(shift(p,...delta));}
+      else panTo(shift(p,...offset));
     }
     function go(next,time,instant=false){
       if(next!=='farm'&&!areas[next])return false;
       if(flight)log('fx.end','camera','interrupt');
       effects.close();guide.set(null,null);
-      free=false;site=next;lastShadow=-Infinity;from=current.slice();to=pose(site);began=time;tool=null;
+      stopPan();free=false;site=next;lastShadow=-Infinity;from=current.slice();to=pose(site);began=time;tool=null;
       duration=instant||reduced?0:CFG.CAMERA_MS;flight=duration>0;
       if(from[9]!==to[9])duration*=1.53;
       else if(to[9])duration*=.68;
@@ -103989,6 +104452,7 @@ const FarmView=(()=>{
       if(areas[site]&&!flight)effects.choose(site,areas[site],t,f,time,reduced);
     }
     function refresh(f,t,g,time,hint,cursor,sprout,preview=null){
+      if(glide)coast(time);
       const moving=flight||g!=null||effects.busy;
       const cadence=rig.low?(moving?75:620):moving?32:255;
       let shadows=lastShadow<time-cadence||tool!==t||lastPreview!==preview;
@@ -104063,9 +104527,9 @@ const FarmView=(()=>{
       return nearest;
     }
     apply(yard);
-    return {rig,world,areas,effects,go,select,refresh,pick,local,project,remember,restore,roam,slide,
+    return {rig,world,areas,effects,go,select,refresh,pick,local,project,remember,restore,roam,slide,settle,stopPan,
       get row(){return current.slice();},get roaming(){return free;},get revision(){return revision;},
-      get site(){return site;},get busy(){return flight||effects.busy||guide.moving;},get flight(){return flight;},
+      get site(){return site;},get busy(){return !!glide||flight||effects.busy||guide.moving||!!areas[site]?.animating;},get flight(){return flight;},
       resize(){if(canvas.clientWidth&&canvas.clientHeight){rig.resize();apply(current);}}};
   }
   return {cameraRig,create};
@@ -104240,7 +104704,7 @@ const PantryUI=({pic,icon,face,btn,coins,line,action,names,cropTarget,progressDo
     const tabs={all:'All',...(favorites.length?{favorites:'Favorites'}:{}),bakery:'Bakery',kitchen:'Kitchen',orchard:'Orchard',meadow:'Meadow',yard:'Yard',pier:'Pier',wood:'Wood',bend:'Stone',apiary:'Apiary',springs:'Springs'};
     if(f.town&&!f.unlockAll){
       const lvl=reputation(f).level;
-      for(const [key,at] of Object.entries({bakery:4,kitchen:4,orchard:6,meadow:8,pier:9,wood:10,bend:11,apiary:14,springs:16}))
+      for(const [key,at] of Object.entries({bakery:4,kitchen:4,orchard:6,meadow:8,pier:9,wood:4,bend:11,apiary:14,springs:16}))
         if(lvl<at)delete tabs[key];
     }
     const choice=Object.hasOwn(tabs,filter)?filter:'all';
@@ -104249,7 +104713,7 @@ const PantryUI=({pic,icon,face,btn,coins,line,action,names,cropTarget,progressDo
       meadowSite(CATALOG[id].site)||id==='wool'?'meadow':
       pastry(id)?'bakery':'yard';
     const shelf=f.shelf?actionRow(f.shelf.id,'On the shelf',action[f.shelf.stage][0],'shelf'):'';
-    const recent=f.book?btn('read:'+f.book.id+':'+f.book.view,bookIcon+'Last page · '+label(f.book.id)+icon('go',15),'linkrow'):'';
+    const recent=f.book&&discoverable(f,f.book.id)?btn('read:'+f.book.id+':'+f.book.view,bookIcon+'Last page · '+label(f.book.id)+icon('go',15),'linkrow'):'';
     const list=choice==='favorites'?favorites:Object.keys(CATALOG).filter(k=>choice==='all'||(choice==='springs'?k==='gardenKit'||own(SPRING_GOODS,k):
       choice==='bakery'&&API_SITE[k]==='lemonKitchen'||choice==='meadow'&&k==='yogurt'?true:
       choice==='apiary'?own(API_GOODS,k)||k==='scentedCandle':choice==='bend'?bendRecipe(k)||kitGoal(k):choice==='wood'?woodlandSite(CATALOG[k].site)||k==='ingot':
@@ -104286,26 +104750,26 @@ const PantryUI=({pic,icon,face,btn,coins,line,action,names,cropTarget,progressDo
       rows.push({ready:!short.length,html:actionRow(dest,item.name,note,choose?'readFruit:'+dest+':'+id:'read:'+dest+':from')});
     }
     for(const [key,r] of Object.entries(FREIGHT)){
-      if(!r.need[id])continue;
+      if(!districtOpen(f,'pier')||!r.need[id])continue;
       const b=f.pier.boxes.find(v=>v.id===key&&v.stage!=='arrived');
       const need=b?freightNeed(b):r.need;
       rows.push({ready:available(f,need),html:actionRow(key,r.route,
         'Trade for '+r.qty+' '+label(key).toLowerCase(),'manifest:'+key)});
     }
-    if(id==='coil'||id==='pot'||id==='scentedCandle'){
+    if(districtOpen(f,'springs')&&['coil','pot','scentedCandle'].includes(id)){
       const ready=roofReady(f),on=id==='scentedCandle'?f.springs.candle!==null:f.springs.fitted[id];
       rows.push({ready:!!f.stock[id]||!!on,html:actionRow('lemon','Warm Springs',
         !ready?'Build the greenhouse':on?'In place':id==='pot'?'One more plant':id==='coil'?'Regrow 55% faster':'Light the window',ready?'springTools':'site:glasshouse')});
     }
-    if(Object.values(PAIRINGS).some(p=>p.need.includes(id)))rows.push({ready:!!f.stock[id]||id==='tea'&&f.orchard.tea.set,
+    if(districtOpen(f,'pier')&&Object.values(PAIRINGS).some(p=>p.need.includes(id)))rows.push({ready:!!f.stock[id]||id==='tea'&&f.orchard.tea.set,
       html:actionRow('jug','Tea house',teaReady(f)?'Serve a pairing':'Build at the pier','site:teahouse')});
-    if(SENDABLE.includes(id)&&f.stock[id])rows.push({ready:true,html:actionRow('ferry','Across the river','Send one piece','site:postboat')});
-    if(tableSlot(id)){
+    if(districtOpen(f,'pier')&&SENDABLE.includes(id)&&f.stock[id])rows.push({ready:true,html:actionRow('ferry','Across the river','Send one piece','site:postboat')});
+    if(districtOpen(f,'pier')&&tableSlot(id)){
       const here=f.pier.guest[tableSlot(id)]?.id===id;
       rows.push({ready:!!f.stock[id]||here,html:actionRow(id,'Willow table',here?'On display':'Try at the table','site:willow')});
     }
     for(const [site,plan] of Object.entries(DOCK_WORKS)){
-      if(plan.need[id]&&!f.pier[site].paid)rows.push({ready:available(f,plan.need),
+      if(districtOpen(f,'pier')&&plan.need[id]&&!f.pier[site].paid)rows.push({ready:available(f,plan.need),
         html:actionRow(id,names[site],plan.need[id]+' '+label(id).toLowerCase(),'site:'+site)});
     }
     if(kitGoal(id)){
@@ -104347,9 +104811,9 @@ const PantryUI=({pic,icon,face,btn,coins,line,action,names,cropTarget,progressDo
         placed?'In use':tent?'Finish stretching':f.stock[id]?'Place one':names[spot],go)});
       if(placed||tent)rows.push({ready:true,html:actionRow(id,'Take back','Return to pantry','unfitWood:'+id)});
     }
-    if(['gutter','cog'].includes(id)&&!f.wood.second)rows.push({ready:!!f.upgrades.power&&!!f.stock[id],html:
+    if(['gutter','cog'].includes(id)&&!f.wood.second&&installed(f,'power'))rows.push({ready:!!f.upgrades.power&&!!f.stock[id],html:
       actionRow('cog','Second drive',f.wood.fork?'Continue':'Flume + gear',f.wood.fork?'site:wheel':'forkPlan')});
-    if(['plank','clasp'].includes(id)&&!f.wood.bench.paid)rows.push({ready:available(f,BENCH_COST),html:
+    if(!earlyWoods(f)&&['plank','clasp'].includes(id)&&!f.wood.bench.paid)rows.push({ready:available(f,BENCH_COST),html:
       actionRow('worktop','Workbench','Two boards + brackets','buyBench')});
     if(id==='kindling')rows.push({ready:true,html:actionRow('kindling','Stoke the oven','During baking','site:bakery')});
     if(hasCurl(id))rows.push({ready:true,html:actionRow('curl','Save the shavings','One per batch item','read:curl:uses')});
@@ -104361,7 +104825,7 @@ const PantryUI=({pic,icon,face,btn,coins,line,action,names,cropTarget,progressDo
     }
     if(id==='rug'||id==='linen')rows.push({ready:!!f.meadow.swatch,html:actionRow('thread','Nell','Copy a pattern','site:lesson')});
     if(id==='ration')rows.push({ready:true,html:actionRow('milk','Cow stall','Optional · Milk sooner','site:cow')});
-    if(id==='beet')rows.push({ready:!!f.stock.beet,html:actionRow('rug','Felt rug','Optional stripe · 1 beet','openCraft:rug')});
+    if(id==='beet'&&discoverable(f,'rug'))rows.push({ready:!!f.stock.beet,html:actionRow('rug','Felt rug','Optional stripe · 1 beet','openCraft:rug')});
     for(let i=0;i<openOrders(f);i++){
       const q=order(f,i);
       if(q.need[id])rows.push({ready:q.ready,html:btn('orders',face(q.buyer,38)+
@@ -104371,6 +104835,10 @@ const PantryUI=({pic,icon,face,btn,coins,line,action,names,cropTarget,progressDo
       html:actionRow('sheep','Sheep feed',CFG.FEED+' grain','site:sheep')});
     if(['carrot','potato','beet'].includes(id))rows.push({ready:!!f.stock[id],
       html:actionRow(id,'Wash & sell','Up to '+CFG.WASH,'site:wash')});
+    if(cartOpen(f))for(const [target,deal] of Object.entries(ESTATE.cart)){
+      if(deal.need[id])rows.push({ready:available(f,deal.need),html:actionRow(target,'Theo’s cart',
+        deal.need[id]+' '+label(id).toLowerCase()+' → '+deal.qty+' '+label(target).toLowerCase(),'cart')});
+    }
     if(id==='mint'&&f.glass.stage!=='cut'&&bins.mint.free===0)return rows.map(x=>x.html).join('');
     if(id==='candy')rows.push({ready:!!bins.candy.free,html:actionRow('candy','Anna','Keep a sample or give one','site:candy',coins(quote(f,CFG.MINT_PAY).amount))});
     if(id==='glass')rows.push({ready:f.glass.stage==='pane',html:actionRow('mint','Mint frame','One glass pane','site:mint')});
@@ -104381,7 +104849,7 @@ const PantryUI=({pic,icon,face,btn,coins,line,action,names,cropTarget,progressDo
     if(FRUIT.includes(id)){
       for(const [dest,item] of Object.entries(CATALOG)){
         const key=SWAPPABLE.find(k=>item.inputs[k]);
-        if(!key||id in item.inputs)continue;
+        if(!key||id in item.inputs||!discoverable(f,dest))continue;
         const needs=ingredients(dest,1,f),n=Math.max(0,needs[key]-bins[key].free-bins[key].incoming);
         delete needs[key];
         if(n)needs[id]=(needs[id]||0)+ingredients(key,n,id)[id];
@@ -104442,7 +104910,8 @@ const PantryUI=({pic,icon,face,btn,coins,line,action,names,cropTarget,progressDo
     if(CROPS[id])return '<div class="summary">One packet'+(CROPS[id].seed?coins(CROPS[id].seed):'Free')+'</div>';
     if(FRUIT.includes(id)){
       const step=recipeStep(f,id);
-      return actionRow(id,label(id),f.upgrades.tree?step[1]:'Try before buying','site:'+GROW_SITE[id],f.upgrades.tree?'':coins(SHOP.tree.price));
+      const tree=AT_SITE[GROW_SITE[id]],owned=installed(f,tree);
+      return actionRow(id,label(id),owned?step[1]:'Plant tree','site:'+GROW_SITE[id],owned?'':coins(BUILDINGS[tree].price));
     }
     const tea=id==='tea',tray=f.orchard.tea;
     const stock=bins[id],needs=tea?teaCost(f):ingredients(id,n,f),tree=recipeTree(f,needs);
@@ -104471,12 +104940,12 @@ const PantryUI=({pic,icon,face,btn,coins,line,action,names,cropTarget,progressDo
         '<b>'+Math.min(qty,b.free)+' / '+qty+'</b>'+(find?Homestead.magnify:''));
     }).join('');
     const value=Object.keys(needs).every(k=>GOODS[k])?'<div class="summary">Ingredients if sold '+coins(valueOfGoods(f,needs))+'</div>':'';
-    const fruit=SWAPPABLE.includes(id)?'<div class="paperTabs fruitOptions">'+FRUIT.map(k=>position('source:'+id+':'+k,
+    const fruit=SWAPPABLE.includes(id)?'<div class="paperTabs fruitOptions">'+FRUIT.filter(k=>installed(f,AT_SITE[GROW_SITE[k]])||f.stock[k]).map(k=>position('source:'+id+':'+k,
       pic(k,25)+CATALOG[k].name,fruitOf(f,id)===k)).join('')+'</div>':'';
     const bend=bendRecipe(id)?actionRow(id,names[BEND_SITE[id]],bendOpen(f,BEND_SITE[id])?'Make ×'+n*woodOutput(id):'Try before building','openBend:'+id):'';
     if(forestRecipe(id)){
       const r=FREIGHT[id],qty=n*woodOutput(id);
-      const alternate=r?actionRow(id,r.route,'Trade for '+r.qty,'manifest:'+id):'';
+      const alternate=r&&districtOpen(f,'pier')?actionRow(id,r.route,'Trade for '+r.qty,'manifest:'+id):'';
       const yieldText='Make ×'+qty+(hasCurl(id)?'  + '+n+' '+label('curl').toLowerCase():'');
       const place=actionRow(id,names[WOOD_SITE[id]],yieldText,'openWood:'+id);
       const effect=TimberUI.effects[id]?'<p>'+TimberUI.effects[id]+'</p>':'';
@@ -104767,12 +105236,14 @@ const ValleyUI=(()=>{
     const buy=()=>btn('shop:tree',pic('tree',28)+'Tree '+coins(SHOP.tree.price),'chip paper');
     const tab=(cmd,id,label,on)=>btn(cmd,pic(id,24)+label,'','aria-pressed="'+on+'"');
     const choices=html=>'<div class="ovenChoices glass">'+html+'</div>';
-    function mouldTabs(apple){
+    function mouldTabs(apple,f){
+      if(f&&(!installed(f,'tree')||!discoverable(f,'caramel')))return '';
       return choices(tab('site:candy','candy','Mint',!apple)+tab('site:mould','caramel','Apple',apple));
     }
     function grove(f,site,t,hints){
       const id=GROVES[site],net=orchardNet(f,id),row=orchardRow(f,id);
-      const tabs=choices(FRUIT.map(k=>tab('site:'+GROW_SITE[k],k,fruitNames[k],k===id)).join(''));
+      const trees=FRUIT.filter(k=>installed(f,AT_SITE[GROW_SITE[k]]));
+      const tabs=trees.length<2?'':choices(trees.map(k=>tab('site:'+GROW_SITE[k],k,fruitNames[k],k===id)).join(''));
       if(t==='orchardOffer')return tabs+progressDock('Try the harvest',btn('tryPick:'+id,'Try','chip')+buy(),net,false);
       if(t==='tryDone')return tabs+progressDock('Trial · No sale',btn('leavePick','End practice','chip')+buy(),net,false);
       const stock=btn('card:'+id,pic(id,24)+f.stock[id]+icon('book',17),'chip');
@@ -104781,14 +105252,14 @@ const ValleyUI=(()=>{
       const press=lift?btn('hoist:'+selected,pic('hoist',23)+'Lift 4'+icon('go',13)+pic(selected,23),'chip paper'):
         btn('openFruit:'+selected+':'+id,pic(selected,25)+'Press'+icon('go',14),'chip paper');
       if(t==='ripening'){
-        const more=!!f.orchard.press||Number(f.stock[id])>=4;
+        const more=discoverable(f,selected)&&(!!f.orchard.press||Number(f.stock[id])>=4);
         const alt=route('slope','tree','Orchard','chip paper');
         return tabs+progressDock(CATALOG[id].name+' ripening',stock+(more?press:alt),net,false);
       }
       const cue=(net.trial?'Trial · ':'')+action[t][hints?1:0];
       const count=net.trial?btn('leavePick','Exit trial','chip'):btn('card:'+id,
         pic(id,24)+'<b data-caught>'+f.stock[id]+'</b>'+icon('book',16),'chip');
-      const next=!net.trial&&(lift||f.orchard.press||row.picked.some(Boolean)&&f.stock[id]>=4)?press:'';
+      const next=!net.trial&&discoverable(f,selected)&&(lift||f.orchard.press||row.picked.some(Boolean)&&f.stock[id]>=4)?press:'';
       return tabs+progressDock(cue,count+next,net);
     }
     function tea(f,t,hints){
@@ -104799,7 +105270,7 @@ const ValleyUI=(()=>{
         const room=Object.keys(f.evening.rooms).find(id=>f.evening.rooms[id].tray?.id==='tea');
         const where=room&&room!==f.evening.mode?'roomPlan:'+room:'site:teahouse';
         return head+progressDock(room?'At the pier · '+ROOMS[room].name:'Tea is served',
-          route('bank','bread','Baker’s bank')+btn(where,pic('jug',24)+'Tea house','chip paper'),q,false);
+          route('bank','bread','Baker’s bank')+(districtOpen(f,'pier')?btn(where,pic('jug',24)+'Tea house','chip paper'):''),q,false);
       }
       const pieces=['bread','jam'].map(k=>{
         if(q[k])return btn('teaLift:'+k,pic(k,29)+'Remove','chip');
@@ -104812,7 +105283,7 @@ const ValleyUI=(()=>{
     }
     function sources(f,id,cls='stationLinks sublinks'){
       if(!SWAPPABLE.includes(id))return '';
-      const opts=FRUIT.map(k=>btn('source:'+id+':'+k,pic(k,23)+f.stock[k],'chip',
+      const opts=FRUIT.filter(k=>installed(f,AT_SITE[GROW_SITE[k]])||f.stock[k]).map(k=>btn('source:'+id+':'+k,pic(k,23)+f.stock[k],'chip',
         'aria-label="'+fruitNames[k]+', '+f.stock[k]+' free" aria-pressed="'+(fruitOf(f,id)===k)+'"')).join('');
       return '<div class="'+cls+' fruitChoice">'+opts+'</div>';
     }
@@ -104820,7 +105291,7 @@ const ValleyUI=(()=>{
       if(own(GROVES,site))return grove(f,site,t,hints);
       if(site==='tea')return tea(f,t,hints);
       const b=f.orchard[site],id=b?.id||f.orchard.choice[site],label=CATALOG[id].name;
-      const drive=site==='press'?btn('site:wheel',pic('gears',23)+'Drive','chip'):'';
+      const drive=site==='press'&&(!f.town||!requirement(f,'power'))?btn('site:wheel',pic('gears',23)+'Drive','chip'):'';
       const card=btn('card:'+id,icon('book',17)+pic(id,25)+(b?.n>1?'×'+b.n:''),'chip','aria-label="'+label+' recipe"');
       if(!b){
         const tabs=site==='mould'?mouldTabs(true):choices(FRUIT_MENU[site].map(k=>tab('fruitChoice:'+k,k,short[k],k===id)).join(''));
@@ -104898,12 +105369,12 @@ const MeadowUI=(()=>{
     const card=id=>btn('card:'+id,icon('book',17)+pic(id,25),'chip','aria-label="'+CATALOG[id].name+' recipe"');
     const buy=id=>btn('shop:'+id,pic(SHOP[id].icon,23)+SHOP[id].name+' '+coins(SHOP[id].price),'chip paper');
     const tip=(t,h)=>action[t][h?1:0];
-    const drive=()=>link('wheel','gears','Drive');
+    const drive=f=>f.town&&requirement(f,'power')?'':link('wheel','gears','Drive');
     const badge=(f,id)=>btn('card:'+id,pic(id,25)+f.stock[id]+icon('book',16),'chip');
     function relatives(f,site,id){
       if(site==='frame')return (f.upgrades.sheep?link('sheep','sheep','Pen'):link('lesson','linen','Nell'))+
-        (id==='thread'?drive():btn('stripe',pic('beet',24)+'Stripe '+(f.meadow.stripe?'✓':'+1'),'chip','aria-pressed="'+f.meadow.stripe+'"'));
-      if(site==='dairy')return link('cow','milk','Cow')+link('milkBar','yogurt','Yogurt')+drive();
+        (id==='thread'?drive(f):btn('stripe',pic('beet',24)+'Stripe '+(f.meadow.stripe?'✓':'+1'),'chip','aria-pressed="'+f.meadow.stripe+'"'));
+      if(site==='dairy')return link('cow','milk','Cow')+link('milkBar','yogurt','Yogurt')+drive(f);
       if(site==='loom')return link('vat','dye','Dye')+link('flaxBench','flax','Flax')+link('lesson','linen','Nell');
       if(site==='flaxBench')return link('loom','blanket','Loom')+link('spindle','rope','Twist')+link('lesson','linen','Nell');
       if(site==='spindle')return link('flaxBench','flax','Flax')+link('loom','blanket','Loom');
@@ -104966,7 +105437,7 @@ const MeadowUI=(()=>{
         return tabs+row(relatives(f,site,id),!!tabs)+'<div class="workdock recipeDock fruitDock meadowDock">'+recipeLine(f,id)+
           '<div class="actions">'+other+first+'</div></div>';
       }
-      const top=row(card(id)+(MEADOW_DRIVE[id]?drive():''));
+      const top=row(card(id)+(MEADOW_DRIVE[id]?drive(f):''));
       if(jobOver(b)){
         if(b.trial)return top+progressDock('Trial · No sale',btn('keepCraft:'+id,'End practice','chip paper'),b,false);
         const sell=btn('sell:'+id+':'+b.n,'Sell '+coins(valueOfGoods(f,{[id]:b.n})),'chip paper');
@@ -105230,15 +105701,19 @@ const TimberUI=(()=>{
       if(s==='wheel')return progressDock(cue,chip('returnFork','Return parts'),b);
       if(s==='copse'){
         const id=w.source;
+        if(earlyWoods(f)){
+          const wait=b.until?'Next log · <span data-until="'+b.until+'">'+Homestead.time(b.until-f.now)+'</span>':cue;
+          return progressDock(wait,book(id)+link('sawmill','plank','Sawpit'),b,false);
+        }
         const top=bar(Object.keys(BUSHES).map(k=>slot(k,label(k)+' · '+f.stock[k],id===k)).join(''));
         const next=id==='log'?link('sawmill','plank','Sawpit'):link('weavery','wicker','Weave');
         return top+progressDock(b.until?'More soon':cue,book(id)+makers()+next,{progress:sum(b.taken)/b.taken.length},!b.until);
       }
       const id=b?.id||w.choice[s],n=b?.n||portions(f,id),count=n*woodOutput(id);
       if(t==='woodPlan'){
-        const tabs=bar(ledger.samples(f,WOOD_MENU[s]).map(k=>slot(k,'',k===id)).join(''));
+        const tabs=earlyWoods(f)?'':bar(ledger.samples(f,WOOD_MENU[s]).map(k=>slot(k,'',k===id)).join(''));
         const choose=s==='joinery'||id==='plank'?btn('woodGrain','<i class="swatch '+w.grain+'"></i>'+woods[w.grain],'chip'):'';
-        const top=links(choose+station()+makers(),'sublinks');
+        const top=links(choose+station()+(earlyWoods(f)?'':makers()),'sublinks');
         const lock=s==='joinery'&&!benchBuilt(f);
         const main=lock?chip('buyBench','Build bench'+icon('go',14),true):
           recipeLimit(f,id)>=n?chip('woodMake:'+id,'Make ×'+count,true):ledger.next(f,recipeStep(f,id,n),'chip paper');
@@ -105251,8 +105726,8 @@ const TimberUI=(()=>{
         let more='';
         if(!b.trial){
           if(WOOD_MOUNT[id]&&!w.fitted[id]&&!(id==='awning'&&w.tent))more=chip('fitWood:'+id,WOOD_MOUNT[id][1],true);
-          else if(['gutter','cog'].includes(id)&&!w.fork)more=chip('forkPlan','Second drive',true);
-          else if(id==='plank')more=link('joinery','woodFrame','Workbench');
+          else if(['gutter','cog'].includes(id)&&!w.fork&&installed(f,'power'))more=chip('forkPlan','Second drive',true);
+          else if(id==='plank')more=earlyWoods(f)?chip('shop','Build',true):link('joinery','woodFrame','Workbench');
           else if(id==='kindling')more=link('bakery','bread','Oven');
           else more=chip('card:'+id+':uses','Used for'+icon('go',13),true);
         }
@@ -105288,7 +105763,8 @@ const TimberUI=(()=>{
     }
     function lanes(f,amount=''){
       if(!f.wood.second){
-        const add=chip('forkPlan',pic('cog',23)+'2nd belt');
+        const add=f.town&&!f.unlockAll&&!f.drive.history.length?'':chip('forkPlan',pic('cog',23)+'2nd belt');
+        if(!amount&&!add)return '';
         return '<div class="stationLinks sublinks woodLinks">'+amount+add+'</div>';
       }
       return '<div class="stationLinks sublinks woodLinks splitBelts">'+[0,1].map(i=>{
@@ -106009,6 +106485,9 @@ const FieldArt=(()=>{
   const edge='#783c23',dark='#264b43',sugar='#fff5cd';
   const star='M28 4Q32 0 36 7L42 19 56 21Q63 22 58 29L48 39 50 53Q51 61 44 58L32 51 18 58Q11 61 13 53L15 39 5 29Q0 22 8 21L22 19Z';
   const pictures={
+    coin:el(32,34,27.5,27.5,'#c27a1b','#8e5112',2)+el(32,30.5,27.5,27.5,gold,'#ffeaa2',2.2)+
+      el(32,30.5,20,20,'#ed9915','#c37c16',1.8)+el(32,32,18,18,gold,'#fff093',1.35)+
+      path('M17 29Q19 17 31 16Q22 21 20 31Z','#fff2ab')+line('M9 29Q12 11 31 7','#fffadb',3.3),
     star:path(star,'#c7741e','#a3551a',3.3)+'<g transform="translate(0 -2)">'+path(star,gold,'#ffeeb0',2.2)+
       path('M7 25 27 28 31 8 36 28 55 25 32 35 17 53 22 34Z','#ffed82')+
       path('M32 35 45 39 47 54 32 47Z','#e68017')+line('M10 25 25 22 31 9','#fffde3',3)+'</g>',
@@ -106107,8 +106586,8 @@ const FarmMoments=(()=>{
     grate:'Beets grated',stir:'Syrup stirred',scrape:'Sugar crystals',gatherSugar:'Sugar packed',
     sprinkle:'Sugar sprinkled',roll:'Dough rolled',turn:'Turned',twist:'Bun shaped',studded:'Fruit in place',
     uncap:'Wax lifted',spinHoney:'Honey extracted',liftComb:'Frame lifted',rubSeeds:'Seeds gathered',drawOil:'Oil poured',
-    pourWax:'Wax poured',wick:'Wick set',light:'Wick lit',fitPane:'Glass fitted',belt:'Belt fitted',sluice:'Wheel running',
-    wipeGlass:'Glass polished',prune:'Branch trimmed',pressJuice:'Juice pressed',smoothPulp:'Pulp spread',
+    pourWax:'Wax poured',wick:'Wick set',light:'Wick lit',fitPane:'Glass fitted',strap:'Belt fitted',sluice:'Wheel running',
+    wipeGlass:'Glass polished',prune:'Branch trimmed',pressJuice:'Juice pressed',crystallize:'Crystals formed',smoothPulp:'Pulp spread',
     brushCow:'Coat brushed',drawMilk:'Pail filled',nest:'Eggs gathered',layWool:'Pattern laid',wetFelt:'Felt pressed',
     tie:'Knots tied',plane:'Wood smoothed',carve:'Your carving',pinchClay:'Your profile',addHandle:'Handle attached',
     pack:'Crate packed',stamp:'Your mark',haul:'Rope secured',raise:'Frame in place',waterMint:'Mint watered',
@@ -106117,6 +106596,7 @@ const FarmMoments=(()=>{
   const action=id=>FarmUI.action[id]?.[0];
   const sealTitle=(f,g)=>{
     const event=g.reward;
+    if(g.tool==='gatherLog')return 'Log collected';
     if(g.tool==='waterStrip')return BLOOMS[f.apiary.row]+' watered';
     if(event?.type==='loaf'&&!event.n)return 'Practice complete';
     if(g.tool==='grind'&&f.stats.orders===1&&order(f,0).ready)return 'Flour for Lida';
@@ -106128,6 +106608,8 @@ const FarmMoments=(()=>{
   function after(f,g){
     const event=g.reward,site=g.site;
     if(event?.type==='clean')return '+'+event.n+' coins';
+    if(g.tool==='gatherLog')return 'Saw it into two boards';
+    if(g.tool==='strap')return 'Lift the handle to start';
     if(g.tool==='waterStrip')return BLOOMS[f.apiary.row]+' honey';
     if(g.tool==='grind'&&f.stats.orders===1&&order(f,0).ready)return 'Ready to deliver';
     if(g.tool==='harvest'){
@@ -106135,6 +106617,8 @@ const FarmMoments=(()=>{
       return f.stock[g.crop]+' in your pantry';
     }
     if(g.tool==='weed')return 'Harvest bonus +1';
+    if(g.tool==='pluckMint')return mintCount(f)+' leaves ready';
+    if(g.tool==='liftCandy')return 'Keep it or deliver to Anna';
     if(event?.type==='loaf'&&!event.n)return '';
     if(event?.id&&event.n)return 'In your pantry';
     const next=tasks(f,site).find(k=>k!==g.tool);
@@ -106265,13 +106749,14 @@ const FarmMoments=(()=>{
       flightTimer=setTimeout(()=>{
         arrival=null;
         if(prev.farm!==f)return;
+        SFX.reward(paid,stars);
         meters(leveled?{...old.r,marks:old.r.next}:r,f.coins);
         for(const target of [stars>0&&'.xp-badge',paid>0&&'.cash-pill']){
           if(!target)continue;
           const el=hud.querySelector(target);
           if(!reduced&&el)el.animate?.([{scale:1},{scale:1.14,offset:.45},{scale:1}],{duration:370});
         }
-        if(leveled)rankTimer=setTimeout(()=>{meters(r,f.coins);levelUp(r);},reduced?0:345);
+        if(leveled)rankTimer=setTimeout(()=>{meters(r,f.coins);levelUp(r);SFX.rankUp();},reduced?270:345);
       },reduced?0:678);
     }
     return {hide,win,release,tick,cue,sync,sourceAt,burst};
@@ -106302,7 +106787,8 @@ const CountryMap=(()=>{
       if(scene()!=='valley')enter();
       view.roam(pose);
     }
-    function finish(){
+    function finish(cancel=false){
+      if(moving)view.settle(cancel);
       frame.classList.remove('panning');
       first=null;moving=false;touches.clear();redraw();
     }
@@ -106314,7 +106800,7 @@ const CountryMap=(()=>{
       e.stopPropagation();e.preventDefault();
       SFX.init();
       const p=here(e);
-      if(!touches.size)first={p,act:pin?.dataset.act};
+      if(!touches.size){view.stopPan();first={p,act:pin?.dataset.act};}
       touches.set(e.pointerId,p);
       try{frame.setPointerCapture(e.pointerId);}catch{}
       if(touches.size===2)start();
@@ -106335,7 +106821,7 @@ const CountryMap=(()=>{
       const tapped=!moving&&e.type==='pointerup'&&first&&dist(here(e),first.p)<10&&first;
       touches.delete(e.pointerId);
       if(touches.size)return;
-      finish();
+      finish(e.type!=='pointerup');
       if(e.type==='pointerup'){
         e.preventDefault();
         lastTouch={x:e.clientX,y:e.clientY,t:performance.now()};
@@ -106366,7 +106852,7 @@ const CountryMap=(()=>{
       if(opened()||!accepts(scene())||e.target.closest('#dev-panel'))return;
       e.preventDefault();zoom(Math.exp(clamp(-e.deltaY*.002,-.28,.28)),here(e));
     },{passive:false});
-    window.addEventListener('blur',()=>{if(touches.size)finish();});
+    window.addEventListener('blur',()=>{if(touches.size)finish(true);});
     return {zoom,get moving(){return moving;}};
   }
   const short={farm:'Yard',fields:'Gardens',bank:'Bakery',slope:'Orchard',meadow:'Meadow',pier:'Pier',woodland:'Woods',quarry:'Bend',springs:'Springs',apiary:'Apiary',valley:'Valley'};
@@ -106420,15 +106906,19 @@ const CountryMap=(()=>{
           const lot=nextLand(f);
           if(lot&&lot.level<=level&&(installed(f,'wash')||f.stats.orders>1||f.unlockAll)&&((lot.site<4)===(group==='farm')))send('land','+ '+lot.price,'coin',FarmWorld.beds[lot.site],'plot:land',3,true);
         }
-        const items=group==='farm'?[['wash','Wash','drop'],['mill','Mill','sack'],['wheel','Wheel','gears'],['tree','Apple','apple'],['gate','Theo','crate'],['mint','Mint','mint'],['sheep','Sheep','sheep']]:places[group]||[];
+        const items=group==='farm'?[['wash','Wash','drop'],['mill','Mill','sack'],['wheel','Wheel','gears'],['gate','Theo','crate'],['mint','Mint','mint'],['sheep','Sheep','sheep']]:places[group]||[];
         for(const [id,title,art,p] of items){
           if(own(DISTRICTS,id)||id==='farm'||id==='candy'&&f.orchard.mould&&seen.has('mould'))continue;
           if(!roofReady(f)&&['trellis','planter','airer'].includes(id))continue;
+          if(!canVisitStation(f,id))continue;
+          if(id==='gate'&&cartOpen(f)&&(!installed(f,'oven')||!discoverable(f,'glass'))){
+            send('gate','Theo','crate',view.areas.gate.marker,'cart',3);continue;
+          }
           const slot=AT_SITE[id],project=slot&&!installed(f,slot);
           if(project&&(requirement(f,slot)||lot(f,slot).site!==id))continue;
           const out=id==='candy'&&f.orchard.mould?'mould':id,hot=out===next;
           const working=hiredAt(f,out);
-          send(out,project?'+ '+title:working?'Busy':title,working?'glove':art,p||view.areas[out]?.marker,
+          send(out,id==='copse'&&earlyWoods(f)?'Logs':project?'+ '+title:working?'Busy':title,working?'glove':id==='copse'&&earlyWoods(f)?'log':art,p||view.areas[out]?.marker,
             project?'plot:'+slot:'site:'+out,hot?8:project?1:3,hot||!!working,project?'proposed':'');
         }
       }
@@ -106473,7 +106963,58 @@ const CountryMap=(()=>{
     }
     return tags.join('');
   }
-  return {controls,accepts,district,short,labels};
+  // A bubble always reports the work at this position. On the distant
+  // map the most advanced live job represents its district.
+  function gauges(f,hud){
+    const fill=new Map(),areas=new Map();
+    const add=(id,v,ready=false)=>{
+      if(!Number.isFinite(v))return;
+      const key=String(id),q=clamp(v);
+      if(fill.has(key))return;
+      fill.set(key,{q,ready});
+      const group=district(id);
+      const previous=areas.get(group);
+      if(!previous||previous.ready&&!ready||previous.ready===ready&&previous.q<q)areas.set(group,{q,ready});
+    };
+    const wait=(id,until,ms)=>{if(until>f.now)add(id,1-(until-f.now)/ms);};
+    for(const job of f.town.work){
+      const task=job.list[0];add(job.site==='tree'?'grove':job.site,(f.now-task.at)/task.ms);
+    }
+    if(f.town.cellar){const task=f.town.cellar;add('cellar',(f.now-task.at)/task.ms);}
+    f.beds.forEach((b,id)=>{
+      if(b?.phase!=='grow')return;
+      let q=0,n=0;
+      for(let j=0;j<b.picked.length;j++)if(!b.picked[j]){q+=growth(f,b,j);n++;}
+      if(n&&q<n)add(id,q/n);
+      else if(n)add(id,1,true);
+    });
+    for(const d of drives(f))if(d.run){
+      const q=drivenProgress(f,d.run)/d.run.n;
+      add(CATALOG[d.run.id].site,q);add('wheel',q);
+    }
+    const b=f.bakery;
+    if(b?.stage==='baking')add('bakery',ovenProgress(f,b));
+    if(['take','turnBun','baked'].includes(b?.stage))add('bakery',1,true);
+    for(const [site,fruit] of Object.entries(GROVES))wait(site,orchardRow(f,fruit).until,CFG.APPLE_MS);
+    wait('sheep',f.sheep.until,CFG.WOOL_MS);
+    for(const place of ['coop','cow'])wait(place,f.meadow[place].until,place==='cow'?CFG.MILK_MS:CFG.NEST_MS);
+    wait('hive',Math.min(...f.apiary.frames),CFG.COMB_MS);wait('sunflowers',f.apiary.sunAt,CFG.SUN_MS);
+    wait('copse',f.wood.log.until,earlyWoods(f)?ESTATE.windfallMs:CFG.WOOD_MS);
+    const boost=f.springs.fitted.coil?CFG.COIL_SPEED:1;
+    wait('trellis',f.springs.trellis.until,CFG.CITRUS_MS/boost);
+    wait('planter',f.springs.planter.until,CFG.FLOWER_BED_MS/boost);
+    for(const pin of hud.querySelectorAll('.marker[data-map][data-act^="site:"]:not(.muted)')){
+      const id=pin.dataset.act.slice(5),item=fill.get(id)||areas.get(id);
+      const pct=item?String(Math.round(item.q*1000)/10)+'%':'';
+      if(pin.style.getPropertyValue('--grown')===pct)continue;
+      pin.classList.toggle('has-growth',!!item&&!item.ready);
+      pin.classList.toggle('crop-ready',!!item?.ready);
+      pin.style.setProperty('--grown',pct);
+      if(item)pin.setAttribute('aria-description',item.ready?'Ready':pct+' complete');
+      else pin.removeAttribute('aria-description');
+    }
+  }
+  return {controls,accepts,district,short,labels,gauges};
 })();
 
 </script>
@@ -106482,7 +107023,7 @@ const CountryMap=(()=>{
 // A single set of controls shared by the garden, the valley and worktables.
 // Labels and prices are made from the same inventory and tickets as the solver.
 const Homestead=(()=>{
-  const sheets={shop:'Build',plot:'Build here',helpers:'Farm helpers',delegate:'Give a job',sources:'Find supplies',
+  const sheets={cart:'Theo’s cart',shop:'Build',plot:'Build here',helpers:'Farm helpers',delegate:'Give a job',sources:'Find supplies',
     cellar:'Cool cellar',batchFields:'Garden tools',reputation:'Farm level',territory:'Explore the valley',
     fields:'West gardens',cancelWork:'Take over?',newSupplies:'Buy supplies?',timetable:'My farm'};
   const time=ms=>{
@@ -106545,17 +107086,18 @@ const Homestead=(()=>{
       const q=lot(f,key);
       if(!q||installed(f,key))return [projects(f),''];
       const poor=f.coins<q.price,why=requirement(f,key),pinned=f.town.project===key;
-      const task=key==='power'&&!powerKnown(f)?(f.stock.wheat||installed(f,'mill')?'mill':'wheat'):q.source;
+      const task=key==='sugarMould'&&!installed(f,'oven')?'bread':key==='power'&&!powerKnown(f)?(f.stock.wheat||installed(f,'mill')?'mill':'wheat'):q.source;
       const target=task==='mill'?'site:mill':'find:'+task+':1';
       const need=nextFrom(f,q.need||{}),locked=q.level>reputation(f).level;
+      const verb=tools.includes(key)?'Upgrade ':key==='land'?'Add bed ':['tree','pearTree','plumTree'].includes(key)?'Plant ':'Build ';
       const primary=locked?button('reputation',lock(q.level)+' See levels','buy'):why&&task?button(target,magnify+' '+why,'buy'):
         need?button('find:'+need[0]+':'+need[1],magnify+' Find '+CATALOG[need[0]].name,'buy'):
-        poor?button('orders','Earn '+coins(q.price-f.coins),'buy'):button('construct:'+key,(tools.includes(key)?'Upgrade ':key==='land'?'Add bed ':'Build ')+coins(q.price),'buy');
+        poor?button('orders','Earn '+coins(q.price-f.coins),'buy'):button('construct:'+key,verb+coins(q.price),'buy');
       const recipe={wash:['carrot',6,'coin',31],mill:['wheat',1,'flour',1],oven:['flour',3,'bread',1],
-        kitchen:['beet',3,'sugar',1],power:['wheat',12,'flour',12]}[key];
+        kitchen:['beet',3,'sugar',1],power:['wheat',1,'flour',1]}[key];
       const result=recipe?'<div class="exchange">'+amount(recipe[0],recipe[1])+icon('next',25)+
         (recipe[2]==='coin'?coins(recipe[3]):amount(recipe[2],recipe[3]))+'</div>':'';
-      const summary=key==='wash'?'Wash and sell your roots':key==='mill'?'Grind flour for Lida':key==='power'?'Fit a belt to automate one tool':q.why||q.desc;
+      const summary=key==='wash'?'Wash and sell your roots':key==='mill'?'Grind flour for Lida':key==='power'?'Fit one belt · choose any batch size':q.why||q.desc;
       const body='<div class="proposal">'+projectArt(q,76)+'<div>'+line(q.name,summary)+'</div></div>'+
         (locked?'':result+costs(f,q.need))+
         (poor||need?'<div class="plan-money">Cost '+coins(q.price)+'<span></span>You have '+coins(f.coins)+'</div>':'');
@@ -106563,22 +107105,40 @@ const Homestead=(()=>{
       const practice=!why&&canSample(f,key)?button('practice:'+key,'Try'):'';
       return [body,pin+practice+primary];
     }
+    function cart(f){
+      const offers=Object.entries(ESTATE.cart).map(([id,deal])=>{
+        const [[give,n]]=Object.entries(deal.need),ok=f.stock[give]>=n;
+        return '<section class="barter-row">'+
+          '<div class="exchange">'+amount(give,n)+icon('next',25)+amount(id,deal.qty)+'</div>'+
+          '<div class="trade-action"><span>'+jobName(give)+' · '+f.stock[give]+' / '+n+'</span>'+
+          (ok?button('barter:'+id,'Trade','buy'):button('find:'+give+':'+n,magnify+' Find','soft'))+'</div></section>';
+      }).join('');
+      const glass=discoverable(f,'glass')&&installed(f,'oven')&&f.glass.stage==='offer';
+      return [offers+(glass?keyline('site:gate',art('glass'),line('Mint frame','One pane for two loaves'),arrow):''),
+        button('close','Back','soft')+button('shop','Build','buy')];
+    }
     function find(f,{id,n=1,back}){
       if(!productGoal(id))return ['<p>Open the recipe book to see the ingredients.</p>',btn('library','Book','buy')];
-      const q=CATALOG[id],missing=Math.max(0,n-(f.stock[id]||0)),amount=Math.max(1,missing);
+      const q=CATALOG[id],available=pantry(f)[id],missing=Math.max(0,n-available.free),amount=Math.max(1,missing);
       const site=own(CROPS,id)?cropTarget(f,id):q.site;
       const ownSite=site==='cellar'?'cellar':'site:'+(site===-1?'farm':site);
       const command=own(CROPS,id)&&site>=0?'plantHere:'+site+':'+id:own(RECIPES,id)?'produce:'+id:ownSite;
       const need=ingredients(id,Math.ceil(amount/woodOutput(id)),f);
       const made=Object.entries(need).map(([k,count])=>count+' '+CATALOG[k].name.toLowerCase()).join(' · ');
-      const vendor=SUPPLIERS[id],trade=FREIGHT[id],available=pantry(f)[id];
+      const vendor=SUPPLIERS[id],trade=FREIGHT[id];
       const age=ESTATE.cellars[id],known=discoverable(f,id),canTrade=trade&&districtOpen(f,'pier');
-      let body='<div class="build-card">'+art(id,57)+'<div>'+line(q.name,missing?'Need '+missing+' more':'In your pantry')+'</div><b>'+(f.stock[id]||0)+' / '+n+'</b></div>';
+      let body='<div class="build-card">'+art(id,57)+'<div>'+line(q.name,missing?'Need '+missing+' more':'In your pantry')+'</div><b>'+available.free+' / '+n+'</b></div>';
       if(available.incoming)body+=keyline('helpers',art('hand'),line(available.incoming+' in progress','Check active jobs'),arrow);
       if(known&&(!trade||own(RECIPES,id))){
-        const text=own(CROPS,id)?(site<0?'Choose a bed':title(site)):age?age.hours+'h in the cellar':made||title(site);
-        body+=keyline(command,art(id),line(own(CROPS,id)?'Grow':own(RECIPES,id)?'Make at '+title(site):'Collect',text),arrow);
+        const waiting=id==='log'&&f.wood.log.until>f.now;
+        const text=waiting?'Free in '+timeTag(f,f.wood.log.until):own(CROPS,id)?(site<0?'Choose a bed':title(site)):age?age.hours+'h in the cellar':made||title(site);
+        body+=keyline(command,art(id),line(waiting?'Forest edge':own(CROPS,id)?'Grow':own(RECIPES,id)?'Make at '+title(site):'Collect',text),arrow);
+        if(id==='plank'&&f.stock.log===0)body+=keyline('openWood:log',art('log'),line('Gather a log',f.wood.log.until?'Free in '+timeTag(f,f.wood.log.until):'Forest edge · free'),arrow);
         if(made)body+='<div class="subcost">'+costs(f,need)+'</div>';
+      }
+      if(cartOpen(f)&&own(ESTATE.cart,id)){
+        const q=ESTATE.cart[id],[[k,v]]=Object.entries(q.need);
+        body+=keyline('cart',art(k),line('Trade with Theo',v+' '+jobName(k).toLowerCase()+' for '+q.qty+' '+jobName(id).toLowerCase()),arrow);
       }
       if(vendor)body+=keyline('purchase:'+id+':'+amount,art('coin'),line('Buy '+amount+' from '+(vendor.shop||'the workshop'),vendor.buy+' coins each'),coins(vendor.buy*amount));
       if(canTrade){
@@ -106596,9 +107156,9 @@ const Homestead=(()=>{
         (price>f.coins?button('orders','Orders','buy'):button('supplyBuy:'+id+':'+n,'Pay '+coins(price),'buy'))];
     }
     function rank(f,key){
-      const r=reputation(f),lvl=key&&DISTRICTS[key];
-      const examples=['carrot','can','potato','bread','hand','apple','gears','sheep','ferry','log','jug','basket','hand','honey','candle','lemon'];
-      const focus=lvl&&r.level<lvl?'<div class="locked-place">'+paint('lock',43)+'<div>'+line(CountryMap.short[key],'Opens at level '+lvl)+'</div></div>':'';
+      const r=reputation(f),lvl=key&&siteLevel(key);
+      const examples=['carrot','can','potato','bread','hand','apple','plum','sheep','ferry','log','jug','gears','hand','honey','candle','lemon'];
+      const focus=lvl&&r.level<lvl?'<div class="locked-place">'+paint('lock',43)+'<div>'+line(CountryMap.short[key]||title(key),'Opens at level '+lvl)+'</div></div>':'';
       const route=ESTATE.levels.map((at,i)=>{
         if(i+1<r.level)return '';
         const known=i+1===r.level,first=i===r.level;
@@ -106659,6 +107219,7 @@ const Homestead=(()=>{
     }
     function sheet(id,f,site,focus){
       switch(id){
+        case 'cart':return cart(f);
         case 'shop':return [projects(f),''];
         case 'plot':return plot(f,focus);
         case 'sources':return find(f,focus);
@@ -106687,7 +107248,7 @@ const Homestead=(()=>{
           face(q.buyer,60)+'<div>'+line(q.buyer.name,q.buyer.place)+'</div>'+pin+'</div><div class="request-items">'+needs+
           '</div><div class="request-reward"><span data-payout>'+coins(q.pay)+stars(orderStars(slot))+'</span>'+go+'</div></section>';
       }).join('');
-      return orders+(districtOpen(f,'pier')?keyline('fares',art('ferry',41),line('Ferry trades','Goods for building materials'),arrow):'');
+      return orders+(cartOpen(f)?keyline('cart',art('crate',41),line('Theo’s cart','Trade for boards or bricks'),arrow):'')+(districtOpen(f,'pier')?keyline('fares',art('ferry',41),line('Ferry trades','Goods for building materials'),arrow):'');
     }
     // A single suggested action. Pins belong to the player and take priority.
     function suggestion(f,site='farm'){
@@ -106775,9 +107336,10 @@ const Homestead=(()=>{
       const menu=btn('menu',icon('menu',24),'head-menu','aria-label="Menu"');
       const back=view.backMap?'valley':map?'farm':view.areas[site]?.pier?'pier':districtOf(site);
       const go=btn('goBack:'+back,icon('back',24)+(back==='valley'?'Map':CountryMap.short[back]||'Yard'),'return-sign','aria-label="Back to '+CountryMap.short[back]+'"');
-      const main=home||site==='valley'?badge+wallet+'<div class="grow"></div>'+manager+menu:
+      const bed=typeof site==='number';
+      const main=bed?badge+wallet:home||site==='valley'?badge+wallet+'<div class="grow"></div>'+manager+menu:
         go+'<div class="grow"></div>'+badge+wallet;
-      return '<header class="farm-head '+(home||site==='valley'?'home-head':'away-head')+'">'+main+'</header>'+(view.flight||desk||pause(f,site)||sampling(f,site)?'':status(f,site,tool,prefs));
+      return '<header class="farm-head '+(home||site==='valley'?'home-head':'away-head')+'">'+main+'</header>'+(bed?go:'')+(view.flight||desk||pause(f,site)||sampling(f,site)?'':status(f,site,tool,prefs));
     }
     function markers(f,prefs){
       const out=[],t=f.town,r=reputation(f),v=view.rig;
@@ -106798,8 +107360,12 @@ const Homestead=(()=>{
       });
       const next=nextLand(f);
       if(next&&next.site<4&&!requirement(f,'land')&&(installed(f,'wash')||f.stats.orders>1||f.unlockAll))add(next.site,coins(next.price),'plus','plot:land','proposed');
-      for(const [id,word,symbol] of [['wash','Wash','can'],['mill','Mill','flour'],['tree','','apple'],['sheep','','sheep'],['bakery','Oven','bread'],
+      for(const [id,word,symbol] of [['wash','Wash','can'],['mill','Mill','flour'],['sheep','','sheep'],['bakery','Oven','bread'],
         ['wheel','','gears'],['gate','','crate'],['mint','','mint']]){
+        if(!canVisitStation(f,id))continue;
+        if(id==='gate'&&cartOpen(f)&&(!installed(f,'oven')||!discoverable(f,'glass'))){
+          add(id,'Theo','crate','cart','',-17);continue;
+        }
         const lotId=AT_SITE[id];
         if(!installed(f,lotId)){
           if(requirement(f,lotId)||!['mill','wash','bakery','wheel'].includes(id))continue;
@@ -106877,14 +107443,17 @@ const Homestead=(()=>{
       const row=pause(f,site),where=row?.site??site;
       if(desk?.site===where&&(!row||row.list.length<crewLimit(f)))return planning(f,where);
       if(row)return working(f,where,row);
+      return toolsRow(f,site)+body;
+    }
+    function toolsRow(f,site){
       const t=f.town;
       const help=reputation(f).level>=ESTATE.benches[0]&&crewMenu(f,site).length&&!offLimits(f,site)&&!inUse(f,site);
       const options=help?btn('delegate:'+site,paint('helper',32)+'Helper'+
         (t.helpers?'<b>'+Math.max(0,t.helpers-t.work.length)+'/'+t.helpers+'</b>':''),'hand-job'):'';
       const bag=btn('pantry',paint('pantry',30),'station-bag','aria-label="Pantry"');
-      return '<div class="station-tools">'+options+bag+'</div>'+body;
+      return '<div class="station-tools">'+options+bag+'</div>';
     }
-    return {heading,dock,sheet,orders,ask,station,setSection,setDesk,suggestion,movePins:(f,site,hud)=>CountryMap.labels(f,site,kit,hud),get planning(){return !!desk;}};
+    return {heading,dock,sheet,orders,ask,station,toolsRow,setSection,setDesk,suggestion,movePins:(f,site,hud)=>CountryMap.labels(f,site,kit,hud),get planning(){return !!desk;}};
   }
   const balance=n=>n<10000?n.toLocaleString('en-US'):n<1000000?Math.floor(n/100)/10+'k':Math.floor(n/100000)/10+'m';
   return {create,magnify,sheets:{...sheets,hireOffer:'Hire a helper'},pause,time,balance};
@@ -107198,7 +107767,7 @@ const FarmUI=(()=>{
     sow:['Plant','Sow along both rows','crop'],
     water:['Water','Drag anywhere to water','water'],
     hill:['Mound','Hoe between the rows','hill'],
-    weed:['Weed','Pull the sprout up','leaf'],
+    weed:['Weed','Drag the fork through weeds','leaf'],
     harvest:['Harvest','Pull the tops up','harvest'],
     rest:['Growing','Growing','crop'],
     worker:['Helper','Helper at work','hill'],
@@ -107217,7 +107786,8 @@ const FarmUI=(()=>{
     turnBun:['Turn','Slide the handle sideways','next'],
     sugarRecipe:['Sugar','Choose three beets','crop'],
     grate:['Grate','Slide the beet up and down','hill'],
-    pressJuice:['Press','Pull the wooden handle down','pull'],
+    pressJuice:['Press','Ease the handle down','pull'],
+    crystallize:['Stir','Stir until crystals appear','reset'],
     scrape:['Gather','Drag anywhere to gather sugar','harvest'],
     sugarDone:['Sugar','Sugar crystals','check'],
     offer:['One pane','Choose how to get glass','order'],
@@ -107228,7 +107798,7 @@ const FarmUI=(()=>{
     fitPane:['Fit glass','Slide the glass up the grooves','pull'],
     cutting:['Plant','Tuck the cutting into the soil','crop'],
     waterMint:['Grow mint','Drag anywhere to water','water'],
-    pluckMint:['Pick mint','Pull up any large leaf','leaf'],
+    pluckMint:['Pick 3 mint leaves','Pull one tip up to pick the sprig','leaf'],
     toCandy:['Mint leaf','Make a mint drop','leaf'],
     sweetRecipe:['Mint drop','Sugar and a mint leaf','leaf'],
     melt:['Melt','Stir the sugar in circles','reset'],
@@ -107262,6 +107832,7 @@ const FarmUI=(()=>{
     if(own(ESTATE.cellars,id))id=ESTATE.cellars[id].base;
     if(id==='shovel')id='bed';if(id==='glove')id='hand';if(id==='sack')id='flour';if(id==='drop')id='can';
     if(kitGoal(id))return pic(BEND_PROJECTS[id].icon,size);
+    if(id==='coin')return FieldArt.draw('coin',size);
     if(id==='hand')return FieldArt.draw('helper',size);
     if(own(artTiles,id)){
       const {file,n}=artTiles[id];return tileIcon(file,n,size);
@@ -107526,7 +108097,7 @@ const FarmUI=(()=>{
     if(meadowSite(i))return meadow.work(f,i,t,hints);
     if(own(GROVES,i)||own(FRUIT_MENU,i)||i==='tea')return valley.work(f,i,t,hints);
     if(i==='bakery')return bakeryDock(f,t,hints);
-    if(i==='kitchen')return stationLinks(f,'sugar')+kitchenDock(f,t,hints);
+    if(i==='kitchen')return (t==='sugarDone'?'':stationLinks(f,'sugar'))+kitchenDock(f,t,hints);
     if(i==='gate'||i==='mint'||i==='candy')return windowDock(f,i,t,hints);
     let hint=action[t][1],bar='',badge='';
     const home=f.town?'':btn('yard',icon('barn',17)+'Yard','chip');
@@ -107669,6 +108240,12 @@ const FarmUI=(()=>{
       '<div class="recipeLine glass">'+label+slots+count+recipePin(f,id)+'</div>';
   }
   function progressDock(cue,bar,job,progress=true){
+    const ready=job&&!job.trial&&['baked','sugarDone','candyDone','meadowDone','fruitDone','woodDone','bendDone','apiDone'].includes(job.stage);
+    if(ready&&bar){
+      const id=job.id||(job.stage==='sugarDone'?'sugar':'candy');
+      const repeat=btn('again:'+id,icon('reset',19)+'Again','chip replay','aria-label="Keep and make another batch"');
+      return '<div class="workdock bakingDock resolved"><div class="actions">'+bar+repeat+'</div></div>';
+    }
     const meter=progress?'<i class="doughTrack"><i style="transform:scaleX('+job.progress+')"></i></i>':'';
     return '<div class="workdock bakingDock"><div class="hint"><span class="guide">'+cue+'</span>'+meter+
       '</div>'+(bar?'<div class="actions">'+bar+'</div>':'')+'</div>';
@@ -107687,7 +108264,7 @@ const FarmUI=(()=>{
       {progress:drivenProgress(f,r)/r.n});
     const preferred=f.orchard.choice.press;
     const press=isPress(d.id)?d.id:familiar(f,preferred)?preferred:PRESS_IDS.find(k=>familiar(f,k))||preferred;
-    const tabs=['flour','sugar',press,'butter','thread'].filter(id=>!f.town||installed(f,AT_SITE[CATALOG[id].site])&&discoverable(f,id)).map(id=>{
+    const tabs=['flour','sugar',press,'butter','thread'].filter(id=>WaterDrive.known(f,id)).map(id=>{
       const name=MOTORS[id].name,available=familiar(f,id);
       const what=sameSocket(f.wood.second?.id,id)?'lane:'+f.wood.second.slot:!available?MEADOW_DRIVE[id]?'openCraft:'+id:'site:'+CATALOG[id].site:r&&r.id!==id?'moveBelt:'+id:
         d.id===id?'card:'+id:'rig:'+id;
@@ -107699,7 +108276,8 @@ const FarmUI=(()=>{
         route('flour')+route('sugar')+route(press),d,false);
     }
     const tabsRow='<div class="ovenChoices glass driveTabs">'+tags(tabs)+btn('history',icon('order',19),'','aria-label="Recent runs"')+'</div>';
-    const select=tabsRow+timber.lanes(f);
+    const nudge=beltDestinations(f).length?'<div class="belt-tip">'+icon('pull',18)+'Drag the belt to change tools</div>':'';
+    const select=tabsRow+nudge+timber.lanes(f);
     if(!d.id){
       const first=Object.keys(MOTORS).find(id=>familiar(f,id)&&canConnect(f,id)&&!sameSocket(id,f.wood.second?.id));
       return select+progressDock(first?'Choose a tool, then fit its belt':'Grind one grain by hand',
@@ -107719,12 +108297,14 @@ const FarmUI=(()=>{
     const warn=conflict(f,id,qty);
     const selector='<div class="driveAmount glass">'+pic(raw,28)+'<b>'+cost*qty+' / '+f.stock[raw]+'</b>'+
       icon('next',16)+pic(id,27)+qty+(warn?btn('pantry',icon('bookmark',16)+subject(plantingPlan(f)),'driveWarn'):'')+'</div>';
-    const cue=t==='supply'&&!cap?'Need '+cost+' '+CATALOG[raw].name.toLowerCase():hints?action[t][1]:action[t][0];
+    const cue=t==='supply'&&!cap?'Need '+cost+' '+CATALOG[raw].name.toLowerCase():
+      t==='strap'&&hints?'Pull the belt to the gold ring':
+      t==='sluice'?'Lift the handle · '+Homestead.time(MOTORS[id].ms*qty):hints?action[t][1]:action[t][0];
     const alt=id==='juice'?'puree':'juice';
     const switchPlate=isPress(id)?btn((familiar(f,alt)?'rig:':'openFruit:')+alt,pic(alt,23)+(familiar(f,alt)?'':'Learn ')+
       (alt==='puree'?'Purée':'Juice'),'chip'):'';
     const options=isPress(id)?'<div class="pressMode">'+valley.sources(f,id,'pressFruits')+switchPlate+'</div>':'';
-    return tabsRow+timber.lanes(f,selector)+options+progressDock(cue,cap?supply+limit:supply+history,d,t!=='supply');
+    return tabsRow+nudge+timber.lanes(f,selector)+options+progressDock(cue,cap?supply+limit:supply+history,d,t!=='supply');
   }
   function bakeryDock(f,t,hints){
     const b=f.bakery,id=b?.id||f.recipe;
@@ -107759,6 +108339,15 @@ const FarmUI=(()=>{
     const top='<div class="stationLinks">'+btn('card:'+id,icon('book',19)+pic(id,26)+'×'+b.n,'chip')+
       (shelf||(canPark(b)?btn('park','Set aside','chip'):''))+
       (id==='bread'&&['shape','score'].includes(t)&&!b.progress&&!b.cuts.length&&f.evening.samples.bread.length?btn('album:bread','Samples','chip'):'')+'</div>';
+    if(t==='baking'||t==='take'||t==='turnBun'){
+      const ready=t!=='baking',caption=t==='take'?'Golden · pull out the tray':t==='turnBun'?'Turn the tray sideways':'Baking';
+      const progress=crustProgress(f,b);
+      const head='<div class="oven-stage'+(ready?' toasted':'')+'">'+
+        '<div class="oven-label">'+pic(id,34)+'<b data-oven-word>'+caption+'</b>'+
+        (ready?icon(t==='take'?'check':'next',22):'<strong data-until="'+b.until+'">'+Homestead.time(b.until-f.now)+'</strong>')+'</div>'+
+        (t==='take'?'':'<i class="doughTrack"><i data-oven-fill style="transform:scaleX('+progress+')"></i></i>')+'</div>';
+      return top+'<div class="workdock bakingDock">'+head+(bar?'<div class="actions">'+bar+'</div>':'')+'</div>';
+    }
     return top+progressDock(cue,bar,b,!['load','take','baked','score','baking'].includes(t));
   }
   function kitchenDock(f,t,hints){
@@ -107770,17 +108359,15 @@ const FarmUI=(()=>{
         recipeJob(f,'sugar','chip paper')+'</div></div>';
     }
     if(t==='sugarDone'){
-      const bar=btn('keepSugar',pic('basket',22)+'Keep','chip')+
-        btn('sell:sugar:'+k.n,'Sell '+coins(valueOfGoods(f,{sugar:k.n})),'chip')+
-        (f.pinned==='candy'?btn('site:candy',pic('candy',24)+'Mint','chip paper'):
-          btn('site:bakery',pic(f.pinned==='bun'?'bun':f.recipe,23)+'Bakery','chip paper'));
-      return progressDock('Sugar crystals ×'+k.n,bar,k,false);
+      const bar=btn('keepSugar','Keep','chip')+
+        btn('sell:sugar:'+k.n,'Sell '+coins(valueOfGoods(f,{sugar:k.n})),'chip');
+      return '<div class="stationLinks">'+(f.pinned==='candy'?btn('site:candy',pic('candy',23)+'Mint','chip'):back)+'</div>'+progressDock('',bar,k,false);
     }
     return progressDock(hints?action[t][1]:action[t][0],btn('returnBeets','Return beets','chip'),k);
   }
-  function stepLink(f,cls='chip paper'){
-    const [where,label]=projectStep(f),dest=CROPS[where]?cropTarget(f,where):where;
-    const product=f.pinned==='candy'?'candy':'glass';
+  function stepLink(f,cls='chip paper',pin=f.pinned){
+    const [where,label]=projectStep(f,pin),dest=CROPS[where]?cropTarget(f,where):where;
+    const product=pin==='candy'?'candy':'glass';
     const to=dest===-1?'yard':'site:'+dest;
     const glyph=where==='mill'?'flour':where==='bakery'?'bread':where==='kitchen'?'sugar':
       where==='gate'?'crate':CROPS[where]?where:where==='candy'?'candy':product;
@@ -107799,7 +108386,7 @@ const FarmUI=(()=>{
       if(t==='unwrap')return progressDock(cue,'',w);
       const tab=(id,txt)=>btn('route:'+id,txt,'','aria-pressed="'+(w.route===id)+'"');
       const tabs='<div class="ovenChoices glass">'+tab('trade','Trade 2'+pic('bread',28))+
-        tab('buy','Buy '+coins(price))+tab('later','Later')+'</div>';
+        tab('buy','Buy '+coins(price))+(cartOpen(f)?btn('cart','Trade goods',''):tab('later','Later'))+'</div>';
       const remove=held?btn('unpack',pic('bread',23)+'Remove 1','chip'):'';
       if(t==='rope')return tabs+progressDock(cue,remove,w);
       let bar='',status='Choose a deal or come back later';
@@ -107820,13 +108407,15 @@ const FarmUI=(()=>{
         go('gate','crate',w.stage==='parcel'?'Unwrap':'See Theo'),w,false);
       if(t==='toCandy'){
         if(apiLeafJob(f))return progressDock('Mint in use',ledger.next(f,apiStep(f,'mint',1),primary),w,false);
+        if(f.candy&&f.candy.stage!=='candyDone')return progressDock(mintCount(f)+' stored · 1 in the mould',go('candy','candy','Continue',primary),w,false);
+        const picked=mintCount(f)+' mint '+(mintCount(f)===1?'leaf':'leaves');
         if(apiHerb(f.pinned)||f.stock.honey||f.stock.oil){
           const id=apiHerb(f.pinned)?f.pinned:f.stock.honey?'infusion':'herbOil';
-          return progressDock('Mint leaf picked',go('candy','candy','Mint drop','chip')+
+          return progressDock(picked,go('candy','candy','Mint drop','chip')+
             btn('openApi:'+id,pic(id,23)+names[id],primary),w,false);
         }
-        const more=projectStep(f)[0]!=='candy';
-        return progressDock('Mint leaf picked',go('candy','candy','Mint drop',more?'chip':primary)+(more?stepLink(f):''),w,false);
+        const more=projectStep(f,'candy')[0]!=='candy';
+        return progressDock(picked,go('candy','candy','Mint drop',more?'chip':primary)+(more?stepLink(f,primary,'candy'):''),w,false);
       }
       return progressDock(cue,'',w,!['pluckMint'].includes(t));
     }
@@ -107834,21 +108423,21 @@ const FarmUI=(()=>{
       'aria-label="Give '+(id==='sample'?'sample':'mint drop')+' to Anna"');
     const bakery=go('bakery','bread','Bakery','chip');
     if(t==='candyDone'){
-      const bar=f.sample?bakery:btn('keepCandy','Keep sample','chip');
-      return progressDock(f.sample?'Sample on display':'Mint drop',bar+gift('drop'),c,false);
+      const bar=btn('keepCandy','Keep','chip');
+      return progressDock('',bar+gift('drop'),c,false);
     }
     if(c)return progressDock(cue,btn('returnCandy','Return ingredients','chip'),c);
-    if(f.orchard.mould)return valley.mouldTabs(false)+progressDock('Mould in use',go('mould','caramel','Apple drop'),null,false);
+    if(f.orchard.mould)return valley.mouldTabs(false,f)+progressDock('Mould in use',go('mould','caramel','Apple drop'),null,false);
     const leaf=w.leaf!==null,sugar=!!f.stock.sugar;
     const source=['offer','parcel'].includes(w.stage)?'gate':'mint';
     const item=(to,id,count,title)=>btn('site:'+to,pic(id,27)+Number(count)+'/1'+icon('go',13),'measure','aria-label="'+title+'"');
-    const recipe='<div class="recipeLine glass">'+btn('site:bakery',pic('candy',32)+'Mint drop','recipeInfo')+
-      item(source,'mint',leaf,'Mint leaf')+item('kitchen','sugar',sugar,'Sugar')+pin('candy')+'</div>';
+    const recipe='<div class="recipeLine glass">'+btn('card:candy',pic('candy',32)+'Mint drop','recipeInfo')+
+      item(source,'mint',mintCount(f),'Mint leaf')+item('kitchen','sugar',sugar,'Sugar')+pin('candy')+'</div>';
     const make=leaf&&sugar?btn('cast','Melt sugar',primary):
       !leaf?go(source,source==='gate'?'glass':'mint',source==='gate'?'Get glass':'Mint frame'):
       go('kitchen','sugar','Sugar');
-    const sample=f.sample?'<div class="sampleOffer glass">On display'+gift('sample')+'</div>':'';
-    return valley.mouldTabs(false)+sample+'<div class="workdock recipeDock">'+recipe+'<div class="actions">'+bakery+make+'</div></div>';
+    const sample=f.sample?'<div class="sampleOffer glass">'+(1+(w.tin?.length||0))+' saved'+gift('sample')+'</div>':'';
+    return valley.mouldTabs(false,f)+sample+'<div class="workdock recipeDock">'+recipe+'<div class="actions">'+bakery+make+'</div></div>';
   }
   function shop(f,focus){
     const ids=Object.keys(SHOP);
@@ -107971,7 +108560,7 @@ const FarmUI=(()=>{
       ['basket','Harvest','Pull up roots. Dig up potatoes. Cut across wheat.'],
       ['crate','Trade','Wash to sell immediately. Mill wheat for flour. Orders pay more.'],
       ['bread','Bakery','Cross the bridge to make bread or a sweet bun. Neither burns.'],
-      ['sugar','Sugar kitchen','Grate three beets, press out the juice and gather the sugar.'],
+      ['sugar','Sugar kitchen','Grate three beets, press, stir and gather the crystals.'],
       ['gears','Festival','Earn '+num(CFG.FAIR)+' coins to decorate the gate.']
     ].map(([k,title,text])=>row(pic(k,39),line(title,text))).join('');
   }
@@ -108032,7 +108621,8 @@ const FarmUI=(()=>{
       case 'moveBelt':{
         const r=f.drive.run;
         if(!r)return '';
-        body=row(pic(r.id,51),line('Keep '+r.done+' finished','Unused ingredients return to the pantry'))+
+        const target=String(focus).split(':')[0];
+        body=row(pic(target,51),line('Move to '+MOTORS[target].name+'?','Keep '+r.done+' finished · unused ingredients return'))+
           '<p>A started portion stays at its station.</p>';
         foot=btn('close','Cancel','soft')+btn('switch:'+focus,'Move belt','buy');break;
       }
@@ -108118,6 +108708,8 @@ const FarmUI=(()=>{
       bar.style.setProperty('--amount',Math.min(1,q));
       bar.classList.toggle('filled',q>=.999);
     }
+    let gaugeTime=-1;
+    let previousRow='';
     function draw(f,site,tool,prefs,force=false){
       const b=f.beds[site];
       if(f.town&&timeTick!==Math.floor(f.now/1000)){
@@ -108149,6 +108741,15 @@ const FarmUI=(()=>{
         f.bakery?.n,f.drive.progress,...Object.entries(f.portions),view.flight].join('|');
       if(!force&&stamp===key){
         if(pan&&viewStamp!==view.revision){town.movePins(f,site,hud);viewStamp=view.revision;}
+        if(f.town&&CountryMap.accepts(site)&&(Math.abs(f.now-gaugeTime)>215||pan&&gaugeTime<0)){
+          CountryMap.gauges(f,hud);gaugeTime=f.now;
+        }
+        if(site==='bakery'&&tool==='baking'&&f.bakery){
+          const q=ovenProgress(f),fill=hud.querySelector('[data-oven-fill]'),word=hud.querySelector('[data-oven-word]');
+          if(fill)fill.style.transform='scaleX('+crustProgress(f)+')';
+          const stage=q<.32?'Warming up':q<.63?'Rising':'Browning';
+          if(word&&word.textContent!==stage)word.textContent=stage;
+        }
         const running=tool==='powered'&&driveBy(f,site)?.run;
         if(running){
           const meter=hud.querySelector('.doughTrack i');
@@ -108159,11 +108760,25 @@ const FarmUI=(()=>{
       stamp=key;viewStamp=view.revision;
       if(f.town){
         const busy=Homestead.pause(f,site),map=CountryMap.accepts(site);
-        const dock=view.flight?'':map?town.dock(f,site,prefs,tool):town.station(f,site,tool,busy?'':workDock(f,site,tool,prefs.hints));
+        const bed=typeof site==='number'&&!busy&&!town.planning&&!view.flight;
+        const body=view.flight||map||busy?'':workDock(f,site,tool,prefs.hints);
+        const dock=view.flight?'':map?town.dock(f,site,prefs,tool):bed?body:town.station(f,site,tool,body);
+        const row=bed?town.toolsRow(f,site):'';
+        const keep=row&&hud.dataset.site===String(site)&&row===previousRow&&hud.querySelector('.station-tools');
+        previousRow=row;
+        hud.classList.toggle('at-bed',typeof site==='number');
         hud.dataset.site=site;hud.dataset.tool=tool;
         hud.classList.toggle('on-map',map);
         hud.classList.toggle('staffing',!!(busy||town.planning));
-        hud.innerHTML=town.heading(f,site,tool,prefs)+dock;
+        // Keep the worker button attached across picks, even when the
+        // harvested count, hint or first-crop stars change.
+        const headingHTML=town.heading(f,site,tool,prefs);
+        if(keep){
+          for(const node of [...hud.children])if(node!==keep)node.remove();
+          keep.insertAdjacentHTML('beforebegin',headingHTML);
+          keep.insertAdjacentHTML('afterend',dock);
+        }else hud.innerHTML=headingHTML+row+dock;
+        if(map&&!view.flight){CountryMap.gauges(f,hud);gaugeTime=f.now;}
         if(!map&&!busy&&!town.planning&&measure(f,site,tool)!=null){
           const box=hud.querySelector('.workdock .hint');
           if(box&&!box.querySelector('.doughTrack')){
@@ -108189,7 +108804,7 @@ const FarmUI=(()=>{
           if(target)target.textContent=f.stock[GROVES[g.site]];
         }
         const fill=hud.querySelector('.doughTrack i');
-        const fraction=woodPick(g.tool)?(sum(g.batch.taken)+(g.done?0:g.pull))/g.batch.taken.length:g.done?1:g.batch.progress;
+        const fraction=woodPick(g.tool)?(sum(g.batch.taken)+(g.done?0:g.pull))/g.batch.taken.length:g.done?1:g.tool==='turnBun'?crustProgress(f):g.batch.progress;
         if(fill)fill.style.transform='scaleX('+fraction+')';
         return;
       }
@@ -108324,7 +108939,11 @@ async function startFarm(){
   function clock(time=performance.now()){
     if(!f.begun){wall=time;now=f.now;return;}
     const next=now+(time-wall)*scale+advanceBy;
+    const wasBaking=f.bakery?.stage==='baking';
     if(next>=f.now&&advance(f,next,freeGap))schedule();
+    if(wasBaking&&f.bakery?.stage!=='baking'&&(site==='bakery'||CountryMap.accepts(site))&&!ui.open){
+      SFX.oven();haptic(11);staleUI=true;
+    }
     if(f.town&&lastDelivery!==f.town.deliveries){
       const count=f.town.deliveries-lastDelivery;
       lastDelivery=f.town.deliveries;
@@ -108395,11 +109014,14 @@ async function startFarm(){
   function visit(id,instant=false,atPier=false){
     id=named(id);
     if(id==='yard'||id==='game'||id==='home')id='farm';
+    if(f.town&&id==='tree')id='grove';
     if(id==='cellar')return modal('cellar');
     if(id!=='farm'&&!view.areas[id])return false;
     if(f.town){
       const district=districtOf(id);
-      if(!districtOpen(f,id))return modal('territory',district);
+      if(!districtOpen(f,id))return modal('territory',siteLevel(id)===DISTRICTS[district]?district:id);
+      if(id==='tea'&&!knownJam(f))return modal('sources',{id:'jam',n:1});
+      if(id==='gate'&&cartOpen(f)&&(!discoverable(f,'glass')||!installed(f,'oven')||!['offer','parcel'].includes(f.glass.stage)))return modal('cart');
       if(typeof id==='number'&&!f.beds[id])return modal('plot','land');
       const key=AT_SITE[id];
       if(key&&!installed(f,key)&&!sampling(f,id))return modal('plot',key);
@@ -108588,6 +109210,17 @@ async function startFarm(){
       modal(page.id,page.focus);
     };
     switch(id){
+      case 'again':{
+        const repeat=run({type:'again',site,id:key});
+        if(!repeat)break;
+        moments.hide();aim.clear();staleUI=true;haptic(8);
+        if(repeat.began)SFX.impact('wood',185);
+        else if(repeat.missing){
+          const [k,n]=repeat.missing;
+          if(k==='mint')visit('mint');else modal('sources',{id:k,n});
+        }
+        break;
+      }
       case 'goBack':
         if(view.backMap&&key==='valley'){
           visit('valley');view.restore(performance.now());view.backMap=false;
@@ -108685,6 +109318,14 @@ async function startFarm(){
         if(ui.open)sources.push({id:ui.open,focus:ui.focus});
         modal('sources',{id:key,n:Math.max(1,+arg||1)});break;
       case 'supplyBack':back();break;
+      case 'cart':if(cartOpen(f))modal('cart');break;
+      case 'barter':
+        if(ui.open==='cart'&&run({type:'cartTrade',id:key})){
+          const deal=ESTATE.cart[key];
+          if(sources.length)back();else modal();
+          SFX.impact('wood',180);haptic(9);notice('+'+deal.qty+' '+jobName(key).toLowerCase()+' in pantry');
+        }
+        break;
       case 'purchase':
         if(ui.open==='sources'&&own(SUPPLIERS,key)){
           sources.push({id:'sources',focus:ui.focus});
@@ -108716,6 +109357,7 @@ async function startFarm(){
         break;
       }
       case 'card':case 'read':
+        if(productGoal(key)&&!discoverable(f,key)){modal('sources',{id:key,n:1});break;}
         if(!own(ESTATE.cellars,key))return false;
         modal('cellar');break;
       case 'showGesture':
@@ -108966,7 +109608,7 @@ async function startFarm(){
       case 'portions':command({type:'portions',id:key,n:+arg},false);break;
       case 'park':case 'resume':case 'returnShelf':case 'halt':command({type:id,id:key},false);break;
       case 'rig':case 'switch':
-        if(site==='wheel'&&(id==='rig'||ui.open==='moveBelt'))command({type:'rig',id:key,confirm:id==='switch'},false);
+        if(site==='wheel'&&(id==='rig'||ui.open==='moveBelt'))command({type:'rig',id:key,confirm:id==='switch',from:arg},false);
         break;
       case 'moveBelt':if(f.drive.run&&own(MOTORS,key))modal(id,key);break;
       case 'volume':if(site==='wheel')command({type:'volume',n:+key},false);break;
@@ -109061,7 +109703,7 @@ async function startFarm(){
     till:'soil',furrow:'soil',hill:'soil',sow:'seed',weed:'leaf',water:'rain',harvest:'leaf',
     apple:'fruit',grind:'mill',scrub:'brush',shear:'wool',
     knead:'dough',shape:'dough',score:'slice',load:'wood',take:'wood',
-    grate:'rasp',pressJuice:'press',scrape:'sugar',roll:'dough',sprinkle:'sugar',turnBun:'wood',
+    grate:'rasp',pressJuice:'press',crystallize:'syrup',scrape:'sugar',roll:'dough',sprinkle:'sugar',turnBun:'wood',
     rope:'rope',unwrap:'paper',fitPane:'glass',cutting:'soil',waterMint:'rain',pluckMint:'leaf',
     melt:'sugar',pour:'syrup',stamp:'dough',peelLeaf:'leaf',liftCandy:'glass',
     rollPie:'wood',foldPie:'dough',crimp:'dough',mash:'press',stampRounds:'wood',sealDumplings:'dough',
@@ -109168,7 +109810,6 @@ async function startFarm(){
   }
   function pullPoints(){
     const b=f.beds[site];
-    if(tool==='weed')return [b.weedPlan.map(w=>w.p),k=>weedReady(f,b,k),.095];
     if(tool==='apple')return [APPLES,k=>!f.tree.picked[k],.06];
     if(tool==='pluckMint')return [TIPS,()=>true,0];
     if(tool==='harvest'&&!cutCrop(b.crop))return [ROOTS,k=>!b.picked[k]&&growth(f,b,k)>=1,.077];
@@ -109180,7 +109821,10 @@ async function startFarm(){
     if(g.changed&&f.town){tipErrors=0;if(g.done||g.produced)f.town.intro[g.lesson||g.tool]=true;}
     if(g.done||g.filled)success(g);
     ui.credit(f,g);
-    if(g.produced||g.done&&!g.saved){save();g.saved=g.done;g.produced=false;}
+    // Several stems can release in one frame. Persist that stroke together
+    // on release (or after 340 ms) instead of blocking each falling fruit.
+    if(g.produced&&g.tool==='bendBranch'&&!g.done){schedule();g.produced=false;}
+    else if(g.produced||g.done&&!g.saved){save();g.saved=g.done;g.produced=false;}
     else if(!g.saved)schedule();
     dirty=true;
   }
@@ -109233,6 +109877,30 @@ async function startFarm(){
     const from=screen(center),grip=screen(handle),dx=target[0]-start[0],dy=target[1]-start[1];
     return {point,start,from,grip,to:[from[0]+dx,from[1]+dy]};
   }
+  // A transfer is a preview until the pointer is released. Input uses
+  // world-plane coordinates, the live leather strip uses deck coordinates.
+  function grabBelt(x,y){
+    if(site!=='wheel'||!['sluice','powered','supply'].includes(tool))return null;
+    const d=f.drive,targets=beltDestinations(f);
+    if(!targets.length)return null;
+    const [start,end]=track(d,'strap'),p=mapPoint(x,y);
+    if(!p)return null;
+    const radius=d.slot==null?.406:.323;
+    const segment=between(start,end,.68);
+    if(Math.min(dist(p,end),dist(p,segment),dist(p,between(start,end,.86)))>radius)return null;
+    const tip=MOTORS[d.id].socket;
+    return {from:d.id,targets,tip,over:null,slot:d.slot};
+  }
+  function stretchBelt(b,x,y){
+    const p=mapPoint(x,y);
+    if(!p)return;
+    const dual=b.slot!=null,[u,v]=dual?shaftCenter(b.slot):[0,0],s=dual?PANEL_SCALE:1;
+    const point=[clamp((p[0]-u)/s,-1.23,1.23),clamp((p[1]-v)/s,-1.33,1.36)];
+    const target=b.targets.find(id=>dist(MOTORS[id].socket,point)<(dual?.403:.37));
+    if(target&&b.over!==target){haptic(6);SFX.impact('wood',x*400/view.rig.width);}
+    b.over=target||null;b.tip=target?MOTORS[target].socket:point;
+    SFX.glide(x*400/view.rig.width,.48,true);
+  }
   // Acquire the visible crown in screen space, then measure tension from that anchor.
   // This keeps the same finger travel for the near and far ends of the bed.
   function begin(x,y,id,time){
@@ -109240,6 +109908,12 @@ async function startFarm(){
     if(ui.planning){ui.setDesk();resetHint();return;}
     clearTail();resetHint();clock();syncTool();
     if(Homestead.pause(f,site))return;
+    const belt=grabBelt(x,y);
+    if(belt){
+      held={id,x,y,lastX:x,lastY:y,at:time,belt};
+      view.areas.wheel.drag=belt;frame.classList.add('working');
+      SFX.start('rope',x*400/view.rig.width);return;
+    }
     if(['pathView','teaShell','teaOpen','postPlan','roofPlan','houseReady','potPlan','springRest','apiPlan','apiDone','bendPlan','bendDone','rackPlan','woodPlan','woodDone','routeBoard','dockOffer','tablePlan','shortCargo'].includes(tool)){
       held={id,x,y,lastX:x,lastY:y,at:time};return;
     }
@@ -109252,7 +109926,7 @@ async function startFarm(){
     }
     let p=brush?brush.p.slice():vessel?vessel.point:mapPoint(x,y);
     if(!p)return;
-    const options=pullPoints();
+    const options=brush?null:pullPoints();
     if(options){
       const [points,ok,dy]=options;
       let best=Math.min(view.rig.width*.173,65),found=-1;
@@ -109299,6 +109973,9 @@ async function startFarm(){
     const distance=Math.hypot(x-h.x,y-h.y);
     if(!h.moved&&distance<(h.relative?2:7))return;
     h.moved=true;
+    if(h.belt){
+      h.lastX=x;h.lastY=y;stretchBelt(h.belt,x,y);return;
+    }
     const g=h.g;
     if(!g)return;
     const dx=x-h.x,dy=y-h.y;
@@ -109310,11 +109987,12 @@ async function startFarm(){
     h.sweep={p,x,y};
     clock(time);
     h.sweep=null;
-    const was=f.turn,progress=g.batch?.progress;
+    const was=f.turn,progress=g.batch?.progress,grip=g.grab;
     const amount=g.done?followThrough(g,p):moveStroke(f,g,p,emit);
+    if(g.tool==='weed'&&grip<0&&g.grab>=0&&!g.done){haptic(5);SFX.impact('soil',x*400/view.rig.width);}
     if(g.tool==='grind'&&Math.trunc(f.turn/(Math.PI/2))!==Math.trunc(was/(Math.PI/2)))detent();
     else if(amount&&!g.done&&!own(API_ROTARY,g.tool)&&progress>=0&&g.batch?.progress>progress){
-      const ticks=(MEADOW_TURNS[g.tool]||WOOD_TURNS[g.tool]||BEND_TURNS[g.tool]||(['pressJuice','melt','grate'].includes(g.tool)?1.5:0))*4;
+      const ticks=(MEADOW_TURNS[g.tool]||WOOD_TURNS[g.tool]||BEND_TURNS[g.tool]||({pressJuice:1,melt:CFG.SWEET_TURNS,grate:2,crystallize:CFG.SYRUP_TURNS,sprinkle:2,roll:CFG.COIL})[g.tool]||0)*4;
       if(ticks&&Math.floor(progress*ticks)<Math.floor(g.batch.progress*ticks))detent();
       else if(Math.floor(progress*4)<Math.floor(g.batch.progress*4)&&time-pulseAt>110){pulseAt=time;haptic(4);}
     }
@@ -109332,6 +110010,15 @@ async function startFarm(){
     const h=held,time=performance.now(),g=h.g;
     if(commit&&Number.isFinite(x)&&Number.isFinite(y))drag(x,y,time);
     held=null;frame.classList.remove('working');resetHint();view.effects.up(time,g);SFX.stop();
+    if(h.belt){
+      const {from,over,slot}=h.belt;
+      view.areas.wheel.drag=null;
+      if(commit&&h.moved&&over&&site==='wheel'&&f.drive.slot===slot&&f.drive.id===from){
+        if(f.drive.run)modal('moveBelt',over+':'+from);
+        else command({type:'rig',id:over,from});
+      }
+      return;
+    }
     if(commit&&!h.moved&&!g?.changed&&site==='glasshouse'){
       const point=view.local(site,h.x,h.y,.454);
       if(point&&dist(point,[.634,.927])<.353){modal('lemonPreview');return;}
