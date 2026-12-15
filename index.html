@@ -597,6 +597,33 @@ article.tracked{box-shadow:inset 0 0 0 2px #466e47,0 2px 5px #5a572620;backgroun
 }
 
 
+/* Greenhouse. The bookmark replaces the work title, leaving both hands
+   and the whole projected glass plane clear. */
+.roofHead,.roofWatch button:first-child{min-height:44px;max-width:100%;padding-inline:6px;border-radius:16px}
+.roofHead{padding:3px 14px;color:#fff4d5}
+.roofHead span,.roofWatch button:first-child span{display:grid;justify-items:center;gap:1px}
+.roofHead strong,.roofWatch b{font-size:14px;line-height:1.04}
+.roofHead small,.roofWatch small{display:flex;align-items:center;font-size:12px;font-weight:840;gap:3px;white-space:nowrap;color:#ffe1a3}
+.roofHead small svg:nth-child(2){margin-left:5px}
+.roofWatch small{font-size:11px}
+.roofSplit{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.roofSplit .ingredient{padding:6px 3px;gap:4px;box-shadow:none;background:#f3e7c9;border-radius:14px}
+.roofSplit .ingredient strong{font-size:14px}
+.roofSplit .ingredient svg:first-child{width:29px}
+.roofSplit .ingredient svg:last-child{width:13px}
+[data-sheet=roofPlan] #scroll .ingredient{min-height:52px;padding-block:6px}
+[data-sheet=roofPlan] #scroll .summary{padding-block:3px;margin-bottom:3px}
+[data-sheet=roofPlan] #scroll .ingredient small{font-size:12px}
+[data-sheet=roofPlan] #scroll .ingredient .coins{flex:none;display:inline-flex}
+.paperTabs.chapters:has(:nth-child(11)){grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:365px){
+  .roofHead{padding-inline:5px}
+  .roofHead strong,.roofSplit .ingredient strong{font-size:12px}
+  .roofWatch{gap:4px;padding-inline:5px}
+  .roofSplit .ingredient svg:last-child{display:none}
+  .springLinks .chip{padding-inline:5px;gap:3px;font-size:12px}
+}
+
 </style>
 <style>
 /* Only the DEV build reserves a space in the existing heading.
@@ -671,7 +698,7 @@ article.tracked{box-shadow:inset 0 0 0 2px #466e47,0 2px 5px #5a572620;backgroun
 </style>
 <script>
 'use strict';
-// Bundled only in the local, standalone DEV file. The two profiles below
+// Bundled only in the standalone DEV file. The two profiles below
 // never open or import a regular save, even on the same origin.
 window.FarmDev=(()=>{
   const COINS=1000,STOCK=20,SPEEDS=[.5,1,2,4],JUMPS=[1,6,60];
@@ -685,6 +712,19 @@ window.FarmDev=(()=>{
       if(prior.stock?.[id]===undefined)f.stock[id]=STOCK;
     }
     if(f.apiary&&!prior.apiary)Object.assign(f.apiary.build,{paid:'coins',progress:1});
+    if(f.springs&&!prior.springs){
+      // Respect any customised frames already stored in the old project rack.
+      for(const [id,count] of Object.entries(kitNeed(f,'gardenKit'))){
+        for(let i=0;i<count;i++){
+          const style=id==='woodFrame'?{grain:f.wood.grain,lines:[]}:lastPiece(f,id);
+          f.bend.racks.gardenKit.push({id,style});
+        }
+      }
+      f.springs.preview=true;
+      f.springs.set=ROOF_STEPS.length;
+      f.springs.roof.mist.fill(1);
+      if(f.pinned==='gardenKit')f.pinned=null;
+    }
   }
 
   // Called exclusively on a fresh preview, never on a player's half-built farm.
@@ -81038,6 +81078,9 @@ const CFG = Object.freeze({
   HIVE_PRICE:52,               // Can also build with three boards
   COMB_MS:137000,              // Each frame refills once and waits for a hand
   SUN_MS:98000,
+  CITRUS_MS:114000,
+  FLOWER_BED_MS:85000,
+  COIL_SPEED:1.55,
   LAMP_POSTS:3,
   ROSE_GAIN:1.16,             // Copper rose stacks with the large can
   BOARD_LIMIT:3,               // One shared sheet, up to three finished pieces
@@ -81160,7 +81203,7 @@ function newMeadow(){
 const FRUIT=['apple','pear','plum'];
 const GROVES={grove:'apple',pearTree:'pear',plumTree:'plum'};
 const GROW_SITE={apple:'grove',pear:'pearTree',plum:'plumTree'};
-const VISTAS=['valley','slope','bank','meadow','pier','woodland','quarry','apiary'];
+const VISTAS=['valley','slope','bank','meadow','pier','woodland','quarry','apiary','springs'];
 // A route is identified by its return cargo. The glazier at the gate
 // deals in a single fitted window, never in the ferry's loose panes.
 const FREIGHT={
@@ -81175,7 +81218,7 @@ const DOCK_WORKS={
   landing:{price:42,need:{plank:3},count:3},
   shelter:{price:86,need:{slat:3,blank:2},count:1}
 };
-const FAVOURS=['carrot','pie','bread','galette','juice','cookies','fruitLoaf'];
+const FAVOURS=['carrot','pie','bread','galette','juice','cookies','fruitLoaf','lemonTart','yogurt','lemonade'];
 const dockSite=s=>['ferry','landing','shelter','willow','signboard'].includes(s);
 const freight=id=>typeof id==='string'&&Object.hasOwn(FREIGHT,id);
 const freightGoods=Object.fromEntries(Object.entries(FREIGHT).map(([id,{name,price}])=>[id,{name,price,icon:id}]));
@@ -81224,7 +81267,7 @@ const BEND_COST={brick:{clay:3},tile:{clay:3},jug:{clay:3},pot:{clay:2},
   pane:{sand:4},stained:{sand:3,dye:1},goblet:{sand:2},
   nozzle:{copperBar:1,blank:1},coil:{copperBar:2},bunTin:{copperBar:1,clasp:1},copperRim:{copperBar:1}};
 const BEND_PROJECTS={
-  gardenKit:{name:'Greenhouse',icon:'woodFrame',need:{woodFrame:2,pane:2}},
+  gardenKit:{name:'Greenhouse',icon:'lemon',need:{woodFrame:2,pane:2}},
   teaKit:{name:'Tea house',icon:'jug',need:{brick:4,stained:2,jug:1}},
   hearthKit:{name:'Wider oven',icon:'brick',need:{brick:4,tile:2}}
 };
@@ -81451,9 +81494,41 @@ const pressPivot=[0,-.483];
 // scent chosen when its comb leaves the hive, even after the water is moved.
 const BLOOMS=['Clover','Lavender','Sunflower'],MOULDS=['Fluted','Spiral','Honeycomb'];
 const HIVE_PARTS={plank:3};
+// The greenhouse owns its two bays, not a second store. A fitted part
+// stays in its original project rack, with the maker's grain and carving.
+const SPRING_GOODS={
+  lemon:{name:'Lemon',price:8},strawberry:{name:'Strawberry',price:7},herbs:{name:'Lavender',price:6},
+  marmalade:{name:'Marmalade',price:53},lemonTart:{name:'Lemon tart',price:104},
+  yogurt:{name:'Berry yogurt',price:16},lemonade:{name:'Honey lemonade',price:24},
+  dryHerbs:{name:'Dried lavender',price:9},scentedCandle:{name:'Lavender candle',price:41}
+};
+for(const [id,v] of Object.entries(SPRING_GOODS))v.icon=id;
+const SPRING_CROPS={lemon:'trellis',strawberry:'planter',herbs:'planter'};
+const springCrop=id=>typeof id==='string'&&Object.hasOwn(SPRING_CROPS,id);
+const springSite=s=>s==='glasshouse'||s==='trellis'||s==='planter';
+const springShop=s=>s==='lemonKitchen'||s==='milkBar'||s==='airer';
+const ROOF_STEPS=['seatFrame','seatFrame','seatPane','seatPane','wipeGlass','warmFlow'];
+const SPRING_HEIGHT={seatFrame:.41,seatPane:.456,wipeGlass:.512,warmFlow:.582,
+  guideBranch:.622,snipLemon:.622,bedPlant:.37,snipBerry:.47,snipHerbs:.47};
+const SPRING_FRUIT=[[-.642,-.25],[.047,-.719],[.662,-.19]];
+const SPRING_ROW=[[-.582,-.287],[.021,-.088],[.617,-.307]];
+const GLASS_MIST=Array.from({length:77},(_,i)=>[(i%11-5)*.167,(Math.floor(i/11)-3)*.204]);
+const roofReady=f=>f.springs.set===ROOF_STEPS.length;
+const roofPart=i=>i<2?'woodFrame':i<4?'pane':null;
+const roofPlaced=(w,id)=>id==='woodFrame'?Math.min(w.set,2):id==='pane'?Math.max(0,Math.min(w.set-2,2)):0;
+const roofLocked=(w,id)=>roofPlaced(w,id)+Number(roofPart(w.set)===id&&w.roof.progress>0);
+const roofCount=(f,id)=>f.bend.racks.gardenKit.filter(piece=>piece.id===id).length;
+const roofCanFit=(f,id)=>!id||roofCount(f,id)>roofPlaced(f.springs,id)||f.stock[id]>0;
+function newSprings(){
+  const bed=crop=>({crop,trained:false,until:0,taken:mask(3),progress:0,grab:-1});
+  return {rev:0,preview:false,route:null,box:null,set:0,roof:{progress:0,p:[-.837,-.58],mist:mask(77)},
+    trellis:bed('lemon'),planter:bed(null),fitted:{},candle:null};
+}
+// These benches share the existing manual batch and return semantics.
 const API_MENU={
+  lemonKitchen:['marmalade','lemonTart','lemonade'],milkBar:['yogurt'],airer:['dryHerbs'],
   hive:['honey'],sunflowers:['sunSeed'],oilpress:['oil','herbOil','polish'],
-  chandler:['candle','lantern'],honeyKitchen:['gingerbread','glazedBun','infusion']
+  chandler:['candle','lantern','scentedCandle'],honeyKitchen:['gingerbread','glazedBun','infusion']
 };
 const API_SITE={wax:'hive',...Object.fromEntries(Object.entries(API_MENU).flatMap(([s,ids])=>ids.map(id=>[id,s])))};
 const API_GOODS={
@@ -81464,11 +81539,17 @@ const API_GOODS={
   candle:{name:'Beeswax candle',price:29},lantern:{name:'Lantern',price:98}
 };
 for(const [id,v] of Object.entries(API_GOODS))v.icon=id;
-const API_COST={oil:{sunSeed:2},polish:{oil:1,wax:1},herbOil:{oil:1,mint:1},seedLoaf:{flour:3,sunSeed:1},
+const API_COST={
+  marmalade:{lemon:2,sugar:1},lemonTart:{marmalade:1,flour:3,butter:1},
+  lemonade:{lemon:1,honey:1},yogurt:{strawberry:1,milk:1},dryHerbs:{herbs:1},
+  scentedCandle:{dryHerbs:1,wax:1,wick:1},oil:{sunSeed:2},polish:{oil:1,wax:1},herbOil:{oil:1,mint:1},seedLoaf:{flour:3,sunSeed:1},
   gingerbread:{flour:2,honey:1,oil:1},glazedBun:{bun:1,honey:1},infusion:{honey:1,mint:1},
   candle:{wax:1,wick:1},lantern:{candle:1,copperRim:1,pane:1}};
-const API_STYLES=['honey','gingerbread','glazedBun','infusion','candle','lantern'];
+const API_STYLES=['lemonade','scentedCandle','honey','gingerbread','glazedBun','infusion','candle','lantern'];
 const API_STEPS={
+  marmalade:['sliceCitrus','stirPeel','fillJar'],lemonTart:['fluteTart','fillTart','bakeTart'],
+  lemonade:['twistLemon','pourFizz'],yogurt:['crushBerry','swirlMilk'],
+  dryHerbs:['bindHerbs','hangHerbs'],scentedCandle:['stringWick','steepWax','pourWax','peelMould','lightLavender'],
   honey:['liftComb','uncap','spinHoney'],sunSeed:['rubSeeds'],
   oil:['pressSeeds','drawOil'],polish:['stirBalm','tinBalm'],herbOil:['crushLeaf','bottleOil'],
   candle:['stringWick','pourWax','peelMould'],lantern:['seatLight','slidePane','strikeLight'],
@@ -81477,12 +81558,18 @@ const API_STEPS={
 // x,z coordinates in station units. The close-up, pointer and offline farm
 // share these exact handles, including the selected frame and unfurled wick.
 const API_HEIGHT={
+  sliceCitrus:.336,stirPeel:.495,fillJar:.593,fluteTart:.278,fillTart:.613,bakeTart:.322,
+  twistLemon:.657,pourFizz:.671,crushBerry:.31,swirlMilk:.46,bindHerbs:.306,hangHerbs:.423,steepWax:.405,lightLavender:1.04,
   setHive:.89,waterStrip:.35,liftComb:.74,uncap:.275,spinHoney:1.24,rubSeeds:.46,
   pressSeeds:1.602,drawOil:.576,stirBalm:.43,tinBalm:.34,crushLeaf:.39,bottleOil:.5,buffSign:.2,
   stringWick:.42,pourWax:.93,peelMould:.5,seatLight:.34,slidePane:.85,strikeLight:.83,
   rollSpice:.237,stampSpice:.485,bakeSpice:.51,drizzle:.435,steep:.54,pourTea:.66
 };
 const API_TRACK={
+  sliceCitrus:[[-.836,.009],[.856,.009]],fillJar:[[-.819,-.555],[.027,.179]],
+  fillTart:[[-.833,-.526],[.025,.022]],bakeTart:[[0,.864],[0,-.934]],
+  pourFizz:[[-.751,-.546],[.098,.214]],crushBerry:[[0,.696],[0,-.725]],
+  bindHerbs:[[-.808,.083],[.792,.083]],hangHerbs:[[.046,.821],[.046,-.713]],lightLavender:[[.839,.584],[0,.058]],
   setHive:[[0,-.941],[0,.543]],uncap:[[0,-.85],[0,.85]],pressSeeds:[[-.655,.049],[.655,.049]],
   drawOil:[[-.586,.175],[.518,.175]],tinBalm:[[-.824,-.11],[.126,.2]],bottleOil:[[.891,-.62],[.051,.109]],
   buffSign:[[-.931,0],[.931,0]],stringWick:[[0,.758],[0,-.782]],pourWax:[[-.932,-.493],[-.103,.201]],
@@ -81490,7 +81577,8 @@ const API_TRACK={
   strikeLight:[[.773,.716],[.013,.06]],rollSpice:[[0,.746],[0,-.745]],stampSpice:[[0,-.811],[0,.164]],
   bakeSpice:[[0,-.956],[0,.548]],pourTea:[[-.873,-.398],[-.075,.151]]
 };
-const API_ROTARY={spinHoney:[-.164,-.539,.602,1.56],stirBalm:[0,0,.485,1.02],
+const API_ROTARY={stirPeel:[0,0,.49,1.14],fluteTart:[0,0,.755,1],twistLemon:[0,0,.332,.87],
+  swirlMilk:[0,0,.422,.98],steepWax:[0,0,.497,.96],spinHoney:[-.164,-.539,.602,1.56],stirBalm:[0,0,.485,1.02],
   crushLeaf:[0,0,.414,.91],steep:[0,0,.473,1.08]};
 const SOLAR=[[-.574,-.375],[.524,-.403],[.005,.54]];
 const SUN_SPOTS=SOLAR.flatMap(([x,z])=>Array.from({length:7},(_,j)=>j?[x+.222*Math.cos(j*Math.PI/3),z+.222*Math.sin(j*Math.PI/3)]:[x,z]));
@@ -81518,7 +81606,7 @@ const GOODS={
   sugar:{name:'Sugar',icon:'sugar',price:31},
   bun:{name:'Sweet bun',icon:'bun',price:54},
   pie:{name:'Carrot pie',icon:'pie',price:37},
-  dumplings:{name:'Dumplings',icon:'dumplings',price:47},...FRUIT_GOODS,...MEADOW_GOODS,...freightGoods,...WOOD_GOODS,...BEND_GOODS,...API_GOODS
+  dumplings:{name:'Dumplings',icon:'dumplings',price:47},...FRUIT_GOODS,...MEADOW_GOODS,...freightGoods,...WOOD_GOODS,...BEND_GOODS,...SPRING_GOODS,...API_GOODS
 };
 // One graph drives the pantry, the book, the seed tray and station costs.
 // Only goods that can be sold on the open market belong in GOODS.
@@ -81529,7 +81617,7 @@ const RECIPES={bread:{flour:3},sugar:{beet:3},bun:{flour:3,sugar:1},
   caramel:{apple:1,sugar:1},jam:{puree:1,sugar:1},galette:{jam:1,flour:3},toffee:{apple:1,sugar:1},poached:{pear:2,juice:1},fruitLoaf:{flour:3,dried:1},...MEADOW_COST,...WOOD_COST,...BEND_COST,...API_COST};
 const CATALOG={
   ...Object.fromEntries(Object.entries(GOODS).map(([id,item])=>[id,{...item,
-    site:API_SITE[id]||WOOD_SITE[id]||BEND_SITE[id]||(Object.hasOwn(BUSHES,id)?'copse':id==='curl'?'sawmill':null)||(freight(id)?'ferry':BOARD.includes(id)?'bakery':MEADOW_SITES[id]||fruitStation(id)||({milk:'cow',egg:'coop',sugar:'kitchen',apple:'tree',pear:'pearTree',plum:'plumTree',wool:'sheep',flour:'mill'})[id]||'beds'),
+    site:SPRING_CROPS[id]||API_SITE[id]||WOOD_SITE[id]||BEND_SITE[id]||(Object.hasOwn(BUSHES,id)?'copse':id==='curl'?'sawmill':null)||(freight(id)?'ferry':BOARD.includes(id)?'bakery':MEADOW_SITES[id]||fruitStation(id)||({milk:'cow',egg:'coop',sugar:'kitchen',apple:'tree',pear:'pearTree',plum:'plumTree',wool:'sheep',flour:'mill'})[id]||'beds'),
     inputs:RECIPES[id]||(id==='flour'?{wheat:1}:{})}])),
   ...Object.fromEntries(Object.entries(BEND_PROJECTS).map(([id,r])=>[id,{name:r.name,site:'stoneRack',icon:r.icon,inputs:r.need}])),
   ration:{name:'Cow feed',site:'cow',inputs:{carrot:1,oats:1}},
@@ -81670,6 +81758,7 @@ function ingredients(id,n=1,source=null){
   return Object.fromEntries(Object.entries(CATALOG[id].inputs).map(([k,v])=>[k,v*n]));
 }
 function recipeLimit(f,id){
+  if(springCrop(id))return springYield(f,id);
   if(id==='sunSeed')return Number(!f.apiary.sunAt);
   if(id==='honey'||id==='wax')return apiHive(f)?f.apiary.frames.filter(v=>!v).length:0;
   if(rawBend(id))return f.bend.banks[id].loads;
@@ -81899,8 +81988,8 @@ function makeFarm(){
     turn:0,grind:0,wash:null,worker:null,bakery:null,crust:[],recipe:'bread',glaze:null,kitchen:null,
     tree:{picked:mask(APPLES.length),until:0},sheep:{trim:mask(FLEECE.length),until:0},
     glass:newGlass(),candy:null,sample:null,previousCrust:[],
-    shelf:null,drive:newDrive(),portions:{},book:null,orchard:newOrchard(),meadow:newMeadow(),pier:newPier(),wood:newWood(),bend:newBend(),apiary:newApiary(),
-    stats:{...Object.fromEntries(Object.keys({...FRUIT_GOODS,...MEADOW_GOODS,...WOOD_GOODS,...WOOD_COST,...BEND_GOODS,...API_GOODS,...freightGoods}).map(id=>[id,0])),orders:0,harvest:0,fruit:0,field:0,flour:0,wool:0,wash:0,bread:0,sugar:0,bun:0,pie:0,dumplings:0,
+    shelf:null,drive:newDrive(),portions:{},book:null,orchard:newOrchard(),meadow:newMeadow(),pier:newPier(),wood:newWood(),bend:newBend(),apiary:newApiary(),springs:newSprings(),
+    stats:{...Object.fromEntries(Object.keys({...FRUIT_GOODS,...MEADOW_GOODS,...WOOD_GOODS,...WOOD_COST,...BEND_GOODS,...SPRING_GOODS,...API_GOODS,...freightGoods}).map(id=>[id,0])),orders:0,harvest:0,fruit:0,field:0,flour:0,wool:0,wash:0,bread:0,sugar:0,bun:0,pie:0,dumplings:0,
       panes:0,mint:0,drops:0,gifts:0,actions:0}};
 }
 function advance(f,now,free){
@@ -81910,6 +81999,7 @@ function advance(f,now,free){
   if(f.wood.second&&advanceDrive(f,f.wood.second))resolved=true;
   if(forestGrowth(f))resolved=true;
   if(bendGrowth(f))resolved=true;
+  if(springGrowth(f))resolved=true;
   if(apiGrowth(f))resolved=true;
   if(refreshPasture(f))resolved=true;
   const dough=f.bakery;
@@ -81963,6 +82053,7 @@ function fieldTools(f,i){
   return out.length?out:['rest'];
 }
 function tasks(f,i){
+  if(springSite(i))return springTasks(f,i);
   if(apiarySite(i)||i==='signboard'&&f.apiary.buff)return apiTasks(f,i);
   if(bendSite(i)||i==='willow'&&f.bend.drink?.progress<1)return bendTasks(f,i);
   if(woodlandSite(i)||i==='wheel'&&f.wood.fork&&!f.wood.second||i==='willow'&&f.wood.tent||
@@ -82105,6 +82196,14 @@ function pantry(f){
   }
   if(f.apiary.buff)use('polish',1,'signboard','carvedSign');
   bins.lantern.packed=f.apiary.lamps.length;
+  for(const s of ['trellis','planter']){
+    const b=f.springs[s];
+    if(!b.trained)continue;
+    const bin=bins[b.crop];
+    bin.growing=springYield(f,b.crop,true);bin.ripe=springYield(f,b.crop);
+  }
+  for(const id of Object.keys(f.springs.fitted))bins[id].packed++;
+  bins.scentedCandle.packed=Number(f.springs.candle!==null);
   for(const id of Object.keys(f.bend.fitted))bins[id].packed++;
   for(const shelf of Object.values(f.bend.racks))for(const item of shelf)bins[item.id].packed++;
   if(f.bend.drink)bins.juice.packed++;
@@ -82151,6 +82250,7 @@ function plantingPlan(f,goal=f.pinned){
   const project=projectGoal(goal),w=f.glass,trade=project&&w.stage==='offer'&&w.route==='trade';
   const shipment=goalBox(f.pier,goal);
   const need=kitGoal(goal)?kitNeed(f,goal):shipment?freightNeed(shipment):feed?{wheat:CFG.FEED}:product&&!project?{[goal]:portions(f,goal)*woodOutput(goal)}:{};
+  if(goal==='gardenKit')roofDemand(f,need);
   if(goal==='tea'&&!f.orchard.tea.set){
     delete need.tea;
     for(const k of ['bread','jam'])if(!f.orchard.tea[k])need[k]=1;
@@ -82170,7 +82270,7 @@ function plantingPlan(f,goal=f.pinned){
     const buyers=orders.filter(q=>q.need[id]||id==='wheat'&&mill&&q.need.flour).map(q=>q.buyer);
     crops[id]={required,stock,field,ripe,unfinished,missing,buyers};
   }
-  const ready=shipment?shipment.stage==='arrived':goal==='glass'?w.stage!=='offer':goal==='candy'?displayed||f.candy?.stage==='candyDone':
+  const ready=goal==='gardenKit'&&f.springs.preview?roofReady(f):shipment?shipment.stage==='arrived':goal==='glass'?w.stage!=='offer':goal==='candy'?displayed||f.candy?.stage==='candyDone':
     Object.entries(need).every(([k,n])=>bins[k].free>=n);
   return {goal,orders,feed,bread,product,project,trade,loaves,onBoard,inKitchen,makeSugar,
     sugarUsed:used.sugar||0,need,keep,mill,flourUsed:used.flour||0,crops,plant,ready,tree};
@@ -82187,6 +82287,7 @@ function teaStep(f){
 function recipeStep(f,id,n=portions(f,id)){
   if(freight(id)&&goalBox(f.pier,id))return dockStep(f,goalBox(f.pier,id));
   if(kitGoal(id))return kitStep(f,id);
+  if(springCrop(id))return springStep(f,id);
   const api=apiStep(f,id,n);if(api)return api;
   const stone=bendStep(f,id,n);if(stone)return stone;
   const timber=nextTimber(f,id,n);if(timber)return timber;
@@ -83274,6 +83375,7 @@ function kitNeed(f,id){
   return need;
 }
 function kitStep(f,id){
+  if(id==='gardenKit'&&f.springs.preview)return roofStep(f);
   const w=f.bend;
   if(id==='hearthKit'&&w.oven)return ['bakery','Oven'];
   const needs=kitNeed(f,id),keys=Object.keys(needs);
@@ -83418,7 +83520,7 @@ function bendOrder(f,a){
         shelf.push(holdForKit(f,id));
       }else{
         const i=shelf.findLastIndex(v=>v.id===id);
-        if(i<0)return false;
+        if(i<0||kit==='gardenKit'&&roofCount(f,id)<=roofLocked(f.springs,id))return false;
         returnFromKit(f,shelf.splice(i,1)[0]);
       }
       break;
@@ -83610,6 +83712,263 @@ function moveBend(f,g,p,emit){
   if(q===1)finishBend(f,g,p,emit);
   return 1;
 }
+// The glassblower can be pursued from anywhere, even with a second
+// unrelated crate in use. Previewing a route never packs or spends goods.
+function roofBox(f){
+  const d=f.pier,k=f.springs.box;
+  if(liveBox(d).stage==='arrived'&&liveBox(d).id==='pane')return liveBox(d);
+  return d.boxes[k]?.id==='pane'?d.boxes[k]:
+    d.boxes[releasable(d,'pane')]||d.boxes.find(v=>v.id==='pane')||null;
+}
+function roofQuote(f,id='pane'){
+  const d=f.pier,b=id==='pane'?roofBox(f):null;
+  const n=Math.max(0,(kitNeed(f,'gardenKit')[id]||0)-f.stock[id]-pantry(f)[id].incoming);
+  return {id,n,price:n*SUPPLIERS[id].buy,rev:d.rev,release:b?.cargo.length?d.boxes.indexOf(b):null};
+}
+function roofDemand(f,need){
+  if(!need.pane||!f.springs.preview)return;
+  const b=roofBox(f),via=f.springs.route;
+  if(b?.stage==='arrived'||via!=='trade'||!roofQuote(f).n)return;
+  delete need.pane;
+  Object.assign(need,b?freightNeed(b):FREIGHT.pane.need);
+}
+function glazingStep(f,via=f.springs.route){
+  const d=f.pier,b=roofBox(f),n=kitNeed(f,'gardenKit').pane||0;
+  if(b?.stage==='arrived')return ['ferry','Unpack',d.active,'box'];
+  if(n<=f.stock.pane)return ['glasshouse','Fit glass'];
+  if(batchActive(f.bend.jobs.glassworks)&&f.bend.jobs.glassworks.id==='pane'&&n<=f.stock.pane+f.bend.jobs.glassworks.n)
+    return ['glassworks','Finish glass','pane','bend'];
+  if(via==='make'){
+    if(!bendOpen(f,'glassworks'))return ['glassworks','Glassworks','pane','bend'];
+    return recipeStep(f,'pane',n-f.stock.pane);
+  }
+  if(via!=='trade')return ['glasshouse','Choose glass','pane','roof'];
+  // Finish the food before pointing at the dock. A single loose loaf
+  // should not hide a missing grind behind a trip to a half-full crate.
+  const need=b?freightNeed(b):FREIGHT.pane.need;
+  for(const id of ['bread','rug']){
+    const gap=(need[id]||0)-f.stock[id];
+    if(gap>0)return recipeStep(f,id,gap);
+  }
+  if(!builtDock(d,'landing'))return ['landing','Lay boards'];
+  if(!b)return ['ferry','Use a crate','pane','offers'];
+  return dockStep(f,b);
+}
+function roofStep(f){
+  const w=f.springs,id=roofPart(w.set);
+  if(roofReady(f))return ['trellis','Lemons'];
+  if(!w.preview)return ['glasshouse','Try the roof'];
+  if(roofCanFit(f,id))return ['glasshouse',['Fit frame','Fit frame','Fit glass','Fit glass','Wipe glass','Turn spout'][w.set]];
+  if(id==='woodFrame')return recipeStep(f,id,kitNeed(f,'gardenKit')[id]);
+  return glazingStep(f);
+}
+function springStep(f,id){
+  const s=SPRING_CROPS[id],bed=f.springs[s];
+  if(!roofReady(f))return roofStep(f);
+  return [s,!bed.crop?'Plant '+GOODS[id].name:!bed.trained?s==='trellis'?'Train branch':'Set plants':
+    bed.until&&bed.crop===id?'Ripening':bed.crop!==id&&bed.until?'Replant':'Pick '+GOODS[bed.crop].name,id,'crop'];
+}
+function springOrder(f,a){
+  const w=f.springs,d=f.pier,id=a.id;
+  switch(a.type){
+    case 'roofPreview':
+      if(w.set||w.roof.progress)return false;
+      w.preview=!w.preview;break;
+    case 'roofRoute':{
+      if(roofReady(f)||!['build','make','trade'].includes(id))return false;
+      w.preview=true;
+      if(id!=='build')w.route=id;
+      if(id==='trade'){
+        let b=roofBox(f);
+        if(!b){
+          // An occupied crate is never reassigned here. Switching a
+          // loaded route is the ferry's own explicit confirmation.
+          const j=liveBox(d).id===null?d.active:d.boxes.findIndex(x=>x.id===null);
+          if(j>=0){b=d.boxes[j];b.id='pane';d.rev++;}
+        }
+        w.box=b?d.boxes.indexOf(b):null;
+        f.recipe='bread';
+      }
+      f.pinned='gardenKit';break;
+    }
+    case 'roofBuy':{
+      if(!['woodFrame','pane'].includes(id)||a.confirm!==true||roofReady(f))return false;
+      const offer=roofQuote(f,id);
+      if(!offer.n||a.n!==offer.n||a.rev!==offer.rev||a.release!==offer.release)return false;
+      if(!pay(f,offer.price))return false;
+      if(offer.release!==null)clearFreight(f,offer.release);
+      f.stock[id]+=offer.n;
+      if(id==='woodFrame')for(let j=0;j<a.n;j++)f.wood.styles.woodFrame.push({grain:'ash',lines:[]});
+      if(id==='pane'){w.route='buy';w.box=null;}
+      w.preview=true;d.rev++;f.pinned='gardenKit';break;
+    }
+    case 'springPlant':{
+      const b=w.planter;
+      if(!roofReady(f)||!['strawberry','herbs'].includes(id)||b.crop===id||b.progress||b.trained&&!b.until)return false;
+      b.crop=id;b.trained=false;b.taken.fill(0);break;
+    }
+    case 'springFit':
+      if(!roofReady(f)||!['coil','pot'].includes(id)||!f.stock[id]||w.fitted[id]||a.confirm!==true)return false;
+      w.fitted[id]=holdForKit(f,id).style;
+      if(id==='coil')for(const b of [w.planter,w.trellis])if(b.until)b.until=f.now+(b.until-f.now)/CFG.COIL_SPEED;
+      break;
+    case 'springLight':
+      if(!roofReady(f)||w.candle!==null||!f.stock.scentedCandle)return false;
+      w.candle=f.apiary.styles.scentedCandle.at(-1)??0;
+      takeIngredients(f,{scentedCandle:1});break;
+    case 'springTake':
+      if(w.candle===null)return false;
+      f.stock.scentedCandle++;f.apiary.styles.scentedCandle.push(w.candle);w.candle=null;break;
+    default:return false;
+  }
+  w.rev++;return true;
+}
+const springSize=(f,s)=>s==='trellis'||f.springs.fitted.pot?3:2;
+function springYield(f,id,growing=false){
+  const s=SPRING_CROPS[id],b=f.springs[s];
+  return b.crop===id&&b.trained&&(growing||!b.until)?springSize(f,s)-sum(b.taken):0;
+}
+function springGrowth(f){
+  let change=false;
+  for(const b of [f.springs.trellis,f.springs.planter]){
+    if(b.until&&b.until<=f.now){b.until=0;change=true;}
+  }
+  if(change)f.springs.rev++;
+  return change;
+}
+const springBusy=(f,s)=>s==='glasshouse'?f.springs.roof:f.springs[s];
+function springTasks(f,s){
+  const w=f.springs;
+  if(s==='glasshouse')return [roofReady(f)?'houseReady':!w.preview||!roofCanFit(f,roofPart(w.set))?'roofPlan':ROOF_STEPS[w.set]];
+  if(!roofReady(f))return ['roofPlan'];
+  const b=w[s];
+  return [!b.crop?'potPlan':!b.trained?s==='trellis'?'guideBranch':'bedPlant':b.until?'springRest':
+    b.crop==='lemon'?'snipLemon':b.crop==='herbs'?'snipHerbs':'snipBerry'];
+}
+const snipping=t=>['snipLemon','snipBerry','snipHerbs'].includes(t);
+const springBranch=u=>[-.55+1.151*u+.168*Math.sin(TAU*u),.69-1.544*u];
+const springSpout=u=>[.866*Math.sin((u-.5)*1.944),-.714+.866*Math.cos((u-.5)*1.944)];
+function springLine(f,s,t,j){
+  if(t==='seatFrame'||t==='seatPane'){
+    const x=(f.springs.set%2?.484:-.484);
+    return [[x,1.023],[x,-.154]];
+  }
+  if(t==='bedPlant')return [[-.765,.036],[.766,.036]];
+  const p=(s==='trellis'?SPRING_FRUIT:SPRING_ROW)[j];
+  return [p,[.48*p[0],.948]];
+}
+function springPath(f,s,t){
+  if(!own(SPRING_HEIGHT,t))return null;
+  const b=springBusy(f,s);
+  if(t==='wipeGlass'){
+    const path=[];
+    for(const z of [-.498,0,.498]){
+      const left=GLASS_MIST.filter((p,i)=>!b.mist[i]&&Math.abs(z-p[1])<=.242);
+      if(left.length){
+        const edge=[[-.88,z],[.88,z]];
+        if(path.length%4)edge.reverse();
+        path.push(...edge);
+      }
+    }
+    return path;
+  }
+  if(t==='warmFlow'||t==='guideBranch')return list(23,i=>(t==='warmFlow'?springSpout:springBranch)(mix(b.progress,1,i/22)));
+  const j=snipping(t)?b.grab<0?b.taken.indexOf(0):b.grab:0;
+  const [a,d]=springLine(f,s,t,j);
+  return [between(a,d,b.progress),between(a,d,1.055)];
+}
+function holdSpring(f,s,t,p,g){
+  const b=springBusy(f,s);
+  g.batch=b;g.rev=f.springs.rev;g.start=b.progress;
+  if(t==='wipeGlass')return Math.abs(p[0])<1.38&&Math.abs(p[1])<1.38;
+  if(snipping(t)&&b.grab<0){
+    g.grab=nearest(s==='trellis'?SPRING_FRUIT:SPRING_ROW,p,i=>i<springSize(f,s)&&!b.taken[i],.452);
+    return g.grab>=0;
+  }
+  if(snipping(t))g.grab=b.grab;
+  return dist(p,springPath(f,s,t)[0])<(t==='seatFrame'||t==='seatPane'?.651:.499);
+}
+function moveSpring(f,g,p,emit){
+  const s=g.site,t=g.tool,b=g.batch,w=f.springs,prev=b.progress;
+  if(g.rev!==w.rev||springBusy(f,s)!==b)return 0;
+  let q=prev;
+  if(t==='wipeGlass'){
+    const length=dist(g.p,p),n=clamp(Math.ceil(length/.05),1,66);
+    for(let i=1;i<=n;i++){
+      const v=between(g.p,p,i/n);
+      GLASS_MIST.forEach(([x,z],k)=>{
+        if(!b.mist[k]&&Math.hypot((v[0]-x)/.36,(v[1]-z)/.326)<1)b.mist[k]=1;
+      });
+    }
+    b.p=p.map(v=>clamp(v,-1.28,1.28));
+    q=clamp(sum(b.mist)/68);
+  }else if(t==='warmFlow'||t==='guideBranch'){
+    const at=t==='warmFlow'?springSpout:springBranch,from=at(g.start);
+    const v=p.map((x,j)=>from[j]+x-g.p0[j]);
+    const u=t==='warmFlow'?clamp(.5+Math.atan2(v[0],v[1]+.714)/1.944):clamp((.69-v[1])/1.544);
+    if(dist(v,at(u))<.41)q=Math.max(prev,u);
+    if(q>.938)q=1;
+  }else{
+    const [a,c]=springLine(f,s,t,g.grab),x=c[0]-a[0],z=c[1]-a[1],l=x*x+z*z;
+    const dx=p[0]-g.p0[0],dz=p[1]-g.p0[1];
+    if(Math.abs(dx*z-dz*x)<.59*Math.sqrt(l))q=Math.max(prev,clamp(g.start+(dx*x+dz*z)/l));
+    if(q>(snipping(t)?.823:.936))q=1;
+  }
+  g.length+=dist(g.p,p);g.p=p.slice();g.started=true;
+  if(q===prev)return 0;
+  if(s==='glasshouse'&&roofPart(w.set)){
+    const id=roofPart(w.set);
+    if(!roofCanFit(f,id))return 0;
+    if(roofCount(f,id)===roofPlaced(w,id)){
+      f.bend.racks.gardenKit.push(holdForKit(f,id));f.bend.rev++;
+    }
+  }
+  if(!g.changed++){f.stats.actions++;f.begun=true;}
+  if(snipping(t))b.grab=g.grab;
+  b.progress=q;
+  if(q<1)return 1;
+  g.done=true;w.rev++;b.progress=0;
+  if(s==='glasshouse'){
+    w.set++;
+    if(t==='wipeGlass')w.roof.mist.fill(1);
+    if(roofReady(f)&&f.pinned==='gardenKit')f.pinned=null;
+  }else if(!b.trained)b.trained=true;
+  else{
+    const id=b.crop;
+    b.taken[g.grab]=1;b.grab=-1;
+    f.stock[id]++;f.stats[id]++;
+    if(f.pinned===id)f.pinned=null;
+    if(sum(b.taken)===springSize(f,s)){
+      b.taken.fill(0);b.until=f.now+(s==='trellis'?CFG.CITRUS_MS:CFG.FLOWER_BED_MS)/(w.fitted.coil?CFG.COIL_SPEED:1);
+    }
+    emit('loaf',p,1,id);return 1;
+  }
+  emit('finish',p,0,t);return 1;
+}
+function validSprings(f,integer,validMask){
+  const w=f.springs,ongoing=b=>b&&unit(b.progress)&&b.progress<1;
+  if(!w||!integer(w.rev)||!integer(w.set)||w.set>6||typeof w.preview!=='boolean'||!ongoing(w.roof)||
+      ![null,'buy','trade','make'].includes(w.route)||w.box!==null&&(!integer(w.box)||!f.pier.boxes[w.box])||
+      !validMask(w.roof.mist,77)||!point2(w.roof.p,1.28)||!w.fitted||typeof w.fitted!=='object'||
+      ![null,0,1,2].includes(w.candle)||!Object.keys(SPRING_GOODS).every(k=>integer(f.stats[k])))return false;
+  if((w.set||w.roof.progress)&&!w.preview||roofReady(f)&&w.roof.progress||
+     !roofReady(f)&&(w.candle!==null||Object.keys(w.fitted).length))return false;
+  for(const id of ['woodFrame','pane'])if(roofCount(f,id)<roofLocked(w,id))return false;
+  const fog=sum(w.roof.mist);
+  if(w.set<4&&fog||w.set===4&&w.roof.progress!==fog/68||w.set>4&&fog!==77)return false;
+  for(const s of ['trellis','planter']){
+    const b=w[s],size=springSize(f,s);
+    if(!ongoing(b)||typeof b.trained!=='boolean'||!validMask(b.taken,3)||sum(b.taken)>=size||
+       b.taken.slice(size).some(Boolean)||!(b.until===0||Number.isFinite(b.until)&&b.until>f.now)||
+       b.until&&sum(b.taken)||(!b.trained||b.until)&&b.grab!==-1||
+       b.grab!==-1&&(!integer(b.grab)||b.grab>=size||b.taken[b.grab]||!b.progress)||
+       b.trained&&b.progress&&b.grab===-1||!b.trained&&sum(b.taken))return false;
+    if(s==='trellis'?b.crop!=='lemon':![null,'herbs','strawberry'].includes(b.crop))return false;
+    if(!roofReady(f)&&(b.trained||b.progress||b.until||s==='planter'&&b.crop!==null)||
+       !b.crop&&(b.trained||b.progress||b.until))return false;
+  }
+  return true;
+}
 function apiGrowth(f){
   const w=f.apiary;
   let changed=false;
@@ -83660,7 +84019,7 @@ function apiSold(f,id,n){
 function newBeeJob(f,id,n,trial){
   const w=f.apiary,source=API_COST[id]?.honey?'honey':id==='lantern'?'candle':null;
   const slot=trial?1:w.frames.findIndex(v=>!v);
-  const variants=source&&!trial?Array.from({length:n},(_,i)=>w.styles[source].at(i-n)??0):Array(n).fill(id==='candle'||id==='lantern'?w.mould:w.row);
+  const variants=source&&!trial?Array.from({length:n},(_,i)=>w.styles[source].at(i-n)??0):Array(n).fill(id==='candle'||id==='scentedCandle'||id==='lantern'?w.mould:w.row);
   const b={id,n,trial,stage:API_STEPS[id][0],progress:0,angle:0,p:[0,0],variants,
     slot:id==='honey'?slot:0,hits:id==='sunSeed'?mask(SUN_SPOTS.length):[],trail:[]};
   if(!trial&&!rawApi(id)){
@@ -83854,6 +84213,9 @@ function moveApi(f,g,p,emit){
 function act(f,a){
   const result={type:a.type};
   switch(a.type){
+    case 'roofPreview':case 'roofRoute':case 'roofBuy':case 'springPlant':case 'springFit':case 'springLight':case 'springTake':
+      if(!springOrder(f,a))return null;
+      break;
     case 'hiveBuild':case 'apiRow':case 'apiMould':case 'pickJar':case 'apiPick':
     case 'apiStart':case 'apiKeep':case 'apiReturn':case 'hangLamp':case 'liftLamp':
     case 'buffBoard':case 'returnBalm':
@@ -84275,6 +84637,8 @@ function startStroke(f,site,tool,p){
   if(tool==='sow'&&(!b.crop||(!sum(b.seeds)&&!f.unlockAll&&f.coins<CROPS[b.crop].seed)))return null;
   const g={site,tool,p0:p.slice(),p:p.slice(),changed:0,grab:-1,pull:0,done:false,length:0,
     crop:b?.crop,cycle:b?.cycle,started:false};
+  if(own(SPRING_HEIGHT,tool))return holdSpring(f,site,tool,p,g)?g:null;
+  if(springSite(site))return null;
   if(own(API_HEIGHT,tool))return holdApi(f,site,tool,p,g)?g:null;
   if(apiarySite(site))return null;
   if(own(BEND_HEIGHT,tool))return holdBend(f,site,tool,p,g)?g:null;
@@ -84712,6 +85076,7 @@ function moveStroke(f,g,p,emit=()=>{},pour=false){
   const travel=dist(a,p);
   if(!g.started&&travel<CFG.DRAG&&!(pour&&t==='water'))return 0;
   if(!tasks(f,g.site).includes(t)&&!((t==='score'&&g.cut||(t==='crimp'||t==='pleat')&&g.changed)&&f.bakery?.stage==='load'&&!f.bakery.peel))return 0;
+  if(own(SPRING_HEIGHT,t))return moveSpring(f,g,p,emit);
   if(own(API_HEIGHT,t))return moveApi(f,g,p,emit);
   if(own(BEND_HEIGHT,t))return moveBend(f,g,p,emit);
   if(own(WOOD_HEIGHT,t))return moveWood(f,g,p,emit);
@@ -84784,6 +85149,7 @@ function tillLines(f,b){
   return [...new Set(levels)].map(z=>[[-.914,z],[.914,z]]);
 }
 function nextPath(f,site,t){
+  if(springSite(site))return springPath(f,site,t);
   if(apiarySite(site)||own(API_HEIGHT,t))return apiPath(f,site,t);
   if(bendSite(site)||own(BEND_HEIGHT,t))return bendPath(f,site,t);
   if(woodlandSite(site)||own(WOOD_HEIGHT,t)||t==='liftPaused')return woodPath(f,site,t);
@@ -85097,6 +85463,7 @@ function validBend(f,integer,validMask){
      ![w.learnt,w.flute,w.nozzle,w.oven].every(v=>typeof v==='boolean')||w.nozzle&&!f.upgrades.can||
      w.flute&&!w.learnt||w.lesson!==null&&(!ongoing(w.lesson)||!Number.isFinite(w.lesson.angle)||w.learnt||w.jobs.pottery)||
      w.drink!==null&&(!w.fitted.jug||!unit(w.drink?.progress)||w.drink.progress<1&&(f.wood.tent||f.pier.place)))return false;
+  if(f.springs?.fitted&&Object.entries(f.springs.fitted).some(([id,v])=>!['pot','coil'].includes(id)||!style(id,v)))return false;
   if(Object.keys(w.jobs).some(k=>!own(BEND_MENU,k))||Object.keys(w.racks).some(k=>!kitGoal(k))||
      Object.entries(w.fitted).some(([k,v])=>!own(BEND_MOUNT,k)||k==='nozzle'||!style(k,v))||
      Object.entries(w.forms).some(([k,v])=>!throwing(k)||!style(k,v)))return false;
@@ -85196,7 +85563,7 @@ function validDrive(f,integer,d=f.drive){
 function reloadFarm(raw){
   if(!raw||typeof raw!=='object')return null;
   const f=clone(raw),integer=x=>Number.isSafeInteger(x)&&x>=0;
-  for(const k of Object.keys({...RECIPES,...FRUIT_GOODS,...MEADOW_GOODS,...WOOD_GOODS,...BEND_GOODS,...API_GOODS,...freightGoods})){
+  for(const k of Object.keys({...RECIPES,...FRUIT_GOODS,...MEADOW_GOODS,...WOOD_GOODS,...BEND_GOODS,...SPRING_GOODS,...API_GOODS,...freightGoods})){
     if(f.stock&&typeof f.stock==='object'&&f.stock[k]===undefined)f.stock[k]=0;
     if(f.stats&&typeof f.stats==='object'&&f.stats[k]===undefined)f.stats[k]=0;
   }
@@ -85208,6 +85575,14 @@ function reloadFarm(raw){
   if(f.wood===undefined)f.wood=newWood();
   if(f.bend===undefined)f.bend=newBend();
   if(f.apiary===undefined)f.apiary=newApiary();
+  if(f.springs===undefined){
+    f.springs=newSprings();
+    if(!f.apiary?.jobs||!f.apiary.choice||!f.apiary.styles)return null;
+    for(const s of Object.keys(API_MENU).filter(springShop)){
+      f.apiary.jobs[s]=null;f.apiary.choice[s]=API_MENU[s][0];
+    }
+    for(const k of ['lemonade','scentedCandle'])f.apiary.styles[k]=[];
+  }
   if(f.orchard===undefined)f.orchard=newOrchard();
   if(f.meadow===undefined)f.meadow=newMeadow();
   if(f.pier===undefined){f.pier=newPier();f.pier.firstCut=clone(f.crust||[]);}
@@ -85248,6 +85623,7 @@ function reloadFarm(raw){
   if(f.shelf!==null&&(!canPark(f.shelf)||!validBatch({...f,bakery:f.shelf})))return null;
   if(f.book!==null&&(!f.book||!productGoal(f.book.id)||!productGoal(f.book.root)||!['from','uses'].includes(f.book.view)))return null;
   if(!validOrchard(f,integer,validMask)||!validMeadow(f,integer,validMask)||!validDrive(f,integer)||!validDock(f,integer)||!validWood(f,integer,validMask)||!validBend(f,integer,validMask))return null;
+  if(!validSprings(f,integer,validMask))return null;
   if(f.kitchen!==null){
     const k=f.kitchen;
     if(!k||!numberAllowed(f,'sugar',k.n)||!['grate','pressJuice','scrape','sugarDone'].includes(k.stage)||!unit(k.progress)||
@@ -85787,8 +86163,8 @@ const SFX=(()=>{
     }catch(e){ac?.close?.().catch(()=>{});ac=null;log('sound','audio.unavailable',String(e));}
   }
   function ambience(site,well=false){
-    inside=site==='mill'||site==='bakery'||site==='kitchen'||site==='candy'||site==='copper';
-    flow=well||['sawmill','woodland','quarry','shallows'].includes(site)||dockSite(site)||site==='pier'||['wash','farm','wheel','slope','bank','valley','press','meadow','dairy','cow','bench'].includes(site);
+    inside=site==='lemonKitchen'||site==='mill'||site==='bakery'||site==='kitchen'||site==='candy'||site==='copper';
+    flow=well||springSite(site)||['springs','milkBar','sawmill','woodland','quarry','shallows'].includes(site)||dockSite(site)||site==='pier'||['wash','farm','wheel','slope','bank','valley','press','meadow','dairy','cow','bench'].includes(site);
     if(site!=='mill'&&meal)smooth(meal.amp,0,.019);
     levels();
   }
@@ -87016,7 +87392,7 @@ const FarmAim=(()=>{
   };
   const rest=t=>(home[t]||home.till).slice();
   const hotRoll=t=>['rollGlass','rollTile','uncap','buffSign','rollSpice'].includes(t);
-  const apiSweep=t=>t==='rubSeeds'||t==='drizzle';
+  const apiSweep=t=>t==='wipeGlass'||t==='rubSeeds'||t==='drizzle';
   const relative=(f,i,t)=>apiSweep(t)||hotRoll(t)||spreading(t)||t==='till'||t==='water'||t==='waterMint'||t==='scrub'||t==='shear'||t==='scrape'||t==='sprinkle'||
     (t==='harvest'&&['wheat','oats'].includes(f.beds[i]?.crop));
 
@@ -87046,11 +87422,11 @@ const FarmAim=(()=>{
     function sync(f,i,t){
       if(!relative(f,i,t)){current=null;return null;}
       if(current?.site!==i||current.tool!==t||current.cycle!==f.beds[i]?.cycle){
-        const height=Object.hasOwn(API_HEIGHT,t)?API_HEIGHT[t]:hotRoll(t)?BEND_HEIGHT[t]:spreading(t)?(FRUIT_SURFACE[t]??MEADOW_HEIGHT[t]):typeof i==='number'?.028:i==='sheep'?-.123:t==='sprinkle'?.467:t==='scrape'?.106:t==='waterMint'?.26:.13;
+        const height=t==='wipeGlass'?SPRING_HEIGHT[t]:Object.hasOwn(API_HEIGHT,t)?API_HEIGHT[t]:hotRoll(t)?BEND_HEIGHT[t]:spreading(t)?(FRUIT_SURFACE[t]??MEADOW_HEIGHT[t]):typeof i==='number'?.028:i==='sheep'?-.123:t==='sprinkle'?.467:t==='scrape'?.106:t==='waterMint'?.26:.13;
         const limit=apiSweep(t)||hotRoll(t)?.98:spreading(t)?.971:t==='scrub'?1.24:t==='shear'?1.29:t==='sprinkle'?.911:t==='scrape'?1.01:t==='waterMint'?.732:CFG.D/2-.046;
         const gain=hotRoll(t)||spreading(t)||['scrub','water','waterMint','scrape','sprinkle'].includes(t)?CFG.CARE_GAIN:CFG.AIM_GAIN;
         const batch=spreading(t)?FRUIT_SURFACE[t]?orchardJob(f,i):meadowJob(f,i):null;
-        const saved=apiSweep(t)?(apiBusy(f,i)?.progress?apiBusy(f,i).p:nextPath(f,i,t)[0]):
+        const saved=t==='wipeGlass'?f.springs.roof.p:apiSweep(t)?(apiBusy(f,i)?.progress?apiBusy(f,i).p:nextPath(f,i,t)[0]):
           Object.hasOwn(API_HEIGHT,t)?nextPath(f,i,t)[0]:hotRoll(t)?between(...BEND_TRACK[t],bendBusy(f,i)?.progress||0):batch?.progress?batch.p:t==='scrape'?f.kitchen?.spoon:t==='sprinkle'?f.bakery?.dust.at(-1):null;
         current={site:i,tool:t,cycle:f.beds[i]?.cycle,p:saved?.slice()||rest(t),height,limit,gain};
       }
@@ -88027,7 +88403,7 @@ const FarmWorld=(()=>{
       const s=i%2?-1:1;
       const x=i<26?s*wood.rand(6.65,11.38):wood.rand(-11,11);
       const z=i<26?wood.rand(-9,9):wood.rand(-15,-10)-(Math.abs(x)<5.9?3.7:0);
-      if(x>5.33&&z> -10.52&&z<13.74||x< -5.42&&z> -13.6&&z<6.357||Math.abs(x)<2.33&&z> -16||Math.abs(z-river(x))<1.38||Valley.path(x,z)>.056)continue;
+      if(x> -11.8&&x< -2.11&&z< -12.664||x>5.33&&z> -10.52&&z<13.74||x< -5.42&&z> -13.6&&z<6.357||Math.abs(x)<2.33&&z> -16||Math.abs(z-river(x))<1.38||Valley.path(x,z)>.056)continue;
       const h=wood.rand(2,5.69),size=h*wood.rand(.51,.68);
       wood.bar([x,-.31,z],[x+.13,h,z+.06],.183,'886246',.072,7);
       const tint=wood.any(['7e985c','ccbd63','859d56','6e8e59','ced68e','92ab6f']);
@@ -88087,16 +88463,17 @@ const Valley=(()=>{
   const plots={
     farm:[0,0,.4],bank:[-.2,.17,-10.87],slope:[-8.04,.39,-3.72],
     meadow:[8.7,.1,-2.61],pier:[5.6,0,9.8],apiary:[-13.06,.92,-9.6],
-    springs:[-6.76,.36,-18.54],woodland:[-3.9,.26,17.45],quarry:[13,.4,15.51]
+    springs:[-6.43,.68,-18.54],woodland:[-3.9,.26,17.45],quarry:[13,.4,15.51]
   };
   const sites={press:[-8.834,1.02,-5.328],dryer:[-7.45,.939,-1.152],
     grove:[-3.84,-.154,-1.58],pearTree:[-11.118,.844,-3.382],plumTree:[-10.585,.86,.354],
     copper:[-2.148,.707,-10.617],tea:[-1.144,.65,-13.262]};
   const cam={
     valley:[1.54,44.5,28.17,1.035,60.4,1.54,0.8,28.1,51,0],
+    springs:[-6.3,12.27,-8.836,.912,57.65,-6.3,-17.8,11,21,0],
     apiary:[-13.06,13.4,1.52,0.855,58.4,-13.06,-9.6,11.1,22.4,0],
     quarry:[12.54,14.4,26.83,0.904,60,12.54,15.51,12,24,0],
-    slope:[-7.892,13.23,6.267,.915,62.4,-7.892,-3.644,11,26,0],
+    slope:[-7.892,13.23,6.267,.863,62.4,-7.892,-3.644,11,26,0],
     bank:[.649,10.881,-3.172,.901,60.03,.649,-11.23,10,21,0],
     pier:[4.14,15.38,22.94,.894,61,4.14,10.5,13,26,0],
     woodland:[-3.68,13.85,27.7,.904,60,-3.68,17.45,12,23,0],
@@ -88127,6 +88504,8 @@ const Valley=(()=>{
     [-11.711,-10.548,-14.296,-10.377],[-14.296,-10.377,-14.234,-7.413],[-14.234,-7.413,-11.39,-7.379],
     [-14.296,-10.377,-15.58,-10.192],[-11.711,-10.548,-11.401,-12.201],
     [-11.401,-12.201,-10.447,-14.887],[-10.447,-14.887,-7.441,-17.811],
+    [-7.441,-17.811,-6.411,-16.31],[-6.411,-16.31,-6.94,-13.303],[-6.94,-13.303,-6.89,-9.35],
+    [-6.411,-16.31,-3.762,-15.88],[-3.762,-15.88,-2.639,-15.18],
     [-10.05,-4.615,-10.188,-1.132],[-10.188,-1.132,-9.42,.97],
     [-6.41,.295,-4.735,-1.105],[-7,3.46,-6.17,6.84],[-6.17,6.84,-.541,9.66]
   ];
@@ -88168,8 +88547,9 @@ const Valley=(()=>{
     const towpath=clamp(2.4-Math.abs(z-18.228))*clamp(11.84-x)*clamp(x-5.67);
     const bend=clamp(x-6.137)*clamp(18.86-x)*clamp(z-9.16)*clamp(22.5-z);
     const hill=clamp((-x-7.9)*.618)*clamp((x+18.74)*.72)*clamp((-z-4.067)*.666)*clamp((z+14.443)*.794);
-    return .81*hill+(1-hill)*(1-Math.max(woodYard,towpath,bend))*(terrace*(.298+upper*.72)+far*(ridge+peak*(3.28+3.1*ridge))+
-      .176*clamp((Math.abs(x)-5.46)*.513)*Math.cos(.72*z)*Math.sin(1.364*x))*(1-landing);
+    const garden=clamp((-z-14.29)*.535)*clamp((z+23.95)*.77)*clamp((x+11.89)*.48)*clamp((-x-1.383)*.69);
+    return .91*garden+(1-garden)*(.81*hill+(1-hill)*(1-Math.max(woodYard,towpath,bend))*(terrace*(.298+upper*.72)+far*(ridge+peak*(3.28+3.1*ridge))+
+      .176*clamp((Math.abs(x)-5.46)*.513)*Math.cos(.72*z)*Math.sin(1.364*x))*(1-landing));
   }
   function foundations(parent){
     const k=workshop(parent,8821),{stone,wood,oak,trim,body,leaves}=k;
@@ -88281,7 +88661,7 @@ const Valley=(()=>{
     const clearings=Object.values(plots);
     for(let i=0;i<count;i++){
       const x=86*r()-43,z=64*r()-47;
-      if(x< -8.13&&x> -18.23&&z< -4.13&&z> -14.4||z>9.02&&z<22.63&&x>7.23&&x<18.99||z>10.9&&z<23.51&&x>-9.206&&x<2.427||z>6.04&&z<15.68&&x>-.48&&x<10.015||z>-.8&&x>quay(z)-.436&&x<quay(z)+reach(z)+.563||
+      if(x> -11.95&&x< -2.04&&z< -13.1&&z> -22.46||x< -8.13&&x> -18.23&&z< -4.13&&z> -14.4||z>9.02&&z<22.63&&x>7.23&&x<18.99||z>10.9&&z<23.51&&x>-9.206&&x<2.427||z>6.04&&z<15.68&&x>-.48&&x<10.015||z>-.8&&x>quay(z)-.436&&x<quay(z)+reach(z)+.563||
          Math.abs(x)<12.862&&z<9.753&&z>-15.72||path(x,z)>.061||Math.abs(z-river(x))<1.484||
           clearings.some(([u,,v])=>(x-u)**2+(z-v)**2<6.45))continue;
       const y=rise(x,z)-.23,s=.474+1.019*r(),h=.492+1.47*s,a=2*Math.PI*r();
@@ -89336,13 +89716,15 @@ const MillWork=(()=>{
       const stacks=instances(parent,[['bag',tied,places.length],['twine',knot,places.length]],cloth);
       stacks.set.get('twine').material=matte;
       let state='';
-      return (count,moving)=>{
-        const key=count+'|'+moving.join('/');
+      return (count,moving,mark=false)=>{
+        const key=count+'|'+moving.join('/')+'|'+mark;
         if(key===state)return;
         state=key;stacks.clear();
         for(let i=0;i<Math.min(count,places.length);i++){
           if(moving.includes(i))continue;
-          const [x,y,z]=places[i],s=sackSize(i),yaw=.34*Math.sin(i*3.86)+.064;
+          const [u,y,v]=places[i],s=sackSize(i),yaw=.34*Math.sin(i*3.86)+.064;
+          const separate=mark&&i===Math.min(count,places.length)-1;
+          const x=u+(separate?.225:0),z=v-(separate?.187:0);
           stacks.add('bag',[x,y,z],[s,s*1.13,s],[0,yaw,0]);
           stacks.add('twine',[x,y+.725*s*1.13,z],[s,s*1.13,s],[0,yaw,0]);
         }
@@ -89583,7 +89965,7 @@ const MillWork=(()=>{
         top=floor+current.pose(fill,0,time,flow)*current.o.scale.y;
       }
       const visible=Math.min(f.stock.flour,places.length)-slots.length;
-      shelf(f.stock.flour,slots);drop.show(time,top,reduced,true,current.o.visible?current.o.position.z:centre);
+      shelf(f.stock.flour,slots,f.pinned==='gardenKit'&&f.springs.route==='trade');drop.show(time,top,reduced,true,current.o.visible?current.o.position.z:centre);
       a.work={sacks:visible,inTransit:slots.length,fill:current.o.visible?fill:0,flow};
     };
   }
@@ -92948,7 +93330,7 @@ const MeadowKit=(()=>{
         Math.abs(pos[0]-spots[here][0])>1.92;
       if(structure)structure(f.meadow.build[price].progress,detail);
       const close=detail&&!bench;
-      stand.visible=!close;
+      stand.visible=!close&&!(here==='milkBar'&&site==='dairy');
       if(!close){
         near.visible=false;
         if(key){discard(near);key='';render=null;prev=null;}
@@ -94408,6 +94790,7 @@ const Pier=(()=>{
       const {wood,body,shiny,trim}=k;
       switch(id){
         case 'fruitLoaf':case 'bread':loaf(k,v.cuts,id==='fruitLoaf');break;
+        case 'lemonTart':case 'lemonade':case 'yogurt':Citrus.dish(k,id);break;
         case 'carrot':
           for(let i=-1;i<2;i++){
             const z=.106*i;
@@ -97440,7 +97823,7 @@ const Apiary=(()=>{
   }
   function clearing(parent){
     const k=FarmWorld.workshop(parent,7772),{stone,oak:wood,body,leaves}=k;
-    // A real footbridge. There is no hit target on the far bank yet.
+    // The same footbridge is seen from the spring and the hive.
     const a=[-11.54,.61,-11.78],b=[-10.344,.021,-15.08],yaw=Math.atan2(a[0]-b[0],a[2]-b[2]);
     for(let j=0;j<=18;j++){
       const q=j/18,p=mix3(a,b,q);
@@ -97684,7 +98067,7 @@ const Apiary=(()=>{
     function close(){
       if(!draw)return;
       const materials=new Set();
-      detail.traverse(o=>{if(o.userData.apiOwned)materials.add(o.material);});
+      detail.traverse(o=>{o.userData.clean?.();if(o.userData.apiOwned)materials.add(o.material);});
       for(const m of materials)m.dispose();
       discard(detail);draw=null;job=null;
     }
@@ -97722,7 +98105,7 @@ const Apiary=(()=>{
     let far;
     return (f,here,time,reduced)=>{
       decorate(f,here,reduced?0:time);
-      root.visible=apiarySite(here)||['valley','apiary','slope','press','pearTree','bank'].includes(here);
+      root.visible=apiarySite(here)||['valley','apiary','springs','slope','press','pearTree','bank'].includes(here);
       if(!root.visible)return;
       far??=clearing(land);
       far(here,f.apiary);
@@ -98315,6 +98698,7 @@ const Chandler=(()=>{
     };
   }
   function make(root,id,stage,b,w){
+    if(id==='scentedCandle')return Citrus.candle(root,stage,b?.variants.at(-1)??w.mould);
     const style=b?.variants.at(-1)??(id==='candle'?w.mould:w.styles.candle.at(-1)??w.mould);
     return id==='lantern'?lamp(root,style,stage):waxwork(root,style,stage);
   }
@@ -98367,7 +98751,7 @@ const Chandler=(()=>{
       fx.commit();
     };
   }
-  return {make,pier};
+  return {make,pier,pillar,light,waxwork};
 })();
 
 </script>
@@ -98689,6 +99073,1216 @@ const HiveKitchen=(()=>{
     return mixing(root,id);
   }
   return {make};
+})();
+
+</script>
+<script>
+'use strict';
+// A single pair of bays, seen from the lower orchard, the two paths
+// and close up. At hand scale the rail is the picking surface.
+const Springs=(()=>{
+  const {T,group,mesh,attach,bead,shade,Kit,blob}=Shapes;
+  const {part,dots,discard}=MeadowKit;
+  const {mix3,plant}=Apiary;
+  const spots={glasshouse:[-6.43,1.951,-18.54],trellis:[-7.595,1.793,-17.427],
+    planter:[-5.217,1.68,-17.443],airer:[-3.917,1.203,-15.954]};
+  const pine='d0914b',brown='82431d',teal='346c60',slate='214944',sea='81aea1',
+    wheat='ffe69c',peel='ffbb0e',cream='fff4c4',reed='d59c59',red='a43729',
+    brass='efa642',jade='659636',rust='b5542d',copper='c46836';
+  const glass=new T.MeshPhongMaterial({color:0x9fe5dc,opacity:.325,transparent:true,
+    specular:0xffffff,shininess:54,side:T.DoubleSide,depthWrite:false});
+  const gleam=new T.MeshBasicMaterial({color:0xecffff,transparent:true,opacity:.416,depthWrite:false,side:T.DoubleSide});
+  const vision=new T.MeshPhongMaterial({color:0xf9df9e,transparent:true,opacity:.431,depthWrite:false,side:T.DoubleSide});
+  const stream=new T.MeshPhongMaterial({color:0x69c8c0,specular:0xfffaeb,shininess:35,transparent:true,opacity:.852});
+  const twig=new T.MeshPhongMaterial({color:0x817126,shininess:7});
+  const soft=u=>{u=clamp(u);return u*u*(3-2*u);};
+  function resin(root,p,size,mat=glass,r=null){
+    const o=attach(root,mesh(new T.BoxGeometry(...size),mat,false,false),p,r);
+    o.userData.unique=true;
+    return o;
+  }
+  // Individually tapered leaves with a folded blade and a brighter vein.
+  function leaf(k,p,angle,length,width,hue,rise=.038,full=true){
+    const x=Math.cos(angle)*length,z=Math.sin(angle)*length;
+    const end=[p[0]+x,p[1]+rise,p[2]+z];
+    k.both.blade(p,end,width,hue,.039*length/.31,true);
+    if(full)k.body.arc([p,[p[0]+x*.476,p[1]+rise*.48+.039*length/.31,p[2]+z*.476],end],.0035,shade(hue,1.53),4,6);
+  }
+  function bloom(k,p,r){
+    const [x,y,z]=p;
+    for(let i=0;i<5;i++){
+      const a=i*TAU/5;
+      k.body.ball([x+.64*r*Math.sin(a),y,z+.64*r*Math.cos(a)],[r*.442,r*.283,r*.73],
+        i%2?'fef6e6':'fffbe1',7,[.109,a,0]);
+    }
+    k.shiny.ball([x,y+.226*r,z],r*.41,'fca71b',7);
+  }
+  function lemon(k,p,r=1,angle=0,detail=true){
+    const n=detail?32:10;
+    k.shiny.pose(p,[.38,angle,-.178],m=>{
+      m.vase([0,0,0],[[0,-.238],[.024,-.233],[.033,-.207],[.071,-.18],[.115,-.137],
+        [.149,-.07],[.16,-.008],[.152,.061],[.13,.124],[.1,.157],[.053,.183],[.024,.201],[0,.195]],peel,n);
+      m.ball([0,.187,0],[.041,.014,.042],'62782c',9);
+      if(!detail)return;
+      m.bar([0,.18,0],[.022,.249,.007],.012,'6b822d',.01);
+      for(let j=0;j<93;j++){
+        const a=j*2.399,y=.254*((j*.3176)%1-.5),d=.1598*Math.sqrt(1-(y/.194)**2);
+        m.ball([d*Math.cos(a),y,d*Math.sin(a)],.0026,j%3?'f5a415':'ffda5e',5);
+      }
+    },r);
+  }
+  function slice(k,p,r=.178,rot=[0,0,0]){
+    k.shiny.pose(p,rot,m=>{
+      m.cylinder([0,.026,0],.975,.26,'ffaa07',1,32);
+      m.cylinder([0,.162,0],.927,.016,'fff7cd',.928,32);
+      m.cylinder([0,.18,0],.814,.028,'ffd037',.811,36);
+      for(let j=0;j<10;j++){
+        const a=j*TAU/10;
+        m.bar([0,.198,0],[Math.cos(a)*.842,.198,Math.sin(a)*.842],.022,'fff6c1',.015,5);
+        for(let l=0;l<3;l++){
+          const b=a+.129+.145*l;
+          m.ball([Math.cos(b)*.519,.199,Math.sin(b)*.519],[.041,.012,.203],l%2?'ffdf61':'ffe890',6,[0,Math.PI/2-b,0]);
+        }
+      }
+      m.cylinder([0,.201,0],.112,.018,'fff6be',.1);
+    },r);
+  }
+  function lavender(k,p,r=1,theta=0,dry=false,rich=false){
+    k.body.pose(p,[.04,theta,0],m=>{
+      for(let j=-3;j<=3;j++){
+        const stem=[.046*j,.075+.011*(j%3),-.33+.117*Math.cos(j*2.51)];
+        m.bar([-.017*j,.018,.382],stem,.007,dry?'af8b48':'6a892f',.004,5);
+        const ring=rich?11:6;
+        for(let h=0;h<ring;h++){
+          const u=h/ring,a=h*2.398;
+          m.ball([stem[0]+.022*Math.cos(a)+u*.026*j,stem[1]+.017*Math.sin(a)+u*.024,stem[2]-.16*u],
+            [.024-u*.009,.019,.041],dry?(h%2?'855d81':'ac8799'):(h%2?'78459a':'bc86df'),6,[.236,-.196*j,.041]);
+        }
+      }
+    },r);
+  }
+  function berry(k,p,r=1,angle=0,rich=true){
+    k.shiny.pose(p,[.515,.2,angle],m=>{
+      m.vase([0,0,0],[[0,-.193],[.052,-.177],[.095,-.124],[.147,-.028],[.157,.041],[.133,.096],[.091,.131],[0,.122]],
+        'df331c',rich?30:11);
+      for(let j=0;j<(rich?47:15);j++){
+        const h=j/(rich?47:15),a=j*2.399,y=.102-.245*h;
+        const d=y>.04?.159-.432*(y-.039):y>-.028?.149+(y+.028)*.138:.149+(y+.028)*.567;
+        m.ball([Math.sin(a)*d,y,Math.cos(a)*d],[.008,.015,.006],'ffc05e',6,[0,a,.13]);
+      }
+    },r);
+    for(let j=0;j<6;j++)leaf(k,[p[0],p[1]+.132*r,p[2]+.057*r],j*1.047,.139*r,.035*r,'61952d',-.057*r,false);
+  }
+  function pottery(k,p,r=1,style){
+    const profile=style?.profile?.map((v,i)=>[v*.815,.625*i/16])||[[.256,0],[.316,.214],[.358,.575]];
+    const rim=profile.at(-1)[0],h=profile.at(-1)[1];
+    k.body.pose(p,[0,0,0],m=>{
+      m.vase([0,0,0],[[0,0],...profile,[rim+.027,h+.026],[rim+.026,h+.081],[rim-.027,h+.08],[rim-.042,.405]],'c56d40',24);
+      m.ring([0,h-.107,0],rim*.96,.011,'ffbe7b',undefined,24);
+      if(style?.flute)for(let j=0;j<23;j++){
+        const a=j*TAU/23;m.ball([Math.sin(a)*rim,h+.022,Math.cos(a)*rim],[.041,.069,.04],'df8353',7);
+      }
+      m.cylinder([0,h+.022,0],rim-.03,.044,'53301c',rim-.021,26);
+    },r);
+  }
+  function vapor(parent,pos,scale=1){
+    const root=group(parent,pos);
+    root.scale.setScalar(scale);
+    const canvas=document.createElement('canvas');canvas.width=canvas.height=64;
+    const pen=canvas.getContext('2d'),g=pen.createRadialGradient(32,32,1,32,32,32);
+    g.addColorStop(0,'rgba(255,255,255,.77)');g.addColorStop(.52,'rgba(255,255,255,.33)');g.addColorStop(1,'rgba(255,255,255,0)');
+    pen.fillStyle=g;pen.fillRect(0,0,64,64);
+    const map=new T.CanvasTexture(canvas),m=new T.SpriteMaterial({map,transparent:true,depthWrite:false,color:0xfff7dc,opacity:.302});
+    root.userData.clean=()=>{map.dispose();m.dispose();};
+    const wisps=list(11,()=>attach(root,new T.Sprite(m)));
+    return (t,power=1)=>{
+      root.visible=power>.003;
+      wisps.forEach((v,i)=>{
+        const u=(i*.39+t*.00041)%1,a=TAU*(i*.32+u*.211);
+        v.position.set(.204*Math.cos(a)+.11*Math.sin(5*u),.931*u,.164*Math.sin(a));
+        const s=(.37+.478*u)*Math.sin(u*Math.PI)**.46*power;
+        v.scale.set(s*.811,s,1);
+      });
+    };
+  }
+  function clear(root){
+    root.traverse(v=>v.userData.clean?.());discard(root);
+  }
+  function bench(k,y=-.095,w=2.636){
+    for(let j=0;j<9;j++){
+      const z=(j-4)*.337;
+      k.oak.block([0,y,z],[w,.176,.329],k.oak.any(['bc7a46','c89055','d9a463','bb7d45']),.013);
+      for(const d of [-1,1])k.steel.cylinder([d*w*.432,y+.091,z],.017,.009,'74513e',.016,6);
+    }
+    for(const d of [-1,1]){
+      k.wood.block([d*w*.478,y-.044,0],[.111,.228,3.151],teal,.024);
+      for(const z of [-1.23,1.23])k.wood.block([d*w*.418,y-.692,z],[.18,1.477,.19],brown,.013);
+    }
+  }
+  function coopers(k,x,y,z,r){
+    k.wood.pose([x,y,z],[0,0,0],m=>{
+      m.vase([0,0,0],[[0,0],[.263,.026],[.312,.296],[.32,.481],[.29,.49],[.241,.077],[0,.074]],'b47b42',16);
+      for(let j=0;j<12;j++)m.ring([0,.076+j*.033,0],.264+j*.004,.018,j%2?'ce8c45':'e0a960',undefined,16,5);
+      for(let j=0;j<14;j++){
+        const a=j*TAU/14;
+        m.bar([.255*Math.cos(a),.04,.255*Math.sin(a)],[.319*Math.cos(a),.484,.319*Math.sin(a)],.012,'834425',.012,5);
+      }
+      m.ring([0,.48,0],.31,.026,pine);
+    },r);
+  }
+  function terrace(root){
+    const rock=['877a69','ac9382','c8ac92','928b78','b6a48b','d4be9e'];
+    const k=FarmWorld.workshop(root,57174),{stone,body,wood,leaves}=k;
+    // The hot pool breaks out of a small two-level tufa bank.
+    for(let j=0;j<43;j++){
+      const a=j*2.399,x=-8.947+Math.cos(a)*(1.23+(j%4)*.147),z=-20.83+Math.sin(a)*(1.103+(j%5)*.136);
+      const h=.29+1.079*clamp((-z-20.205)*.614);
+      stone.ball([x,.631+h*.345,z],[.27+.198*(j%3),h,.296+(j%5)*.084],stone.any(rock),8,[.217,a,.143]);
+      if(j%2)plant(k,[x,.66+h,z],j%3,.093,.379);
+    }
+    k.shiny.ball([-8.947,.922,-20.83],[1.365,.192,1.282],'43b1af',26);
+    k.shiny.ball([-8.947,1.08,-20.83],[1.114,.038,1.056],'64cdbf',32);
+    for(let j=0;j<6;j++){
+      const a=j*1.059,r=.808+.079*(j%3);
+      k.shiny.arc(list(8,i=>[-8.947+r*Math.sin(a+i*.089),1.105,-20.83+r*Math.cos(a+i*.089)]),.024,'b4f1d0',5,9);
+    }
+    const head=[-8.734,1.501,-20.06],tail=[-7.641,1.093,-19.762];
+    wood.beam(head,tail,.32,.151,teal,.038);
+    k.shiny.beam(mix3(head,tail,.021).map((v,i)=>v+(i===1?.085:0)),[-7.642,1.167,-19.762],.173,.049,'a9edd5');
+    for(let i=0;i<12;i++){
+      const x=-9.284+i*.471;
+      stone.block([x,.516,-16.861],[.472,.485,.32],stone.any(rock),.057);
+      if(i%2)plant(k,[x,.762,-16.85],1,.076,.353);
+    }
+    for(let j=0;j<245;j++){
+      const x=wood.rand(-10.22,-2.14),z=wood.rand(-21.416,-14.079);
+      if(Valley.path(x,z)>.1||Math.abs(x+6.43)<2.241&&Math.abs(z+18.54)<1.933||
+        Math.hypot(x+8.94,z+20.83)<1.57)continue;
+      const p=[x,Valley.rise(x,z)-.231,z];
+      if(!(j%5))plant(k,p,j%3,.105,body.rand(.21,.435));
+      else Botany.frond(leaves,'grass',p,j,.051,.37,.467,leaves.any(['9cb95c','86a859','d6da68']),0,.163,2);
+    }
+    for(let j=0;j<16;j++){
+      const x=-8.218+.153*Math.cos(j*.81),z=-16.576+.446*j;
+      const y=Valley.rise(x,z)-.178;
+      if(j<5||j>9)stone.block([x,y,z],[.29,.21,.458],stone.any(rock),.095);
+      if(!(j%4))plant(k,[x,y+.093,z],1,.082,.364);
+    }
+    // A cut stone watercourse leads the eye downhill to the press.
+    const rill=list(25,i=>{
+      const x=-8.013+.189*Math.cos(i*.51),z=-16.576+i*.291;
+      return [x,Valley.rise(x,z)-.142,z];
+    });
+    const spill=part(root,v=>{
+      for(const side of [-1,1]){
+        v.stone.arc(rill.map(([x,y,z])=>[x+side*.133,y+.023,z]),.095,'968771',7,49);
+      }
+      v.shiny.arc(rill,.096,'65b3af',7,42);
+    });
+    for(let j=0;j<14;j++){
+      const h=Valley.rise(-6.88,-9.833-j*.441)-.214;
+      stone.block([-6.884+.044*Math.sin(j),h,-9.833-j*.441],[.814,.053,.314],stone.any(rock),.021,[.012,.12*Math.sin(j),0]);
+    }
+    k.finish();
+    const mist=vapor(root,[-8.902,1.172,-20.883],1.759),spark=dots(root,40,Shapes.shiny);
+    return (time,here)=>{
+      spill.visible=here!=='trellis';mist(time);
+      spark.clear();
+      for(let j=0;j<27;j++){
+        const q=(j*.398+time*.000148)%1,[x,y,z]=rill[Math.floor(q*24)];
+        spark.add([x,y+.091,z+.216*q],[.019,.009,.044],j%2?'cef6df':'a9e3de');
+      }
+      spark.commit();
+    };
+  }
+
+  // A cutaway at full scale, with a matching silhouette on the hillside.
+  function miniature(root,f){
+    const w=f.springs,house=group(root,[-6.43,.681,-18.54]);
+    house.rotation.y=-.078;
+    const k=FarmWorld.workshop(house,8835);
+    const {stone,oak,wood,trim}=k;
+    for(const d of [-1,1])for(let i=0;i<9;i++){
+      const c=stone.any(['a99273','c9b797','b6a58b','cb995f','bd986d']);
+      stone.block([(i-4)*.502,.182,d*1.468],[.499,.36,.33],c,.056);
+      if(i<6)stone.block([d*2.087,.182,(i-2.5)*.437],[.311,.36,.442],c,.04);
+    }
+    for(let i=0;i<8;i++)stone.block([0,.058,(i-3.5)*.319],[3.911,.111,.31],i%2?'bd9369':'d29d6d',.02);
+    for(const d of [-1,1]){
+      oak.block([0,.391,d*1.453],[4.473,.146,.299],brown,.023);
+      oak.block([d*2.111,.394,0],[.26,.14,3.187],brown,.02);
+      for(const x of [-2.034,0,2.034])trim.block([x,.487,d*1.454],[.226,.115,.269],brass,.019);
+      for(let j=0;j<4;j++)plant(k,[d*(2.315+.053*j),.051,j*.643-.77],j%3,.117,.42);
+    }
+    const bayStyles=f.bend.racks.gardenKit.filter(v=>v.id==='woodFrame');
+    const ghost=w.preview&&!w.set&&!w.roof.progress;
+    for(let j=0;j<2;j++){
+      const x=(j?1:-1)*1.023;
+      if(j>=w.set&&!ghost)continue;
+      const frame=Timber.grain[bayStyles[j]?.style.grain]?.[0]||pine;
+      for(const d of [-1,1]){
+        for(const z of [-1.433,0,1.433]){
+          const u=x+d*.967;
+          wood.block([u,1.289,z],[.122,1.76,.132],frame,.024);
+          trim.cylinder([u,2.147,z],.081,.17,copper,.097,8);
+          wood.beam([u,1.608,z],[x+d*.497,2.06,z],.081,.084,teal);
+          wood.beam([u,2.104,z],[x,2.884,z],.125,.114,teal);
+        }
+        wood.block([x+d*.969,2.135,0],[.156,.156,3.134],teal,.027);
+        if(w.set>=3+j||ghost){
+          resin(house,[x+d*.484,2.478,0],[1.221,.045,2.892],ghost?vision:glass,[0,0,-.669*d]);
+          resin(house,[x+d*.503,2.532,.645],[1.168,.014,.197],gleam,[0,0,-.669*d]);
+          resin(house,[x+d*.96,1.289,0],[.029,1.638,2.829]);
+          if(d>0)for(const z of [-1.437,1.437]){
+            resin(house,[x,1.277,z],[1.917,1.657,.031],ghost?vision:glass);
+            wood.block([x,1.317,z],[.062,1.613,.066],teal);
+          }
+          for(const z of [-.708,.708])trim.beam([x+d*.96,2.162,z],[x,2.93,z],.04,.04,brass);
+        }
+      }
+      wood.block([x,2.94,0],[.11,.151,3.153],teal,.021);
+      for(const z of [-1.496,1.496]){
+        wood.block([x,2.111,z],[1.993,.126,.118],frame,.017);
+        trim.ball([x,3.124,z],[.105,.206,.105],brass,10);
+      }
+      if(ghost||roofReady(f)){
+        oak.block([x,.644,0],[1.58,.11,2.106],frame,.021);
+        for(const d of [-1,1]){
+          pottery(k,[x,.693,d*.557],.804);
+          if(!j){
+            wood.bar([x,1.129,d*.557],[x,1.807,d*.557],.066,brown,.026);
+            for(let i=0;i<14;i++){
+              const u=x+.429*Math.cos(i*2.4),z=d*.557+.34*Math.sin(i*2.4);
+              leaf(k,[u,1.645+.243*Math.cos(i*1.21),z],i,.287,.122,i%2?jade:'548731',.143,false);
+              if(i%4===0&&!w.trellis.until)lemon(k,[u,1.707,z],.581,i,false);
+            }
+          }else if(w.planter.crop)for(let i=0;i<5;i++)plant(k,[x+.22*Math.sin(i),1.205,d*.557+.22*Math.cos(i)],1,.092,.271);
+        }
+      }
+    }
+    k.finish();
+    if(roofReady(f)&&w.candle!==null){
+      const o=group(house,[1.011,.511,1.794]);o.scale.setScalar(.567);
+      Chandler.pillar(o,w.candle,false);return Chandler.light(o,false);
+    }
+    return ()=>{};
+  }
+  function frame(parent,x,y,z,style,ghost=false){
+    const o=group(parent,[x,y,z]);
+    if(ghost){
+      for(const d of [-1,1]){
+        resin(o,[d*.421,0,0],[.107,.11,1.691],vision);
+        resin(o,[0,0,d*.798],[.912,.11,.096],vision);
+      }
+      return o;
+    }
+    part(o,k=>{
+      for(const d of [-1,1]){
+        Timber.board(k,style,.421*d,.058,0,.098,.113,1.759);
+        Timber.board(k,style,0,.06,.801*d,.928,.117,.143,d>0);
+        k.trim.block([.355*d,-.011,0],[.026,.036,1.438],brass,.008);
+        for(const e of [-1,1]){
+          const a=d*.418,b=e*.803;
+          k.trim.block([a,.071,b-e*.038],[.079,.024,.193],copper,.012);
+          k.trim.block([a-.062*d,.072,b],[.199,.023,.078],copper,.01);
+          for(const [u,v] of [[a,b-e*.102],[a-.126*d,b]])
+            k.steel.ball([u,.085,v],[.019,.011,.019],'ffe8b7',9);
+        }
+      }
+    });
+    return o;
+  }
+  function pane(parent,x,y,z,ghost){
+    const o=group(parent,[x,y,z]);
+    resin(o,[0,.036,0],[.736,.026,1.461],ghost?vision:glass);
+    resin(o,[.018,.053,-.073],[.161,.004,1.224],gleam,[0,.391,0]);
+    resin(o,[.187,.053,-.192],[.042,.004,.849],gleam,[0,.391,0]);
+    part(o,k=>{
+      for(const d of [-1,1]){
+        k.shiny.block([.363*d,.052,0],[.013,.018,1.458],'aee2d8',.006);
+        k.shiny.block([0,.052,.717*d],[.724,.013,.024],'bbe1d0',.006);
+      }
+    });
+    return o;
+  }
+  // Condensation is an alpha layer on the real roof. Cleared islands stay
+  // clear after re-entry. Small beads gather at the edge of the wiped area.
+  function mistLayer(parent){
+    const canvas=document.createElement('canvas');canvas.width=384;canvas.height=302;
+    const ctx=canvas.getContext('2d'),texture=new T.CanvasTexture(canvas),rng=mulberry32(8164);
+    const mat=new T.MeshPhongMaterial({map:texture,color:0xdbf8f6,transparent:true,opacity:.793,depthWrite:false,shininess:54});
+    const v=attach(parent,mesh(new T.PlaneGeometry(1.868,1.524),mat,false,false),[0,.506,-.08],[-Math.PI/2,0,0]);
+    v.renderOrder=3;v.userData.unique=true;v.userData.clean=()=>{mat.dispose();texture.dispose();};
+    const frost=list(522,()=>[384*rng(),302*rng(),.55+2.03*rng()]);
+    const drops=dots(parent,146,Shapes.shiny),cloth=group(parent);
+    const towel=new Kit(16);
+    for(let i=0;i<3;i++)towel.block([.02*i,.028+i*.038,0],[.507-i*.019,.091,.389],i===2?'faebcf':'dbd2c2',.04,[0,.037*i,0]);
+    for(const x of [.123,.16])towel.block([x,.151,0],[.016,.005,.311],red,.002);
+    cloth.add(towel.mesh(Paint.mats.shorn));
+    let last=-1;
+    return (b,p)=>{
+      cloth.position.set(p[0],.517,p[1]);cloth.rotation.y=.176+p[0]*.099;
+      if(last===b.progress)return;
+      last=b.progress;
+      ctx.globalCompositeOperation='source-over';ctx.fillStyle='#cee8ec';ctx.fillRect(0,0,384,302);
+      ctx.fillStyle='rgba(255,255,255,.77)';
+      for(const [x,y,r] of frost){ctx.beginPath();ctx.arc(x,y,r,0,TAU);ctx.fill();}
+      ctx.globalCompositeOperation='destination-out';drops.clear();
+      GLASS_MIST.forEach(([x,z],i)=>{
+        if(b.mist[i]){
+          const u=(x/1.868+.5)*384,v=((z+.08)/1.524+.5)*302;
+          const g=ctx.createRadialGradient(u,v,19,u,v,48);
+          g.addColorStop(0,'black');g.addColorStop(1,'rgba(0,0,0,0)');
+          ctx.fillStyle=g;ctx.fillRect(u-49,v-49,98,98);
+        }else{
+          drops.add([x+.056*Math.cos(i),.523,z+.036*Math.sin(i)],[.016,.013,.032],'d5feff');
+          drops.add([x-.043,.522,z+.04],[.012,.011,.013],'7dbccc');
+        }
+      });
+      drops.commit();texture.needsUpdate=true;
+    };
+  }
+  function waters(root,f){
+    const k=FarmWorld.workshop(root,6427);
+    bench(k);
+    for(const d of [-1,1]){
+      k.stone.vase([d*.727,.005,-.647],[[0,.013],[.398,.024],[.439,.494],[.368,.531],[.328,.434],[0,.214]],
+        'b59779',17);
+      k.shiny.cylinder([d*.727,.466,-.647],.37,.03,'66bcb1',.366,26);
+      pottery(k,[.399*d,.008,.926],.749);
+      plant(k,[.399*d,.497,.926],d>0?1:0,.085,.273);
+    }
+    k.trim.vase([0,.017,-.714],[[0,0],[.252,.025],[.204,.168],[.122,.202],[.122,.582],[.18,.594],[.181,.675],[0,.68]],copper,26);
+    k.trim.ring([0,.082,-.714],.217,.026,brass);
+    k.wood.block([0,.135,.372],[2.312,.269,.385],teal,.033);
+    k.shiny.block([0,.256,.374],[2.18,.042,.206],'32595a',.017);
+    k.finish();
+    const o=part(root,k=>{
+      k.trim.block([0,.536,.448],[.272,.079,.997],copper,.013);
+      for(const d of [-1,1])k.trim.block([d*.127,.608,.448],[.039,.141,.997],brass,.01);
+      k.shiny.block([0,.586,.453],[.188,.02,.974],'6bcbcb');
+      k.wood.bar([-.279,.692,.764],[.279,.692,.764],.054,'844322');
+      for(const d of [-1,1])k.trim.ball([.287*d,.69,.764],.059,brass);
+    },[0,0,-.714]);
+    const plume=vapor(root,[-.62,.486,-.586]),flow=HoneyWorks.cord(root,stream);
+    const fx=dots(root,27,Shapes.shiny);
+    const wet=part(root,k=>k.shiny.block([0,.284,.376],[2.19,.029,.201],'6acac5',.012));
+    return ({t,q})=>{
+      const a=(q-.5)*1.944;plume(t);o.rotation.y=a;
+      const [x,z]=springSpout(q);
+      flow(u=>[x+.267*Math.sin(a)*u,.598-.323*u*u,z+.267*Math.cos(a)*u],u=>.05+.009*Math.cos(21*u-t*.018));
+      wet.scale.x=.021+.979*soft(q*1.382);
+      fx.clear();
+      for(let i=0;i<19;i++){
+        const u=(t*.00143+i*.1062)%1;
+        fx.add([x+.275*Math.sin(a)+u*.236*Math.sin(i),.262+.125*Math.sin(Math.PI*u),z+.267*Math.cos(a)+u*.143*Math.cos(i)],
+          [.011,.032,.011],'d7fcf6');
+      }
+      fx.commit();
+    };
+  }
+  function fitRoof(root,f,stage){
+    const w=f.springs;
+    if(stage==='warmFlow')return waters(root,f);
+    const k=FarmWorld.workshop(root,9365),frames=f.bend.racks.gardenKit.filter(v=>v.id==='woodFrame');
+    const ghost=w.preview&&!w.set&&stage==='roofPlan',end=stage==='houseReady';
+    const preview=group(root);
+    for(const d of [-1,1]){
+      k.stone.block([d*1.129,-.097,-.083],[.278,.783,2.389],'998578',.068);
+      k.oak.block([d*1.049,.334,-.083],[.128,.128,2.226],teal,.016);
+      k.trim.block([d*.964,.354,-.083],[.037,.044,2.069],brass,.006);
+      for(let j=0;j<5;j++)k.stone.block([(j-2)*.461,-.14,d*.998-.08],[.465,.714,.261],
+        k.stone.any(['b69f81','c99667','cfb490','a19081']),.052);
+      k.wood.block([0,.239,d*.998-.08],[2.459,.185,.24],brown,.031);
+      if(d<0){
+        k.wood.block([0,.436,-1.088],[2.208,.155,.191],teal,.02);
+        k.trim.bar([-1,.504,-1.089],[1,.504,-1.089],.024,brass);
+      }
+      k.wood.block([0,.278,.998],[2.49,.129,.288],pine,.02);
+      for(let j=0;j<7;j++){
+        const x=d*(.117+j*.139);
+        k.wood.block([x,-.468,-.082],[.133,.118,1.981],'925a35',.009);
+      }
+      if(w.preview||end){
+        pottery(k,[d*.458,-.414,-.044],.622);
+        for(let i=0;i<12;i++){
+          const a=i*2.399,x=d*.458+.123*Math.sin(a),z=-.043+.314*Math.cos(a);
+          leaf(k,[x,-.012,z],a,.296,.106,i%3?'508b36':'8aab43',.137,false);
+          if(i%4===0&&(d<0||ghost))lemon(k,[x,.147,z],.509,a,false);
+        }
+      }
+      plant(k,[d*1.088,.29,-.889],1,.076,.287);
+    }
+    // A lemon cut on the sill is the in-world entrance to both recipes.
+    k.shiny.cylinder([.624,.361,.939],.239,.042,teal,.274,30);
+    slice(k,[.656,.413,.945],.173,[.113,-.066,.165]);
+    leaf(k,[.561,.417,.933],-2.602,.244,.079,jade,.03);
+    k.finish();
+    for(let j=0;j<2;j++){
+      const x=j?.484:-.484;
+      if(w.set>j||ghost)frame(preview,x,.397,-.08,frames[j]?.style,ghost);
+      if(w.set>j+2||ghost)pane(preview,x,.398,-.08,ghost);
+    }
+    const z=stage==='seatFrame'||stage==='seatPane',index=w.set%2;
+    const x0=index?.484:-.484;
+    const model=!z?null:stage==='seatPane'?pane(root,x0,.444,0,false):frame(root,x0,.444,0,frames[index]?.style||storedWood(f,'woodFrame'));
+    const wipe=stage==='wipeGlass'?mistLayer(root):null;
+    const glint=end||w.set>=3?resin(root,[0,.482,-.047],[.035,.007,1.327],gleam,[0,.36,0]):null;
+    const lamp=end&&w.candle!==null?group(root,[-.817,.361,.922]):null;
+    if(lamp){lamp.scale.setScalar(.484);Citrus.waxPillar(lamp,w.candle,false);}
+    const shine=lamp?Chandler.light(lamp,false):null;
+    return ({q,t,b,g})=>{
+      if(model){
+        model.position.z=mix(1.101,-.08,q);
+        model.position.y=.402+.145*(1-soft(q))+.036*Math.sin(Math.PI*q);
+        model.rotation.x=-.147*(1-q);
+        model.rotation.z=(index?1:-1)*.059*(1-q);
+      }
+      if(ghost)preview.position.y=.036+.023*Math.sin(t*.00185);
+      if(wipe)wipe(b,g?.tool==='wipeGlass'?g.p:b.p);
+      if(glint)glint.position.x=w.set===3?-.482+.083*Math.sin(t*.0019):.52*Math.sin(t*.00134);
+      shine?.(1,t);
+    };
+  }
+  function warmWall(k,f){
+    for(const d of [-1,1]){
+      k.wood.block([1.13*d,.019,-.084],[.104,.154,3.319],teal,.021);
+      k.wood.block([0,.057,1.249*d],[2.442,.163,.126],teal,.019);
+      k.trim.block([0,.151,1.216*d],[2.331,.026,.032],brass,.012);
+    }
+    for(let i=0;i<8;i++){
+      const x=(i-3.5)*.298;
+      k.oak.block([x,.005,.028],[.055,.084,2.38],i%2?'a15c34':'bb8249',.011);
+    }
+    for(let i=0;i<5;i++){
+      const z=(i-2)*.455;
+      k.oak.block([0,.083,z],[2.284,.073,.054],pine,.012);
+      for(const d of [-1,1])k.trim.ball([d*1.013,.129,z],.024,brass);
+    }
+    if(f.springs.fitted.coil){
+      k.trim.arc(list(130,i=>[1.023+.063*Math.sin(i*.524),.174+.063*Math.cos(i*.524),-1.11+i*.016]),.021,copper,6,137);
+    }
+  }
+  function bonsai(root,f){
+    const backing=group(root),k=FarmWorld.workshop(backing,33991);
+    warmWall(k,f);
+    // The trellis tips forward with the glass facade. Its own local x/z
+    // surface is projected for the fingers, even at the ends of the branch.
+    for(const d of [-1,1]){
+      resin(backing,[d*.556,-.062,0],[1.113,.016,2.45],glass);
+      for(let j=0;j<68;j++){
+        const a=j*2.39,x=d*(.696+.223*Math.cos(a)+.159*Math.sin(j)),z=-1.477+(.17*j%1)*2.534;
+        leaf(k,[x,-.114,z],a,.274,.087,j%3?'59912b':'8eac32',.07,false);
+      }
+    }
+    k.wood.arc([[-.185,.311,1.013],[-.278,.321,.728],[-.402,.416,.412],[-.322,.401,.079],
+      [-.379,.411,-.327],[-.233,.426,-.902]],.048,'76441e',9,27);
+    const start=springBranch(0);
+    k.wood.arc([[-.303,.385,.681],[-.432,.421,.608],[start[0],.606,start[1]]],.035,'996538');
+    // Glazed half-barrel and a low slatted picking basket.
+    // The shelf is horizontal in the world, not in the tilted picking plane.
+    const sill=group(root,[0,.047,1.471]);sill.rotation.x=-1.135;
+    part(sill,v=>{
+      for(let j=0;j<7;j++){
+        const z=(j-2.7)*.284;
+        v.oak.block([0,-.078,z],[3.347,.151,.277],j%3?'b97c41':'d09551',.014);
+        for(const x of [-1.064,1.064])v.trim.cylinder([x,.006,z],.017,.014,brass,.016,9);
+      }
+      for(const d of [-1,1]){
+        v.oak.block([d*1.133,.442,-.478],[.125,1.214,.127],teal,.021);
+        v.trim.block([d*1.133,.171,-.478],[.137,.088,.132],brass,.014);
+      }
+      pottery(v,[-.859,.014,.026],.617);
+      lavender(v,[-.839,.587,-.041],.91,.182,false,true);
+      coopers(v,.679,.013,.201,1.022);
+      for(let j=0;j<4;j++)leaf(v,[.593,.032,.743],.88*j,.208,.058,jade,.034);
+      bloom(v,[.541,.055,.841],.052);
+    });
+    const inBasket=list(2,i=>part(sill,v=>lemon(v,[.551+i*.222,.477,.221],.892,i,false)));
+    k.oak.pose([-.133,.272,.983],[-1.135,0,0],m=>{
+      m.vase([0,0,0],[[0,-.52],[.421,-.49],[.463,-.091],[.484,.006],[.412,.029],[.384,-.051],[0,-.101]],'b56636',20);
+      for(const z of [-.066,-.398])m.ring([0,z,0],.462+z*.073,.021,slate);
+      m.cylinder([0,-.016,0],.425,.022,'694123',.425,24);
+    });
+    const cane=list(35,i=>{
+      const [x,z]=springBranch(i/34);
+      return [x,.506,z];
+    });
+    k.wood.arc(cane,.026,'efc52a',6,42);
+    const ties=[];
+    for(const u of [.141,.504,.892]){
+      const [x,z]=springBranch(u);
+      k.trim.ball([x,.541,z],.035,brass,9);
+      ties.push(part(root,v=>{
+        v.body.ring([0,0,0],.094,.013,'f8c56b',[.209,0,0],15);
+        v.body.ball([.073,.026,.061],[.055,.026,.027],red,7);
+      },[x,.612,z]));
+    }
+    const leaves=['387527','659b2b','467d1f','7cac32','3d721e','5a8c21','93ae2e'];
+    const clusters=SPRING_FRUIT.map(([x,z],i)=>{
+      const stem=i===0?[-.366,.378,.02]:i===1?[-.341,.49,-.593]:[.196,.456,.162];
+      const y=.53;
+      k.wood.arc([stem,[(stem[0]+x)*.5,.423,z-.241],[x,.601,z-.209]],.023,'885422');
+      const o=part(root,m=>{
+        for(let l=0;l<25;l++){
+          const a=l*2.398+.346*i,reach=.263+.079*Math.cos(l*4.652);
+          const p=[Math.cos(a)*reach,.057+.094*Math.cos(l*1.52),Math.sin(a)*reach];
+          m.body.bar([0,.017,-.161],p,.011,l%2?'62862c':'9e972d',.005,5);
+          leaf(m,p,a+.53*Math.cos(l),.194+.104*Math.sin(l*2.12)**2,.058+.026*Math.cos(l)**2,
+            leaves[(i+l)%leaves.length],l%2?-.036:.027,l%3!==0);
+          if(l%7===1)bloom(m,[p[0],p[1]+.067,p[2]],.056);
+        }
+        m.body.bar([0,.233,-.21],[0,.105,-.134],.016,'668225',.011,6);
+      },[x,y-.128,z]);
+      const fruit=part(root,m=>{
+        m.shiny.pose([0,0,0],[-1.475,0,0],()=>lemon(m,[0,0,0],1.377-i*.045,.212+i*.267,true));
+        leaf(m,[0,.143,-.235],-.714-i*.38,.246,.083,'4e922f',.024);
+      });
+      // Fruit points down towards the basket in trellis coordinates.
+      fruit.rotation.y=(i-1)*.178;
+      return {o,fruit};
+    });
+    k.finish();
+    const herb=part(root,m=>{
+      for(let j=0;j<7;j++){
+        leaf(m,[.217,.453,.977],j*.93,.328,.085,j%2?'70a12f':'537828',.116);
+      }
+    });
+    const stem=HoneyWorks.cord(root,twig,34,8),tip=group(root);
+    part(tip,m=>{
+      for(let j=0;j<3;j++)leaf(m,[0,0,0],j*2.296,.204,.048,j?'81b52f':'5a8a2c',.06);
+      bloom(m,[0,.048,0],.071);
+    });
+    const shoot=part(root,m=>{
+      m.body.bar([-.172,0,0],[.165,0,0],.027,red);
+      m.body.ring([0,0,0],.066,.022,'f0b857',[0,0,0],20);
+    });
+    const glints=dots(root,34,Shapes.shiny);
+    let begun;
+    return ({b,t,reduced})=>{
+      const train=b.trained?1:b.progress;
+      inBasket.forEach((v,i)=>v.visible=i<Math.min(sum(b.taken),f.stock.lemon));
+      begun??=t;
+      const grown=b.until?clamp(1-(b.until-f.now)*(f.springs.fitted.coil?CFG.COIL_SPEED:1)/CFG.CITRUS_MS):
+        b.trained?(reduced?1:soft(.473+(t-begun)/627)):0;
+      const treeReady=b.trained&&!b.until;
+      const end=springBranch(train);
+      stem(u=>{
+        const [x,z]=springBranch(u*train);
+        return [x,.616+.039*Math.sin(Math.PI*u*train*3),z];
+      },u=>.035-.016*u);
+      tip.position.set(end[0],.655,end[1]);tip.visible=!b.trained;
+      shoot.visible=!b.trained;shoot.position.set(end[0],.647,end[1]);
+      ties.forEach((v,j)=>v.visible=train>[.141,.504,.892][j]);
+      clusters.forEach(({o,fruit},j)=>{
+        const [x,z]=SPRING_FRUIT[j],pull=b.grab===j?b.progress:0;
+        o.scale.setScalar(.428+.572*soft((train-j*.269)*2.43));
+        o.rotation.y=.042*Math.sin(t*.0022+j)+pull*.31;
+        o.position.z=z+pull*.136*(1-soft(pull));
+        fruit.visible=b.trained&&!b.taken[j]&&grown>.041;
+        fruit.scale.setScalar(Math.max(.01,grown));
+        fruit.position.set(x*(1-.511*pull),.624+.128*Math.sin(Math.PI*pull),mix(z,.949,pull));
+        fruit.rotation.z=.047*Math.cos(t*.002+j)+.45*pull;
+      });
+      herb.rotation.y=.006*Math.cos(t*.0021);
+      glints.clear();
+      if(treeReady)for(let j=0;j<24;j++){
+        const a=j*2.39,h=(j*.172+t*.000124)%1;
+        glints.add([Math.cos(a)*(.57+.414*h),.562+.071*Math.sin(a),1.221-2.46*h],.009*Math.sin(h*Math.PI),'ffefa2');
+      }
+      glints.commit();
+    };
+  }
+  function beds(root,f,b){
+    const k=FarmWorld.workshop(root,8921),size=springSize(f,'planter'),herbs=b.crop==='herbs';
+    bench(k);
+    for(const d of [-1,1]){
+      k.trim.block([0,.045,d*1.374],[2.361,.039,.096],brass,.015);
+      k.wood.block([d*1.109,.391,-1.073],[.094,.93,.112],teal,.015);
+    }
+    k.oak.block([0,.757,-1.116],[2.514,.116,.156],teal,.017);
+    k.trim.bar([-1,.269,-.949],[1,.269,-.949],.044,copper);
+    if(f.springs.fitted.coil)
+      k.trim.arc(list(143,i=>[(i-71)*.013,.279+.096*Math.sin(i*.522),-.949+.092*Math.cos(i*.522)]),.024,copper,7,163);
+    const plants=SPRING_ROW.map(([x,z],j)=>{
+      if(j>=size){
+        lavender(k,[x,.036,z],.793,-.325);return null;
+      }
+      pottery(k,[x,.023,z],.634,j===2?f.springs.fitted.pot:null);
+      const bush=part(root,m=>{
+        for(let i=0;i<19;i++){
+          const a=i*2.398;
+          leaf(m,[0,.01,0],a,.187+.134*Math.cos(2.35*i)**2,herbs?.026:.086,
+            i%2?'598728':'89a933',.086+.148*Math.sin(i)**2,!herbs);
+          if(!herbs&&i%5===1)bloom(m,[.193*Math.cos(a),.237,.193*Math.sin(a)],.064);
+        }
+      },[x,.417,z]);
+      const crop=part(root,m=>herbs?lavender(m,[0,.043,0],.872,.368*j,false,true):berry(m,[0,0,0],1.164,.129*j));
+      return {bush,crop};
+    });
+    for(let j=0;j<87;j++){
+      const x=k.body.rand(-1.043,1.032),z=k.body.rand(.462,.97);
+      k.body.ball([x,.01,z],[.021,.009,.026],j%3?'966233':'f3c274',5);
+    }
+    coopers(k,.605,.006,.866,.724);k.finish();
+    const tool=part(root,m=>{
+      m.oak.bar([0,.126,.496],[0,.067,.046],.067,pine,.055);
+      m.trim.cylinder([0,.08,.096],.079,.048,brass,.078,12,[Math.PI/2,0,0]);
+      m.steel.ball([0,.031,-.108],[.142,.038,.197],'92ada4',16);
+    });
+    const fume=vapor(root,[-.966,.263,-.766],.651);
+    return ({b,t,q})=>{
+      fume(t,.487);
+      tool.visible=!b.trained;tool.position.set(-.765+q*1.531,.503,.023);
+      tool.rotation.z=.138*Math.sin(q*24);
+      plants.forEach((plant,j)=>{
+        if(!plant)return;
+        const {bush,crop}=plant,[x,z]=SPRING_ROW[j];
+        const rise=b.trained?1:b.crop?soft(q*2.92-j*.879):.221;
+        bush.scale.setScalar(.077+.923*rise);bush.rotation.y=.053*Math.sin(t*.002+j);
+        const lift=b.grab===j?q:0;
+        crop.visible=b.trained&&!b.taken[j]&&!b.until;
+        crop.position.set(x*(1-lift*.52),.736+.108*Math.sin(lift*Math.PI),mix(z,.951,lift));
+        crop.rotation.z=.068*Math.sin(t*.002+j)+.51*lift;
+      });
+    };
+  }
+  function activeSite(scene,areas,s){
+    const bakery=s==='lemonKitchen',dairy=s==='milkBar',kitchen=springShop(s);
+    const origin=bakery?areas.bakery.anchor:dairy?areas.dairy.anchor:null;
+    const pos=origin?origin.position.toArray():spots[s];
+    const anchor=group(scene,pos),detail=group(anchor);
+    const trellis=s==='trellis',house=s==='glasshouse';
+    anchor.scale.setScalar(origin?.scale.x??(house?1.49:trellis?.838:.719));
+    anchor.rotation.y=origin?.rotation.y??(s==='airer'?-.198:-.078);
+    if(trellis){anchor.rotation.order='YXZ';anchor.rotation.x=1.135;}
+    const pose=trellis?[2.893,5.067,.528,50.7]:house?[5.09,3.122,.961,53.552]:
+      bakery?[3.549,3.911,.675,54.72]:[4.595,3.479,.872,52.261];
+    const a={anchor,marker:pos,remote:true,contact:.421,y:()=>.421,pose};
+    let draw,last,key,board;
+    a.refresh=(f,g,time,active,reduced)=>{
+      anchor.visible=active;
+      if(!active){
+        if(draw){clear(detail);draw=null;last=null;}
+        return;
+      }
+      const stage=tasks(f,s)[0],b=kitchen?apiBusy(f,s):springBusy(f,s),w=f.springs;
+      const id=kitchen?b?.id||f.apiary.choice[s]:b.crop;
+      const tag=[id,stage,house?w.set:0,house?w.rev:0,!!w.fitted.pot,!!w.fitted.coil,
+        house&&stage==='roofPlan'?f.bend.rev:0].join('/');
+      if(!draw||last!==b||key!==tag){
+        clear(detail);last=b;key=tag;
+        if(bakery&&!board){board=Bakery.table(anchor);board({bakery:true});}
+        if(s==='airer')part(detail,k=>bench(k));
+        draw=kitchen?Citrus.make(detail,id,stage,b,f):house?fitRoof(detail,f,stage):trellis?bonsai(detail,f):beds(detail,f,b);
+      }
+      const q=stage==='apiPlan'?0:b.progress;
+      draw({f,w,b,g,t:reduced?0:time,q,reduced,stage});
+      a.work={id,stage,progress:q,set:w.set,trial:!!b?.trial};
+    };
+    return a;
+  }
+  function install(scene,areas){
+    const root=group(scene),model=group(root),land=group(root);
+    for(const s of [...Object.keys(spots),'lemonKitchen','milkBar'])areas[s]=activeSite(scene,areas,s);
+    let pool,update,key;
+    return (f,here,time,reduced)=>{
+      root.visible=['valley','springs','slope','bank','apiary','airer','press','pearTree','glasshouse','trellis','planter'].includes(here);
+      if(!root.visible)return;
+      const far=!springSite(here),t=reduced?0:time;
+      pool??=terrace(land);pool(t,here);model.visible=far;
+      if(!far)return;
+      const w=f.springs,k=[w.rev,w.set,w.preview,w.planter.crop,w.candle].join('/');
+      if(key!==k){
+        clear(model);key=k;
+        update=miniature(model,f);
+        const rail=part(model,m=>{
+          bench(m);
+          for(const d of [-1,1])m.wood.block([d,.487,-.728],[.112,1.128,.104],brown,.013);
+          m.wood.block([0,1.048,-.728],[2.289,.098,.126],teal,.013);
+          for(let j=0;j<4;j++)lavender(m,[(j-1.5)*.449,.815,-.671],.643,.014,true);
+        },spots.airer);rail.scale.setScalar(.698);rail.visible=here!=='airer';
+      }
+      model.visible=here!=='airer';
+      update(1,t);
+    };
+  }
+  return {spots,install,leaf,bloom,lemon,slice,lavender,berry,pottery,coopers,vapor,soft,resin};
+})();
+
+</script>
+<script>
+'use strict';
+// On the baker's usual board. A section of shortcrust is squeezed up
+// against the fluted pan, then filled from the same pan used for the peel.
+const Citrus=(()=>{
+  const {T,group,mesh,attach,bead,shade,blob}=Shapes;
+  const {part,dots}=MeadowKit;
+  const {slice,lemon,bloom,leaf,lavender,berry,soft,vapor}=Springs;
+  const {cord,shell}=HoneyWorks;
+  const {mix3}=Apiary;
+  const teal='438980',deep='295957',rust='b55427',honey='eb8312',custard='ffb813',pine='d3914c',brass='e7a44d',
+    cream='ffefc2',snow='fff5df',basil='679531',nut='8d4822',red='be2031';
+  const lemonGel=new T.MeshPhongMaterial({color:0xffae0b,specular:0xffdf8d,shininess:54,emissive:0x451903});
+  const juice=new T.MeshPhongMaterial({color:0xffce48,specular:0xffddb4,shininess:54,transparent:true,opacity:.834});
+  function plate(k,r=.912,y=-.052,color=teal){
+    k.shiny.pose([0,y,0],[0,0,0],m=>{
+      m.vase([0,0,0],[[0,0],[.615,0],[.634,.032],[.773,.059],[1,.137],[1,.17],[.983,.178],[.836,.131],[.684,.074],[0,.071]],
+        color,56);
+      m.ring([0,.172,0],.983,.013,cream,undefined,52);
+      m.ring([0,.137,0],.884,.008,brass,undefined,48);
+      for(let j=0;j<52;j++){
+        const a=j*TAU/52;
+        m.ball([.934*Math.sin(a),.164,.934*Math.cos(a)],[.016,.008,.022],j%4?cream:'f3a347',7,[0,a,.088]);
+      }
+    },r);
+  }
+  function pan(k,copper=true,r=1){
+    k.trim.pose([0,0,0],[0,0,0],m=>{
+      m.vase([0,0,0],[[0,.02],[.473,.02],[.562,.061],[.642,.186],[.711,.463],[.702,.502],[.654,.498],[.609,.201],[.475,.099],[0,.082]],
+        copper?'bf5720':teal,42);
+      m.ring([0,.487,0],.696,.021,brass,undefined,41);
+      for(const d of [-1,1]){
+        m.arc([[.613*d,.341,-.15],[.898*d,.449,-.146],[.894*d,.449,.162],[.614*d,.341,.174]],.042,rust,8,21);
+        m.ball([.658*d,.358,.169],.046,'edbd75');
+      }
+    },r);
+  }
+  function spoon(root,r=1){
+    const wood=part(root,k=>{
+      k.oak.ball([0,.053,0],[.131,.064,.186],pine,14);
+      k.wood.ball([0,.093,0],[.096,.036,.13],nut,14);
+      k.oak.bar([0,.049,.091],[0,.164,.597],.036,pine,.046,10);
+      k.trim.bar([0,.157,.531],[0,.173,.61],.049,brass,.05,12);
+      k.oak.ball([0,.182,.643],[.058,.061,.092],nut,12);
+    });
+    wood.scale.setScalar(r);return wood;
+  }
+  function sugarDust(root){
+    part(root,k=>{
+      for(let j=0;j<147;j++){
+        const a=j*2.39,r=k.body.rand(.713,1.386);
+        k.body.ball([Math.cos(a)*r,-.076,Math.sin(a)*r],[.013,.009,.014],j%3?snow:'edad56',5);
+      }
+    });
+  }
+  function topping(k,r=1,y=.216,fine=true){
+    k.shiny.pose([0,y,0],[0,0,0],()=>{
+      slice(k,[-.212,.049,.231],.243,[.017,-.2,.116]);
+      slice(k,[.056,.058,.276],.225,[-.088,.311,-.219]);
+      slice(k,[.306,.023,.121],.197,[.02,.105,-.161]);
+    },r);
+    const c=[-.221,y+.111,.101];
+    for(let i=0;i<5;i++){
+      const a=i*.557+2.86;
+      leaf(k,c,a,r*(.173+.154*Math.abs(Math.sin(i))),r*(.051+.024*(i%2)),i%2?basil:'4f9437',.051*r,fine);
+    }
+    if(fine){
+      bloom(k,[.387,y+.034,-.195],.071);
+      bloom(k,[.263,y+.079,-.292],.043);
+      bloom(k,[-.017,y+.091,.006],.05);
+    }
+  }
+  function pastry(root,stage){
+    const tart=group(root,[0,-.076,0]),board=group(tart),decor=group(board);
+    part(tart,k=>{
+      plate(k,1.012,.003,'347f80');
+      k.steel.vase([0,.056,0],[[0,.01],[.726,.01],[.806,.052],[.821,.178],[.788,.169],[.753,.041],[0,.029]],
+        '88502a',56);
+      k.trim.ring([0,.219,0],.818,.017,'d58939',undefined,54);
+    });
+    const flour=new T.Color(0xf6cb82),brown=new T.Color(0xb85e1f);
+    // Closed cross-sections with a shared seam. Each column keeps its
+    // own rise and its own scallop depth, including the leading thumbprint.
+    const n=176,rows=10,geo=new T.BufferGeometry(),size=n*rows;
+    const pos=new T.BufferAttribute(new Float32Array(size*3),3),colors=new T.BufferAttribute(new Float32Array(size*3),3),indices=[];
+    for(let j=0;j<n;j++)for(let i=0;i<rows-1;i++){
+      const a=j*rows+i,b=((j+1)%n)*rows+i;
+      indices.push(a,a+1,b,a+1,b+1,b);
+    }
+    geo.setIndex(indices);geo.setAttribute('position',pos);geo.setAttribute('color',colors);
+    const shellMesh=mesh(geo,Shapes.both);shellMesh.frustumCulled=false;board.add(shellMesh);
+    const mass=part(board,k=>{
+      k.shiny.vase([0,0,0],[[0,0],[.585,0],[.687,.201],[.691,.928],[.648,1],[0,.994]],'ffbb1a',62);
+      k.shiny.ring([0,.965,0],.645,.021,'ffcf46',undefined,59);
+      k.shiny.arc(list(24,j=>[.571*Math.cos(j*.069+3.45),1.008,.571*Math.sin(j*.069+3.45)]),.009,'fff1ac',6,32);
+      for(let j=0;j<79;j++){
+        const a=j*2.399,r=.604*Math.sqrt((j*.2486)%1);
+        k.shiny.ball([Math.cos(a)*r,1,Math.sin(a)*r],[.014,.016,.027],j%2?'f49c13':'feda57',6,[0,a,0]);
+      }
+    });
+    mass.position.y=.127;
+    part(decor,k=>{
+      topping(k,1,.284);
+      for(let j=0;j<164;j++){
+        const a=j*2.398,d=k.body.rand(.585,.771),r=k.body.rand(.004,.012);
+        k.body.ball([d*Math.cos(a),d>.69?.36:.289,d*Math.sin(a)],r,j%3?cream:'fff8e9',5);
+      }
+    });
+    const dust=dots(root,60),edge=new T.Color(),finger=part(root,k=>{
+      k.oak.ball([0,0,0],[.079,.052,.11],'de9a4f',14);
+      k.trim.ring([0,.069,0],.052,.014,brass);
+      k.oak.bar([0,.023,0],[0,.335,0],.061,pine,.038);
+      k.oak.ball([0,.339,0],[.064,.087,.064],nut,13);
+    });
+    const oven=vapor(tart,[0,.311,-.241],1.143);
+    const filling=stage==='fillTart'?pourOver(root,'fillTart'):null;
+    let last='';
+    return ({stage,b,q,t,reduced})=>{
+      const done=stage==='apiDone'||stage==='apiPlan',pinch=stage==='fluteTart',bake=stage==='bakeTart';
+      const brim=pinch?q:1,pour=pinch?0:stage==='fillTart'?q:1,baked=done?1:bake?soft(q*1.25):0;
+      const key=[brim,pour,baked,b?.angle].join('/');
+      if(last!==key){
+        last=key;
+        for(let j=0;j<n;j++){
+          const a=j*TAU/n,dir=b?.angle<0?-1:1,step=dir<0?(n-j)%n/n:j/n;
+          const up=pinch?soft((brim-step+.023)/.057):1;
+          const wave=Math.cos(a*22)*(.013+.006*up)+Math.sin(a*7)*.003;
+          const high=.177+up*(.157+wave*1.05)+baked*.032;
+          const profile=[[.0001,.075],[.665,.075],[.779+wave,.113],[.806+wave,high-.044],
+            [.794+wave,high-.008],[.748+wave,high+.011],[.699+wave,high-.009],
+            [.685+wave,high-.051],[.635,.117],[.0001,.117]];
+          for(let i=0;i<rows;i++){
+            const [r,h]=profile[i],l=j*rows+i;
+            pos.setXYZ(l,r*Math.cos(a),h,r*Math.sin(a));
+            edge.copy(flour).lerp(brown,clamp(baked*(i===5?.586:.97)+.032*Math.sin(17*a)+wave*4.477));
+            edge.multiplyScalar(.967+(i===5?.116:.012)*Math.cos(22*a)+.019*Math.cos(l*35));
+            colors.setXYZ(l,edge.r,edge.g,edge.b);
+          }
+        }
+        colors.needsUpdate=pos.needsUpdate=true;geo.computeVertexNormals();
+      }
+      finger.visible=pinch;finger.position.set(.751*Math.cos(b?.angle||0),.269,.751*Math.sin(b?.angle||0));
+      dust.clear();
+      if(pinch&&q)for(let j=0;j<32;j++){
+        const a=(b?.angle||0)-.025*j,r=.756+.059*Math.cos(j*2.399);
+        dust.add([r*Math.cos(a),.259+.037*Math.sin(a*22),r*Math.sin(a)],.011,'f9d595');
+      }
+      dust.commit();
+      const depth=.141*soft(pour)+.011;
+      mass.visible=pour>.008;mass.scale.set(Math.max(.032,Math.sqrt(pour)),depth,Math.max(.032,Math.sqrt(pour)));
+      decor.visible=done||bake&&q>.882;
+      tart.position.z=bake?-.893*Math.sin(Math.PI*q):0;
+      tart.position.x=bake?.403*Math.sin(Math.PI*q):0;
+      tart.rotation.y=bake?-.142*Math.sin(Math.PI*q):0;
+      filling?.(q,t,.063+depth);
+      oven(t,reduced?0:bake?baked:stage==='apiDone'?.58:0);
+    };
+  }
+  function pourOver(root,t,drink=false){
+    const source=group(root),pot=part(source,k=>{
+      pan(k,true,.61);
+      k.shiny.cylinder([0,.234,0],.395,.044,drink?'ffe06c':'eda31e',.403,30);
+      for(let i=0;i<8;i++){
+        const a=i*2.399;
+        k.shiny.ball([.241*Math.cos(a),.268,.252*Math.sin(a)],[.069,.023,.042],i%2?'ffe47c':honey,8);
+      }
+    });
+    const flow=cord(root,drink?juice:lemonGel,29,9),glint=cord(root,HoneyWorks.glintMat,22,6);
+    const drops=dots(root,16,Shapes.shiny);
+    return (q,time,y)=>{
+      const u=soft(q*2.26),angle=u*1.057;
+      const [x,z]=between(...API_TRACK[t],soft(q)*.595);
+      pot.position.set(x,.885+.144*u,z);pot.rotation.z=-angle;
+      const start=[x+.392*Math.cos(angle)+.274*Math.sin(angle),pot.position.y-.392*Math.sin(angle)+.274*Math.cos(angle),z];
+      const end=[API_TRACK[t][1][0]+.043*Math.sin(7*q),y,API_TRACK[t][1][1]+.029*Math.sin(q*16)];
+      const stream=a=>{
+        const pt=mix3(start,end,a);
+        pt[0]+=.056*Math.sin(a*Math.PI);pt[1]=mix(start[1],end[1],a*a);
+        return pt;
+      };
+      const a=soft(8*q);
+      flow(q>.006&&stream,h=>a*(.056-.022*h+.004*Math.sin(16*h-.013*time)+.032*h**16));
+      glint(q>.006&&(h=>{const [x,v,z]=stream(h);return [x-.018,v,z+.044-.021*h];}),.005*a);
+      drops.clear();
+      if(q>.054)for(let j=0;j<13;j++){
+        const v=j*2.399,r=.084+.081*((time*.001+j*.26)%1);
+        drops.add([end[0]+r*Math.cos(v),y+.009*Math.sin(j),end[2]+r*Math.sin(v)],[.017,.014,.028],j%3?'fba51d':'ffeb87');
+      }
+      drops.commit();
+    };
+  }
+  function peel(root){
+    part(root,k=>{
+      k.oak.block([0,-.013,0],[2.109,.147,1.535],pine,.057);
+      k.wood.ring([-.894,.053,.51],.089,.013,nut);
+      for(const d of [-1,1]){
+        leaf(k,[d*.522,.084,-.456],d<0?3.29:-.48,.326,.103,basil,.036);
+        lemon(k,[d*.421,.281,-.441],1.164,-.113*d);
+      }
+    });
+    const disks=list(10,j=>part(root,k=>slice(k,[0,0,0],.228,[0,.171*j,0])));
+    const edge=part(root,k=>{
+      k.steel.block([0,.117,-.011],[.021,.265,.823],'b9c3be',.008);
+      k.trim.block([0,.231,.46],[.069,.068,.172],brass,.012);
+      k.oak.bar([0,.24,.477],[0,.32,.799],.066,nut,.061);
+    });
+    return ({q})=>{
+      disks.forEach((v,j)=>{
+        const u=soft(q*11.2-j),x=(j-4.5)*.167;
+        v.position.set(mix(.64*x,x,u),mix(.293,.102,u),.086+.039*Math.cos(j)*u+.254*u);
+        v.rotation.z=mix(-1.571,-.16,u);v.rotation.x=u*.057*Math.cos(j);
+      });
+      edge.position.set(mix(-.855,.844,q),.142+.114*Math.cos(20*Math.PI*q),-.016);
+      edge.rotation.x=.114*Math.sin(20*Math.PI*q);
+    };
+  }
+  function simmer(root,wax=false){
+    part(root,k=>{
+      k.steel.cylinder([0,.023,0],.66,.102,'374646',.686,32);
+      k.trim.ring([0,.069,0],.646,.026,rust);
+      pan(k);
+      k.shiny.cylinder([0,.366,0],.619,.117,wax?'ffcf6a':'fb9811',.648,40);
+    });
+    const tool=spoon(root),foam=dots(root,96,Shapes.shiny),plume=vapor(root,[-.238,.432,-.152],1.17);
+    const ribbons=list(wax?14:9,i=>part(root,k=>{
+      if(wax)lavender(k,[0,0,0],.276,1.07,true);
+      else{
+        const r=.134+i*.006;
+        k.shiny.arc(list(20,j=>[r*Math.sin(j*.174),.009+.008*Math.cos(j*.8),r*Math.cos(j*.174)]),.024,i%2?'f16c09':'ffe275',7,22);
+      }
+    }));
+    return ({t,q,b,reduced})=>{
+      plume(t,reduced?0:.889);
+      const a=b?.angle||0;
+      tool.position.set(.475*Math.cos(a),.391,.475*Math.sin(a));tool.rotation.y=1.55-a;
+      ribbons.forEach((o,j)=>{
+        const v=2.39*j+a*(1-j*.014),r=.411-.028*(j%4);
+        o.position.set(r*Math.cos(v),.427+.018*Math.sin(.002*t+j),r*Math.sin(v));o.rotation.y=-v+q*2;
+      });
+      foam.clear();
+      for(let j=0;j<68;j++){
+        const v=a+j*2.39,r=.611*Math.sqrt(j/68),size=.009+.024*Math.abs(Math.sin(.00375*t+j*1.72));
+        foam.add([Math.cos(v)*r,.428,Math.sin(v)*r],[size,.011,size],wax?j%3?'c28ebf':'f2e4cf':j%4?'ffdb57':'ffeabb');
+      }
+      foam.commit();
+    };
+  }
+  function potting(root,stage){
+    const o=group(root,[.035,-.076,.19]);o.scale.setScalar(1.46);
+    const level=HoneyWorks.jar(o,0,0,0,0,1,false);
+    const bits=dots(o,94,Shapes.shiny);
+    const lid=part(o,k=>{
+      k.trim.cylinder([0,.528,0],.364,.086,brass,.355,42);
+      k.body.cylinder([0,.577,0],.322,.024,cream,.313,34);
+      slice(k,[0,.599,0],.213);
+      k.body.ring([0,.325,0],.366,.019,red);
+      k.body.block([0,.284,.361],[.291,.164,.027],'fff0bc',.009);
+      slice(k,[0,.289,.379],.077,[Math.PI/2,0,0]);
+    });
+    part(root,k=>{
+      lemon(k,[-.665,.146,.124],1.178,-.28);
+      leaf(k,[-.678,.253,.045],3.71,.314,.087,'769b28',.076);
+      slice(k,[.684,-.012,-.184],.172,[0,.51,0]);
+    });
+    const pour=stage==='fillJar'?pourOver(root,'fillJar'):null;
+    return ({q,t,stage})=>{
+      const full=stage==='apiPlan'||stage==='apiDone',u=full?1:q;
+      lid.visible=full;level(u);
+      bits.clear();
+      for(let j=0;j<79;j++){
+        const a=j*2.398,h=.053+.351*(j*.137%1);
+        if(h>.046+.376*u)continue;
+        bits.add([Math.cos(a)*.333,h,Math.sin(a)*.333],[.011,.012,.048],j%4?'ffb413':'ffe781',[.515,a,.06]);
+      }
+      bits.commit();pour?.(q,t,.008+.55*u);
+    };
+  }
+  function squeeze(root){
+    part(root,k=>{
+      k.shiny.vase([0,-.081,0],[[0,0],[.442,.05],[.561,.273],[.631,.315],[.626,.371],[.563,.348],[.501,.228],[0,.191]],teal,36);
+      k.shiny.vase([0,.095,0],[[.253,.011],[.192,.264],[.067,.432],[0,.447]],cream,20);
+      for(let j=0;j<15;j++){
+        const a=j*TAU/15;
+        k.shiny.bar([.237*Math.cos(a),.147,.237*Math.sin(a)],[.051*Math.cos(a),.511,.051*Math.sin(a)],.022,cream,.016);
+      }
+      k.trim.ring([0,.286,0],.593,.011,brass);
+    });
+    const half=part(root,k=>{
+      k.shiny.vase([0,0,0],[[0,.013],[.363,.017],[.37,.047],[.339,.156],[.276,.249],[.113,.354],[.056,.413],[0,.411]],'ffbd0c',33);
+      k.shiny.ring([0,.018,0],.351,.026,cream);
+      k.body.ball([0,.413,0],[.066,.026,.057],basil);
+      leaf(k,[0,.437,0],-.423,.306,.086,basil,.045);
+    });
+    const pool=part(root,k=>k.shiny.cylinder([0,0,0],.512,.021,'ffc724',.512,37)),spray=dots(root,28,Shapes.shiny);
+    return ({b,q,t,g})=>{
+      const a=b.angle;half.rotation.y=-a;half.position.y=.457-.16*q;
+      half.position.x=.047*Math.cos(a);half.position.z=.047*Math.sin(a);
+      pool.position.y=.114+q*.113;
+      spray.clear();
+      if(g?.changed)for(let j=0;j<22;j++){
+        const u=(t*.002+j*.2728)%1,v=j*2.399+a,r=.307+.197*u;
+        spray.add([r*Math.sin(v),.143+.241*(1-u),r*Math.cos(v)],.015,'ffdd49');
+      }
+      spray.commit();
+    };
+  }
+  function drink(root,stage){
+    const o=group(root,[.086,-.063,.171]);
+    shell(o,[[0,0],[.314,0],[.364,.087],[.424,.961],[.421,1.073],[.382,1.073],[.332,.138],[0,.081]],44);
+    const surface=group(o,[0,.083,0]);
+    shell(surface,[[0,0],[.311,0],[.372,.948],[.37,.987],[0,.989]],44,juice);
+    part(o,k=>{
+      for(const y of [.054,1.063])k.shiny.ring([0,y,0],y>.9?.406:.342,.016,'ccebe1',undefined,38);
+      k.shiny.arc([[.316,.105,.114],[.346,.465,.143],[.372,.941,.116]],.012,cream);
+      k.shiny.arc([[-.312,.066,.147],[-.335,.376,.145],[-.354,.864,.142]],.009,'eef9ed');
+    });
+    const bubbles=dots(o,48,Shapes.shiny);
+    const top=part(o,k=>{
+      slice(k,[-.369,1.068,.011],.241,[1.041,-.183,0]);
+      leaf(k,[.043,.97,-.012],.351,.337,.096,basil,.092);
+      k.body.bar([.132,.814,.083],[.357,1.442,.224],.037,'dd7243');
+      for(let j=0;j<8;j++){
+        const y=j*.076;
+        k.body.bar([.133+y*.355,.814+y,.083+.22*y],[.143+y*.355,.84+y,.089+.22*y],.038,cream);
+      }
+    });
+    const flow=stage==='pourFizz'?pourOver(root,'pourFizz',true):null;
+    return ({q,t,stage})=>{
+      const u=stage==='pourFizz'?q:1;
+      surface.scale.y=.891*Math.max(.003,u);top.visible=u===1;
+      flow?.(q,t,.03+.878*u);
+      bubbles.clear();
+      for(let i=0;i<42;i++){
+        const a=i*2.398,h=(i*.248+t*.00046)%1,r=.261+.037*Math.cos(i*1.776);
+        if(h>u)continue;
+        bubbles.add([r*Math.cos(a),.108+.844*h,r*Math.sin(a)],.009+.013*h,'fff7da');
+      }
+      bubbles.commit();
+    };
+  }
+  function dairy(root,stage){
+    const mashing=stage==='crushBerry',mixing=stage==='swirlMilk';
+    part(root,k=>{
+      k.shiny.vase([0,0,0],[[0,.006],[.417,.014],[.583,.136],[.681,.437],[.674,.497],[.629,.488],[.546,.197],[0,.117]],'59898a',48);
+      k.shiny.ring([0,.473,0],.668,.017,cream,undefined,44);
+      k.shiny.ring([0,.419,0],.666,.013,brass,undefined,44);
+      k.shiny.cylinder([0,.386,0],.61,.083,mashing?'c22d46':snow,.613,48);
+      berry(k,[-.732,.191,.657],.935,-.17);
+    });
+    const fruit=list(5,i=>part(root,k=>berry(k,[0,0,0],.906,i*.69)));
+    const tool=mashing?part(root,k=>{
+      k.oak.cylinder([0,.049,0],.175,.166,pine,.212,22);
+      k.oak.bar([0,.119,0],[0,.59,.133],.086,nut,.057);
+      k.trim.ring([0,.136,0],.193,.012,brass);
+    }):spoon(root);
+    const ribbon=part(root,k=>{
+      for(const d of [-1,1])k.shiny.arc(list(38,j=>{
+        const a=j*.173,r=.067+j*.012;
+        return [d*Math.cos(a)*r,.428,d*Math.sin(a)*r];
+      }),.047,d>0?'ef8e9b':'c8244a',11,56);
+    });
+    const leaves=part(root,k=>{
+      for(let i=0;i<4;i++)leaf(k,[.143,.515,0],-.68+i*.695,.264,.078,basil,.052);
+    });
+    return ({b,q})=>{
+      const a=b?.angle||0;
+      tool.visible=mashing||mixing;
+      if(mashing)tool.position.set(0,.433,mix(.696,-.725,q));
+      else {tool.position.set(.423*Math.cos(a),.416,.423*Math.sin(a));tool.rotation.y=-a+Math.PI/2;}
+      ribbon.visible=!mashing;ribbon.rotation.y=-a;ribbon.scale.x=ribbon.scale.z=.421+.579*(mixing?q:1);
+      fruit.forEach((v,j)=>{
+        const z=.349-j*.185;
+        v.visible=mashing||!mixing&&j<3;
+        v.position.set((j%2?1:-1)*.177,.519,mashing?z:j*.173-.162);
+        v.scale.y=mashing?1-.89*soft((q-.11*j)*6):1;
+      });
+      leaves.visible=!mashing&&!mixing;
+    };
+  }
+  function herbs(root){
+    part(root,k=>{
+      for(const d of [-1,1])k.oak.block([d*1.013,.435,-.857],[.106,.958,.116],nut,.018);
+      k.wood.block([0,.838,-.852],[2.143,.089,.111],pine,.018);
+      for(let j=-1;j<2;j++)k.trim.ring([j*.518,.714,-.803],.104,.018,brass,[0,0,0]);
+    });
+    const fresh=part(root,k=>{
+      for(let i=-1;i<=1;i++)lavender(k,[.268*i,0,0],1.284,.214*i,false,true);
+    });
+    const tied=part(root,k=>{
+      for(let j=-1;j<=1;j++)lavender(k,[j*.162,0,0],1.467,.213*j,true,true);
+    });
+    const band=part(root,k=>{
+      for(let j=0;j<4;j++)k.body.ring([0,0,.027*j],.174,.014,cream,[0,0,0],21);
+    });
+    const twine=cord(root,HoneyWorks.waxMat,22,6);
+    return ({stage,q})=>{
+      const bind=stage==='bindHerbs',h=bind?0:stage==='hangHerbs'?q:1;
+      const p=[0,.151+h*.524,bind?.107:mix(.579,-.414,h)];
+      const size=bind?1-.431*q:.569;
+      [fresh,tied].forEach(v=>{v.position.set(...p);v.rotation.x=-.912*h;v.scale.x=size;});
+      fresh.visible=h<.866;tied.visible=!fresh.visible;
+      band.visible=!bind||q>.353;band.position.set(0,p[1]+.077,p[2]+.051-.249*h);band.scale.y=.588;
+      twine(bind&&(u=>[mix(-.795,mix(-.764,.787,q),u),.287+.043*Math.sin(Math.PI*u),.162]),.016);
+    };
+  }
+  function waxPillar(parent,style,full=true){
+    const wax=Chandler.pillar(parent,style,full);
+    part(wax.o,k=>{
+      for(let j=0;j<9;j++){
+        const a=j*TAU/9;
+        k.body.pose([.237*Math.sin(a),.366,.237*Math.cos(a)],[1.468,a,0],m=>{
+          m.bar([0,0,.252],[0,0,-.061],.007,'6c7d39',.005);
+          for(let l=0;l<7;l++){
+            m.ball([l%2?-.017:.017,.015,-.038-l*.028],[.023,.013,.043],l%2?'835199':'b486b1',7,[0,l%2?.54:-.54,0]);
+          }
+        });
+      }
+      k.body.ring([0,.164,0],.249,.013,cream,undefined,36);
+      k.body.ring([0,.186,0],.249,.009,cream,undefined,36);
+    });
+    return wax;
+  }
+  function candle(root,stage,pattern){
+    if(stage==='steepWax')return simmer(root,true);
+    if(['stringWick','pourWax','peelMould'].includes(stage))return Chandler.waxwork(root,pattern,stage);
+    const candle=group(root,[0,.037,.089]);
+    waxPillar(candle,pattern);
+    const flame=Chandler.light(candle,true);
+    part(root,k=>{
+      plate(k,.557,0,'98739c');
+      lavender(k,[-.611,.069,.221],1.151,-.513,true,true);
+    });
+    const spark=part(root,k=>{
+      k.wood.bar([0,0,0],[.419,.144,.247],.019,'f7c37a');
+      k.body.ball([0,0,0],[.051,.078,.042],'ff8e14',11);
+    });
+    return ({t,q,stage})=>{
+      const lighting=stage==='lightLavender';
+      spark.visible=lighting;spark.position.set(mix(.839,0,q),1.04,mix(.584,.079,q));
+      flame(lighting?soft((q-.743)*4):1,t);
+    };
+  }
+  function dish(k,id){
+    if(id==='lemonTart'){
+      plate(k,.35,0);
+      k.body.cylinder([0,.071,0],.244,.086,'bd6120',.281,34);
+      k.shiny.cylinder([0,.114,0],.241,.022,custard,.242,33);
+      for(let j=0;j<24;j++){
+        const a=j*TAU/24;k.body.ball([.256*Math.cos(a),.119,.256*Math.sin(a)],[.034,.042,.034],'eea339',7);
+      }
+      for(let j=0;j<2;j++)slice(k,[-.071+.133*j,.139,.043],.09,[0,.103,j?.185:-.174]);
+      for(let i=0;i<3;i++)leaf(k,[-.021,.17,.011],i*1.02-2.418,.117,.037,basil,.021,false);
+    }else if(id==='yogurt'){
+      k.shiny.vase([0,0,0],[[0,.003],[.121,.018],[.226,.146],[.24,.198],[.221,.219],[0,.186]],teal,22);
+      k.shiny.cylinder([0,.202,0],.221,.012,snow,.221,32);
+      for(let i=-1;i<2;i++)berry(k,[.108*i,.238,.033*Math.cos(i*3)],.341,i,false);
+    }else{
+      k.shiny.cylinder([0,.191,0],.123,.373,'ffbc29',.155,24);
+      k.shiny.ring([0,.383,0],.158,.013,cream,undefined,22);
+      slice(k,[-.115,.393,.019],.111,[.982,0,0]);
+      k.body.bar([.043,.386,.017],[.12,.558,.034],.014,red);
+    }
+  }
+  function make(root,id,stage){
+    if(id==='yogurt')return dairy(root,stage);
+    if(id==='dryHerbs')return herbs(root);
+    sugarDust(root);
+    if(id==='lemonTart')return pastry(root,stage);
+    if(id==='lemonade')return stage==='twistLemon'?squeeze(root):drink(root,stage);
+    return stage==='sliceCitrus'?peel(root):stage==='stirPeel'?simmer(root):potting(root,stage);
+  }
+  return {make,dish,candle,waxPillar};
 })();
 
 </script>
@@ -99327,10 +100921,10 @@ const Stations=(()=>{
     const valley=Valley.create(scene,areas);
     Orchard.attach(scene,areas);
     FruitWorks.attach(scene,areas);
-    const furnishings=MeadowKit.install(scene,areas),pier=Pier.install(scene,areas),timber=Timber.install(scene,areas),bend=Bend.install(scene,areas),apiary=Apiary.install(scene,areas);
+    const furnishings=MeadowKit.install(scene,areas),pier=Pier.install(scene,areas),timber=Timber.install(scene,areas),bend=Bend.install(scene,areas),apiary=Apiary.install(scene,areas),springs=Springs.install(scene,areas);
     scene.updateMatrixWorld(true);
     function refresh(f,site,g,time,reduced=false){
-      upgrade(f,site);valley(site,time,reduced);furnishings(f,site);pier(f,site,time,reduced);timber(f,site,time,reduced);bend(f,site,time,reduced);apiary(f,site,time,reduced);
+      upgrade(f,site);valley(site,time,reduced);furnishings(f,site);pier(f,site,time,reduced);timber(f,site,time,reduced);bend(f,site,time,reduced);apiary(f,site,time,reduced);springs(f,site,time,reduced);
       for(const [key,a] of Object.entries(areas)){
         if(key==='mould'&&site!=='mould'||key==='candy'&&site==='mould')continue;
         a.refresh(f,String(site)===key?g:null,time,String(site)===key,reduced,site);
@@ -99669,7 +101263,7 @@ const PantryUI=({pic,icon,face,btn,coins,line,action,names,cropTarget,progressDo
     '<b>'+unit+value+'</b>'+btn(id+':'+(value+1),'+','',disabled(value>=max)+' aria-label="One more"')+'</div>';
   function next(f,[where,text,item,action],cls='buy'){
     const dest=CROPS[where]?cropTarget(f,where):where;
-    const link=action==='api'?'openApi:'+item:action==='bend'?'openBend:'+item:action==='kit'?'kitView:'+item:action==='wood'?'openWood:'+item:action==='box'?'box:'+item:action==='offers'?'manifest:'+item:action==='shelf'?'shelf':['pantry','orders'].includes(dest)?dest:dest===-1?'yard':
+    const link=action==='roof'?'roofPlan':action==='api'?'openApi:'+item:action==='bend'?'openBend:'+item:action==='kit'?'kitView:'+item:action==='wood'?'openWood:'+item:action==='box'?'box:'+item:action==='offers'?'manifest:'+item:action==='shelf'?'shelf':['pantry','orders'].includes(dest)?dest:dest===-1?'yard':
       item&&MEADOW_SITES[item]===dest?'openCraft:'+item:dest==='bakery'&&pastry(item)?'openRecipe:'+item:fruitStation(item)===dest&&item?'openFruit:'+item:'site:'+dest;
     return btn(link,(dest===-1?'Beds':text)+icon('go',16),cls);
   }
@@ -99704,10 +101298,16 @@ const PantryUI=({pic,icon,face,btn,coins,line,action,names,cropTarget,progressDo
         if(id==='glass')packed(1,'Unwrap at the gate','site:gate');
         if(id==='bread')packed(f.glass.cargo.length,'Theo','site:gate');
         if(['bread','jam'].includes(id))packed(f.orchard.tea[id],'Tea tray','site:tea');
+        if(f.springs.fitted[id])packed(1,'Warm Springs · Fitted','springTools');
+        if(id==='scentedCandle'&&f.springs.candle!==null)packed(1,'Greenhouse','springTake','Take back');
         if(id==='lantern')packed(f.apiary.lamps.length,'Pier lights','liftLamp','Take one');
         if(f.bend.fitted[id])packed(1,names[BEND_MOUNT[id][0]],'bendLift:'+id,'Take back');
         if(f.bend.drink&&id==='juice')packed(1,'Juice jug','site:willow');
-        for(const [k,shelf] of Object.entries(f.bend.racks))packed(shelf.filter(v=>v.id===id).length,label(k),'kitView:'+k);
+        for(const [k,shelf] of Object.entries(f.bend.racks)){
+          const fitted=k==='gardenKit'?roofLocked(f.springs,id):0;
+          if(fitted)packed(fitted,'Greenhouse · Fitted','site:glasshouse');
+          packed(shelf.filter(v=>v.id===id).length-fitted,label(k),'kitView:'+k);
+        }
         if(f.wood.fitted[id])packed(1,names[WOOD_MOUNT[id][0]],'unfitWood:'+id,'Take back');
         if(f.wood.tent&&id==='awning')packed(1,'Stretch the awning','site:willow','Continue');
         if(f.meadow.fitted[id])packed(1,PLACEMENT[id][1],'retrieve:'+id,'Take back');
@@ -99748,6 +101348,7 @@ const PantryUI=({pic,icon,face,btn,coins,line,action,names,cropTarget,progressDo
       for(const [site,b] of Object.entries(f.apiary.jobs)){
         if(batchActive(b))jobs+=actionRow(b.id,names[site],action[b.stage][0],'site:'+site);
       }
+      if(f.springs.preview&&!roofReady(f))jobs+=actionRow('lemon','Greenhouse',action[tasks(f,'glasshouse')[0]][0],'site:glasshouse');
       if(f.bend.hearth)jobs+=actionRow('brick','Wider oven','Set the hearth','site:stoneRack');
       for(const [site,build] of Object.entries(f.bend.build))if(build.paid&&build.progress<1)
         jobs+=actionRow(BEND_SHOPS[site].sign,names[site],'Install the kiln','site:'+site);
@@ -99784,20 +101385,22 @@ const PantryUI=({pic,icon,face,btn,coins,line,action,names,cropTarget,progressDo
     return [body,btn('pantry','Back','soft')+btn('sell:'+id+':'+value,'Sell '+value+' · '+net,'buy')];
   }
   function library(f,filter){
-    const tabs={all:'All',bakery:'Bakery',kitchen:'Kitchen',orchard:'Orchard',meadow:'Meadow',yard:'Yard',pier:'Pier',wood:'Wood',bend:'Stone',apiary:'Apiary'};
+    const tabs={all:'All',bakery:'Bakery',kitchen:'Kitchen',orchard:'Orchard',meadow:'Meadow',yard:'Yard',pier:'Pier',wood:'Wood',bend:'Stone',apiary:'Apiary',springs:'Springs'};
     const choice=Object.hasOwn(tabs,filter)?filter:'all';
-    const group=id=>apiRecipe(id)?'apiary':bendRecipe(id)||kitGoal(id)?'bend':freight(id)?'pier':FRUIT.includes(id)||['press','dryer'].includes(CATALOG[id].site)?'orchard':
+    const group=id=>own(SPRING_GOODS,id)?'springs':apiRecipe(id)?'apiary':bendRecipe(id)||kitGoal(id)?'bend':freight(id)?'pier':FRUIT.includes(id)||['press','dryer'].includes(CATALOG[id].site)?'orchard':
       ['kitchen','candy','mould','copper','tea','stove','skillet','flaker'].includes(CATALOG[id].site)?'kitchen':
       meadowSite(CATALOG[id].site)||id==='wool'?'meadow':
       pastry(id)?'bakery':'yard';
     const shelf=f.shelf?actionRow(f.shelf.id,'On the shelf',action[f.shelf.stage][0],'shelf'):'';
     const recent=f.book?btn('read:'+f.book.id+':'+f.book.view,bookIcon+'Last page · '+label(f.book.id)+icon('go',15),'linkrow'):'';
-    const list=Object.keys(CATALOG).filter(k=>choice==='all'||(choice==='apiary'?own(API_GOODS,k):choice==='bend'?bendRecipe(k)||kitGoal(k):choice==='wood'?woodlandSite(CATALOG[k].site)||k==='ingot':
+    const list=Object.keys(CATALOG).filter(k=>choice==='all'||(choice==='springs'?k==='gardenKit'||own(SPRING_GOODS,k):
+      choice==='bakery'&&API_SITE[k]==='lemonKitchen'||choice==='meadow'&&k==='yogurt'?true:
+      choice==='apiary'?own(API_GOODS,k)||k==='scentedCandle':choice==='bend'?bendRecipe(k)||kitGoal(k):choice==='wood'?woodlandSite(CATALOG[k].site)||k==='ingot':
       choice==='pier'?freight(k):!woodlandSite(CATALOG[k].site)&&group(k)===choice));
     const tabsHtml='<div class="paperTabs chapters">'+Object.entries(tabs).map(([k,name])=>position('library:'+k,name,k===choice)).join('')+'</div>';
     const bins=pantry(f);
     const tiles='<div class="recipeGrid">'+list.map(k=>{
-      const make=apiRecipe(k)?recipeLimit(f,k)>0&&!apiBusy(f,API_SITE[k]):kitGoal(k)?!Object.keys(kitNeed(f,k)).length:bendRecipe(k)?bendOpen(f,BEND_SITE[k])&&recipeLimit(f,k)>0:
+      const make=springCrop(k)?!!recipeLimit(f,k):apiRecipe(k)?recipeLimit(f,k)>0&&!apiBusy(f,API_SITE[k]):kitGoal(k)?!Object.keys(kitNeed(f,k)).length:bendRecipe(k)?bendOpen(f,BEND_SITE[k])&&recipeLimit(f,k)>0:
         Object.keys(CATALOG[k].inputs).length&&recipeLimit(f,k)>0;
       const stock=bins[k].free?'<em>'+bins[k].free+'</em>':make?icon('check',15):'';
       return btn('card:'+k,pic(k,48)+label(k)+stock,'');
@@ -99828,6 +101431,11 @@ const PantryUI=({pic,icon,face,btn,coins,line,action,names,cropTarget,progressDo
       const need=b?freightNeed(b):r.need;
       rows.push({ready:available(f,need),html:actionRow(key,r.route,
         'Trade for '+r.qty+' '+label(key).toLowerCase(),'manifest:'+key)});
+    }
+    if(id==='coil'||id==='pot'||id==='scentedCandle'){
+      const ready=roofReady(f),on=id==='scentedCandle'?f.springs.candle!==null:f.springs.fitted[id];
+      rows.push({ready:!!f.stock[id]||!!on,html:actionRow('lemon','Warm Springs',
+        !ready?'Build the greenhouse':on?'In place':id==='pot'?'One more plant':id==='coil'?'Regrow 55% faster':'Light the window',ready?'springTools':'site:glasshouse')});
     }
     if(tableSlot(id)){
       const here=f.pier.guest[tableSlot(id)]?.id===id;
@@ -99939,11 +101547,14 @@ const PantryUI=({pic,icon,face,btn,coins,line,action,names,cropTarget,progressDo
         return actionRow(k,label(k)+' ×'+q,(q-remaining)+' reserved · '+bins[k].free+' free'+
           (bins[k].incoming?' · '+bins[k].incoming+' in progress':''),'read:'+k+':from');
       }).join('');
-      return pieces+actionRow(id,'Project rack',Object.keys(need).length?'Set aside one at a time':'Materials ready','kitView:'+id);
+      const go=id==='gardenKit'?actionRow('lemon','Warm Springs',roofReady(f)?'Pick lemons':'Try the roof','site:glasshouse'):'';
+      return go+pieces+actionRow(id,'Project rack',Object.keys(need).length?'Set aside one at a time':'Materials ready','kitView:'+id);
     }
     const rival=freight(id)?actionRow(id,FREIGHT[id].route,'Trade for '+FREIGHT[id].qty,'manifest:'+id):'';
     const unpack=freight(id)&&f.pier.boxes.some(b=>b.id===id&&b.stage==='arrived')?
       actionRow(id,'Unpack','Ready at the ferry','site:ferry'):'';
+    if(springCrop(id))return actionRow('lemon','Greenhouse',roofReady(f)?springStep(f,id)[1]:'At Warm Springs',roofReady(f)?'site:'+SPRING_CROPS[id]:'site:glasshouse')+
+      actionRow('gardenKit','Project',roofReady(f)?'Fittings':'2 frames + 2 panes',roofReady(f)?'springTools':'roofPlan');
     if(id==='sunSeed')return actionRow('sunSeed','Sunflowers',f.apiary.sunAt?'Ripening':'Three measures per harvest','site:sunflowers');
     if(id==='wax'||id==='honey')return actionRow('honey','Beehive',apiHive(f)?'One jar + one beeswax':'Try before building','site:hive')+
       actionRow('flowers','Flower beds',BLOOMS[f.apiary.row]+' honey','site:flowers');
@@ -100047,7 +101658,7 @@ const PantryUI=({pic,icon,face,btn,coins,line,action,names,cropTarget,progressDo
       btn('library',bookIcon,'soft','aria-label="All recipes"');
     const libraryBtn=btn('library',bookIcon+'All recipes'+icon('go',15),'linkrow');
     const variants=f.apiary.styles[id];
-    const types=variants?.length?'<div class="summary">'+(id==='candle'||id==='lantern'?MOULDS:BLOOMS).map((text,j)=>{
+    const types=variants?.length?'<div class="summary">'+(id==='candle'||id==='scentedCandle'||id==='lantern'?MOULDS:BLOOMS).map((text,j)=>{
       const count=variants.filter(v=>v===j).length;return count?text+' ×'+count:'';
     }).filter(Boolean).join(' · ')+'</div>':'';
     return [parent+header+(kitGoal(id)?'':miniCount(b))+types+batch+tabs+info+busy+libraryBtn+(f.pinned!==null&&f.pinned!==id?planned(f):''),direct+entry];
@@ -100079,6 +101690,7 @@ const PantryUI=({pic,icon,face,btn,coins,line,action,names,cropTarget,progressDo
 const ValleyUI=(()=>{
   const places={
     valley:[
+      ['springs','Springs','lemon',[-6.76,2.4,-20.3]],
       ['apiary','Apiary','honey',[-13.499,.817,-7.639]],
       ['meadow','Meadow','rug',[8.145,.227,1.692]],
       ['slope','Orchard','tree',[-8.86,.22,4.66]],
@@ -100088,7 +101700,17 @@ const ValleyUI=(()=>{
       ['quarry','Stone Bend','jug',[10.51,.468,18.48]],
       ['woodland','Woodland','log',[-5.37,.24,14.48]]
     ],
+    springs:[
+      ['glasshouse','Greenhouse','lemon',[-6.43,2.39,-20.37]],
+      ['trellis','Lemons','lemon',Springs.spots.trellis],
+      ['planter','Seedlings','herbs',Springs.spots.planter],
+      ['airer','Dry herbs','dryHerbs',Springs.spots.airer],
+      ['apiary','Apiary','honey',[-9.399,.524,-15.366]],
+      ['slope','Orchard','tree',[-6.66,.214,-13.155]],
+      ['bank','Bakery','bread',[-3.332,.399,-13.862]]
+    ],
     apiary:[
+      ['springs','Springs','lemon',[-10.344,.021,-15.08]],
       ['flowers','Flowers','flowers',Apiary.spots.flowers],
       ['hive','Hive','honey',Apiary.spots.hive],
       ['sunflowers','Seeds','sunSeed',Apiary.spots.sunflowers],
@@ -100098,6 +101720,7 @@ const ValleyUI=(()=>{
       ['slope','Orchard','tree',[-10.121,.944,-5.147]]
     ],
     slope:[
+      ['springs','Springs','lemon',[-6.807,.65,-13.891]],
       ['apiary','Apiary','honey',[-11.2,.931,-9.186]],
       ['bank','Bakery','bread',[-6.84,.85,-8.628]],
       ['press','Press','juice',Valley.sites.press],
@@ -100163,6 +101786,7 @@ const ValleyUI=(()=>{
       const point=rig.ground(x,y,.91);
       if(point){
         const [u,v]=point;
+        if(v< -14.3&&v> -22.67&&u> -11.48&&u< -2.694)return 'springs';
         if(v< -6.72&&v> -14.095&&u< -8.129&&u> -17.9)return 'apiary';
         if(v>9.8&&v<22.44&&(u>11.134||u>7.451&&v>14.847))return 'quarry';
         if(v>11.355&&v<22.791&&u<1.46&&u>-9.258)return 'woodland';
@@ -100181,7 +101805,9 @@ const ValleyUI=(()=>{
     return target;
   }
   function home(site){
-    if(['stove','skillet','flaker'].includes(site))return 'bank';
+    if(springSite(site)||site==='airer')return 'springs';
+    if(site==='milkBar')return 'meadow';
+    if(['lemonKitchen','stove','skillet','flaker'].includes(site))return 'bank';
     if(apiarySite(site))return 'apiary';
     if(bendSite(site))return 'quarry';
     if(woodlandSite(site))return 'woodland';
@@ -100221,13 +101847,16 @@ const ValleyUI=(()=>{
     function hub(f,site){
       const rig=view.rig;
       const link=f.pinned!==null?goalStep(f)[0]:null;
-      const dest=site==='slope'&&home(link)==='apiary'?'apiary':site==='apiary'&&home(link)==='slope'?'slope':
+      const dest=['slope','apiary'].includes(site)&&home(link)==='springs'?'springs':
+        site==='springs'&&['apiary','slope','bank'].includes(home(link))?home(link):
+        site==='bank'&&link==='lemonKitchen'?'bakery':site==='meadow'&&link==='milkBar'?'dairy':site==='slope'&&home(link)==='apiary'?'apiary':site==='apiary'&&home(link)==='slope'?'slope':
         ['pier','woodland'].includes(site)&&home(link)==='quarry'?'quarry':
         site==='quarry'&&['woodland','pier'].includes(home(link))?home(link):site==='pier'&&home(link)==='woodland'?'woodland':site==='meadow'&&home(link)==='pier'?'pier':site==='valley'&&link?home(link)||(['pantry','orders'].includes(link)?null:'farm'):site==='slope'&&home(link)==='bank'?'bank':
         site==='bank'&&home(link)==='slope'?'slope':
         site==='bank'&&home(link)==='meadow'?'meadow':site==='meadow'&&home(link)==='bank'?'bank':
         site==='bank'&&['flaker','skillet'].includes(link)?'stove':site==='meadow'&&['vat','spindle'].includes(link)?'loom':link;
       const labels=places[site].map(([to,title,id,pos])=>{
+        if(site==='springs'&&!roofReady(f)&&['trellis','planter'].includes(to))return '';
         const isMap=site==='valley',[px,py]=rig.screen(...pos);
         const point=to===dest||to==='candy'&&dest==='mould';
         const margin=(isMap?50:34)+title.length*3.1+(point?7:0);
@@ -100375,7 +102004,7 @@ const MeadowUI=(()=>{
     function relatives(f,site,id){
       if(site==='frame')return (f.upgrades.sheep?link('sheep','sheep','Pen'):link('lesson','linen','Nell'))+
         (id==='thread'?drive():btn('stripe',pic('beet',24)+'Stripe '+(f.meadow.stripe?'✓':'+1'),'chip','aria-pressed="'+f.meadow.stripe+'"'));
-      if(site==='dairy')return link('cow','milk','Cow')+drive();
+      if(site==='dairy')return link('cow','milk','Cow')+link('milkBar','yogurt','Yogurt')+drive();
       if(site==='loom')return link('vat','dye','Dye')+link('flaxBench','flax','Flax')+link('lesson','linen','Nell');
       if(site==='flaxBench')return link('loom','blanket','Loom')+link('spindle','rope','Twist')+link('lesson','linen','Nell');
       if(site==='spindle')return link('flaxBench','flax','Flax')+link('loom','blanket','Loom');
@@ -100830,15 +102459,15 @@ const BendUI=(()=>{
       const pin=btn('pin:'+id,icon('bookmark',19)+' '+(f.pinned===id?'Unpin':'Pin'),'chip'+(f.pinned===id?' marked':''),'aria-pressed="'+(f.pinned===id)+'"');
       const list=Object.entries(kit.need).map(([k,n])=>{
         const count=n-(need[k]||0);
-        const back=btn('kitBack:'+id+':'+k,'−','','aria-label="Take back '+label(k)+'"'+(!count?' disabled':''));
+        const back=btn('kitBack:'+id+':'+k,'−','','aria-label="Take back '+label(k)+'"'+(!count||id==='gardenKit'&&count<=roofLocked(f.springs,k)?' disabled':''));
         const card=btn('card:'+k+':from',pic(k,25)+'<b>'+count+'/'+n+'</b>','','aria-label="'+label(k)+' recipe"');
         const add=btn('kitAdd:'+id+':'+k,'+','','aria-label="Reserve '+label(k)+'"'+(count===n||!f.stock[k]?' disabled':''));
         return '<div class="kitSlot glass">'+back+card+add+'</div>';
       }).join('');
       const step=kitStep(f,id);
-      const next=ready?id==='hearthKit'?chip('openHearth','Build oven',true):'':
+      const next=id==='gardenKit'?chip('site:glasshouse',pic('lemon',22)+(roofReady(f)?'Visit':'Build'),true):ready?id==='hearthKit'?chip('openHearth','Build oven',true):'':
         step[0]!=='stoneRack'?ledger.next(f,step,'chip paper'):'';
-      const text=ready?(id==='hearthKit'?'Ready to install':'Materials saved'):kit.name+' · Set aside';
+      const text=id==='gardenKit'&&roofReady(f)?'Fitted at Warm Springs':ready?(id==='hearthKit'?'Ready to install':'Materials saved'):kit.name+' · Set aside';
       return tabs+links(book(id)+pin+next,true)+'<div class="workdock"><div class="hint">'+text+'</div><div class="kitLoad">'+list+'</div></div>';
     }
     function work(f,s,t,hints){
@@ -100955,7 +102584,7 @@ const ApiaryUI=(()=>{
     const slots=html=>'<div class="ovenChoices glass beeTabs">'+html+'</div>';
     const tab=(cmd,text,on)=>btn(cmd,text,'','aria-pressed="'+on+'"');
     const swatch=i=>'<i class="swatch" style="--oak:#'+['ffb7a2','b399e8','f8bb27'][i]+'"></i>';
-    const short={gingerbread:'Spice',glazedBun:'Glaze',infusion:'Tea',polish:'Balm',herbOil:'Mint oil',oil:'Oil',lantern:'Lantern',candle:'Candle'};
+    const short={marmalade:'Jam',lemonTart:'Tart',lemonade:'Lemonade',yogurt:'Yogurt',dryHerbs:'Lavender',scentedCandle:'Floral',gingerbread:'Spice',glazedBun:'Glaze',infusion:'Tea',polish:'Balm',herbOil:'Mint oil',oil:'Oil',lantern:'Lantern',candle:'Candle'};
     function work(f,s,t,hints){
       const w=f.apiary,cue=action[t][hints?1:0];
       if(t==='setHive')return progressDock(cue,'',w.build);
@@ -100976,16 +102605,20 @@ const ApiaryUI=(()=>{
             chip('site:oilpress',pic('oil',23)+'Oil press')+chip('openRecipe:seedLoaf',pic('seedLoaf',23)+'Loaf');
           return links(book(id)+tops)+progressDock(title,chip('apiStart:'+id+':trial','Try')+buy,null,false);
         }
-        const tabs=slots(API_MENU[s].map(k=>tab('openApi:'+k,pic(k,24)+short[k],id===k)).join(''));
+        const tabs=API_MENU[s].length===1?'':slots(API_MENU[s].map(k=>tab('openApi:'+k,pic(k,24)+short[k],id===k)).join(''));
         const jars=w.styles.honey,aroma=jars.at(-1),other=jars.find(v=>v!==aroma);
-        const choice=id==='candle'?chip('apiMould:'+((w.mould+1)%3),MOULDS[w.mould]+icon('next',16)):
+        const choice=id==='candle'||id==='scentedCandle'?chip('apiMould:'+((w.mould+1)%3),MOULDS[w.mould]+icon('next',16)):
           API_COST[id].honey&&aroma!=null?(other!=null?chip('pickJar:'+other,swatch(aroma)+BLOOMS[aroma]+icon('next',16)):
           chip('site:hive',swatch(aroma)+BLOOMS[aroma])):'';
-        const extra=s==='chandler'?w.lamps.length?chip('card:lantern:uses',pic('lantern',25)+'Pier ×'+w.lamps.length):chip('site:hive',pic('wax',23)+'Hive'):
+        const extra=s==='lemonKitchen'?chip('site:trellis',pic('lemon',23)+'Tree')+chip('site:bakery',pic('bread',23)+'Oven'):
+          s==='milkBar'?chip('site:planter',pic('strawberry',22)+'Berries')+chip('site:dairy',pic('milk',23)+'Dairy'):
+          s==='airer'?chip('site:planter',pic('herbs',23)+'Herbs')+chip('openApi:scentedCandle',pic('scentedCandle',24)+'Wax'):
+          id==='scentedCandle'?chip('site:airer',pic('dryHerbs',23)+'Rack'):s==='chandler'?w.lamps.length?chip('card:lantern:uses',pic('lantern',25)+'Pier ×'+w.lamps.length):chip('site:hive',pic('wax',23)+'Hive'):
           s==='oilpress'?chip('site:sunflowers',pic('sunSeed',24)+'Seeds'):chip('site:bakery',pic('bread',22)+'Oven');
         const ready=recipeLimit(f,id)>=n;
         const make=ready?chip('apiStart:'+id,'Make ×'+n,true):ledger.next(f,recipeStep(f,id,n),'chip paper');
-        return tabs+links(choice+extra+library(),true)+'<div class="workdock recipeDock woodDock beeDock">'+recipeLine(f,id)+
+        const chapter=own(SPRING_GOODS,id)?chip('library:springs',icon('book',17)+'Book'):library();
+        return tabs+links(choice+extra+chapter,!!tabs)+'<div class="workdock recipeDock woodDock beeDock">'+recipeLine(f,id)+
           '<div class="actions">'+chip('apiStart:'+id+':trial','Try')+make+'</div></div>';
       }
       const trial=b.trial?'Trial · ':'';
@@ -100998,7 +102631,11 @@ const ApiaryUI=(()=>{
         (API_COST[id]?.honey?BLOOMS[b.variants.at(-1)]+' · ':'')+names[id]+(n>1?' ×'+n:'');
       if(b.trial)return progressDock('Trial · No sale',chip('apiKeep:'+id,'Done',true),b,false);
       const keep=chip('apiKeep:'+id,'Keep');
-      const more=id==='honey'?chip('openApi:candle',pic('wax',22)+'Candles',true):
+      const more=id==='marmalade'?chip('citrusNext',pic('lemonTart',25)+'Tart',true):
+        id==='dryHerbs'?chip('openApi:scentedCandle',pic('scentedCandle',25)+'Candle',true):
+        id==='scentedCandle'&&roofReady(f)&&f.springs.candle===null?chip('springLight','Light the sill',true):
+        tableSlot(id)?chip('site:willow',pic(id,25)+'Table',true):
+        id==='honey'?chip('openApi:candle',pic('wax',22)+'Candles',true):
         id==='candle'?chip('apiKeepNext:candle',pic('lantern',23)+'Lantern',true):
         id==='lantern'&&w.lamps.length<CFG.LAMP_POSTS?chip('hangLamp','Hang at pier',true):
         id==='polish'&&f.wood.fitted.carvedSign&&!f.wood.fitted.carvedSign.sealed?chip('buffBoard','Wax sign',true):
@@ -101014,6 +102651,162 @@ const ApiaryUI=(()=>{
       return [body,pay+use];
     }
     return {work,sheet};
+  }
+  return {create,art,sign};
+})();
+
+</script>
+<script>
+'use strict';
+// A single tag follows the roof across the mill, the board and both
+// crates. It only opens a sheet. The sheet actions still need a gesture
+// at the destination, or a separately confirmed purchase.
+const SpringsUI=(()=>{
+  const path=(d,c='none',s='#783f23',w=1.6)=>'<path d="'+d+'" stroke="'+s+'" stroke-width="'+w+'" fill="'+c+'"/>';
+  const spot=(x,y,r,c)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+c+'"/>';
+  const cream='#fff3c8',peel='#ffd224',green='#609c39',leaf=path('M20 12Q21 0 36 4Q32 17 20 12',green,'#315628')+
+    path('M17 16L29 7','none','#315628',1.8);
+  const lemon=path('M3 31Q3 14 20 10Q32 6 36 17Q39 28 21 35Q14 38 3 35Z',peel)+
+    path('M9 22Q13 15 21 15','none',cream,3)+leaf;
+  const red=path('M6 17Q5 7 20 9C33 7 38 15 30 28Q20 46 12 31Q7 24 6 17','#ee4930')+
+    path('M5 6L17 9L20 2L22 9L35 6L26 14L29 17L20 14L11 18L15 12Z',green,'#356132')+
+    path('M12 20l1 2M21 18l1 2M27 21l-1 2M19 27l1 2','none',cream,2.4);
+  const herbs=path('M14 37L9 13M18 37L22 9M24 35L33 13','none','#496735',2.2)+
+    [[9,14],[19,10],[30,14]].map(([x,y],j)=>'<g transform="translate('+x+' '+y+') rotate('+(j-1)*21+')">'+
+      path('M0 10Q-10 3 0-9Q9-2 0 10','#9d66b9','#5a4371')+spot(-1,-3,2,'#d7a7ee')+'</g>').join('')+
+    path('M12 27L27 25L27 30L12 31Z','#e7a34e');
+  const round=spot(20,21,17,'#aa5823')+spot(20,21,15,'#ed952b')+spot(20,21,12,'#ffc725')+
+    path('M10 19Q13 10 23 11','none',cream,2.4)+spot(23,23,6,cream)+spot(23,23,4,'#ffb539')+leaf;
+  const jar=path('M9 11H31L34 16V33Q20 39 6 33V17Z','#ff9623')+path('M8 6Q20 3 32 6V12H8Z','#ae5819')+
+    path('M10 23V18','none',cream,3)+spot(21,24,8,cream)+spot(21,24,5,peel);
+  const sign={lemon,strawberry:red,herbs,dryHerbs:'<g transform="rotate(177 20 20)">'+herbs+'</g>',
+    lemonTart:round,marmalade:jar,
+    yogurt:path('M4 16H36L31 34Q21 39 10 34Z','#40998b')+path('M4 16C5 5 35 5 36 16C35 26 5 26 4 16',cream)+
+      '<g transform="translate(9 0) scale(.55)">'+red+'</g>',
+    lemonade:path('M7 10H33L28 36H11Z','#ffd84e')+path('M11 16H30','none',cream,3)+
+      path('M24 20L30 3L35 2','none','#a9472a',2.9)+spot(11,10,8,cream)+spot(11,10,6,'#ffb525')+spot(22,25,2,cream),
+    scentedCandle:path('M9 14H30V35Q20 39 9 35Z','#ffdb83')+path('M19 14Q10 10 21 1Q29 15 19 14','#ffa524')+
+      '<g transform="translate(10 15) scale(.51)">'+herbs+'</g>'};
+  const art=(id,s)=>'<svg class="fruitSign" aria-hidden="true" viewBox="0 0 40 40" width="'+s+'" height="'+s+'" stroke-linecap="round" stroke-linejoin="round">'+sign[id]+'</svg>';
+  function create({pic,icon,btn,coins,action,names,ledger,progressDock,line}){
+    const chip=(go,label,strong=false)=>btn(go,label,'chip'+(strong?' paper':''));
+    const links=s=>'<div class="stationLinks woodLinks bendLinks beeLinks springLinks">'+s+'</div>';
+    const row=(go,k,title,note,after='')=>btn(go,pic(k,38)+'<span>'+line(title,note)+'</span>'+after+icon('go',16),'ingredient');
+    const card=(id,word)=>chip('card:'+id+':uses',pic(id,25)+word);
+    const roofLabel=w=>'Frames '+roofPlaced(w,'woodFrame')+'/2 · Glass '+roofPlaced(w,'pane')+'/2';
+    const windowTag=()=>chip('roofPlan',pic('pane',24)+'Materials');
+    function watch(f,site){
+      const w=f.springs,goal=f.pinned==='gardenKit';
+      if(roofReady(f)||!(goal||site==='glasshouse'&&w.preview))return '';
+      const dest=goal?goalStep(f):null;
+      const direct=dest&&dest[0]!==site&&dest[3]!=='roof'&&(!CROPS[dest[0]]||site==='farm');
+      return '<div class="watch goalWatch glass roofWatch">'+
+        btn('roofPlan',pic('lemon',25)+'<span><b>Greenhouse</b><small>'+roofLabel(w)+'</small></span>')+
+        (direct?ledger.next(f,dest,''):btn('roofPlan',pic('pane',23)+'Plan'+icon('go',13)))+'</div>';
+    }
+    function work(f,s,t,hints){
+      const w=f.springs,b=springBusy(f,s),cue=action[t][hints?1:0];
+      if(t==='roofPlan'){
+        if(s!=='glasshouse')return progressDock('Two bays to build',chip('site:glasshouse','Greenhouse',true),null,false);
+        if(!w.preview)return progressDock('Old stone base',chip('roofPreview',pic('lemon',25)+'Try roof',true),null,false);
+        const first=!w.set&&!w.roof.progress;
+        return links((first?chip('roofPreview','Hide roof'):'')+chip('lemonPreview',pic('lemon',23)+'Lemon')+
+          chip('kitView:gardenKit',icon('book',19)+'Rack'))+
+          progressDock(first?'Two sunlit bays':'Glass for both bays',chip('roofPlan',pic(roofPart(w.set),26)+'Plan',true),null,false);
+      }
+      if(t==='houseReady'){
+        return links(chip('springTools',pic('coil',24)+'Fittings')+chip('lemonPreview',pic('lemon',23)+'Recipes'))+
+          progressDock('Warm & clear',chip('site:planter','Second bed')+chip('site:trellis',pic('lemon',24)+'Lemons',true),null,false);
+      }
+      if(s==='glasshouse'){
+        const tip=t==='seatFrame'||t==='seatPane'?cue+' · '+(w.set%2+1)+'/2':cue;
+        return progressDock(tip,windowTag(),b);
+      }
+      const planter=s==='planter',pick=k=>chip('springPlant:'+k,pic(k,28)+names[k],true);
+      const home=chip('site:springs',pic('lemon',23)+'Springs');
+      const fit=chip('springTools',pic('pot',23)+'Fittings');
+      if(!b.crop)return links(home+fit)+progressDock('Plant the second bed',pick('strawberry')+pick('herbs'),null,false);
+      const id=b.crop,go=id==='strawberry'?'yogurt':id==='lemon'?'marmalade':'dryHerbs';
+      const link=chip('openApi:'+go,pic(go,22)+({marmalade:'Marmalade',yogurt:'Yogurt',dryHerbs:'Dry'})[go],!!f.stock[id]);
+      const ownLink=planter?chip('site:trellis',pic('lemon',21)+'Lemons'):chip('site:planter',pic('strawberry',22)+'Bed');
+      if(t==='springRest'){
+        const other=planter?pick(id==='strawberry'?'herbs':'strawberry'):ownLink;
+        return links(home+fit+card(id,'×'+f.stock[id]))+progressDock('Growing',link+other,null,false);
+      }
+      if(t==='guideBranch'||t==='bedPlant')return progressDock(cue,fit,b);
+      return links(card(id,'×'+f.stock[id])+ownLink+link)+progressDock(cue,'',b,false);
+    }
+    function plan(f){
+      const w=f.springs,has=f.pinned==='gardenKit',b=roofBox(f),incoming=b?.stage==='arrived';
+      const pin=btn(has?'unpin':'roofRoute:build',icon('bookmark',19),'markorder'+(has?' marked':''),
+        'aria-label="'+(has?'Unpin':'Pin')+' greenhouse"');
+      const header='<div class="summary">'+pic('lemon',37)+'<b>'+roofLabel(w)+'</b>'+pin+'</div>';
+      if(roofReady(f))return [row('site:trellis','lemon','Lemon tree','By the spring')+row('site:planter','herbs','Second bed','Berries or lavender'),btn('site:glasshouse','Greenhouse','buy')];
+      const custom=(k)=>{const v=roofQuote(f,k);return v.n?row('roofQuote:'+k,k,'Buy '+(k==='pane'?'glass':'frames')+' ×'+v.n,
+        v.release===null?SUPPLIERS[k].shop:'Return packed cargo',coins(v.price)):'';};
+      let body=header;
+      if(w.set<2){
+        const held=roofCount(f,'woodFrame')-w.set,n=kitNeed(f,'gardenKit').woodFrame||0;
+        const stock=f.stock.woodFrame;
+        body+=row('card:woodFrame:from','woodFrame','Timber frames · '+(2-n)+'/2','2 boards + 1 bracket each')+
+          '<div class="roofSplit">'+row('openWood:plank','plank','Boards',f.stock.plank+' / '+2*n)+
+          row('openWood:clasp','clasp','Brackets',f.stock.clasp+' / '+n)+'</div>';
+        if(held+stock)body+=row('site:glasshouse','woodFrame','Fit frame',held+' set aside · '+stock+' free');
+        body+=custom('woodFrame');
+      }
+      const have=roofCount(f,'pane')+f.stock.pane;
+      if(have<2){
+        const rug=b?inBox(b,'rug'):0,bread=b?inBox(b,'bread'):0;
+        const pieces=Math.min(2,f.stock.bread+bread),loaves=2-pieces;
+        const flour=Math.max(0,3*loaves-3*pantry(f).bread.incoming),mill=Math.max(0,flour-f.stock.flour);
+        const note=packed=>packed?'In crate ✓':f.stock.rug?'Ready':'4 wool';
+        if(incoming)body+=row('site:ferry','pane','Glass ×2','Arrived · Open crate');
+        else{
+          body+=row('roofRoute:trade','ferry','Glassblower · 2 panes',w.route==='trade'?'Trade selected':'2 loaves + 1 rug')+
+            '<div class="roofSplit">'+row('card:rug:from','rug','Rug',note(rug))+
+            row('card:bread:from','bread','Bread '+pieces+'/2',bread?bread+' packed':loaves?'3 flour each':'Ready')+'</div>';
+          if(flour)body+=row(f.stock.wheat&&mill?'site:mill':'card:flour:from','flour',
+            'Flour '+Math.min(f.stock.flour,flour)+'/'+flour,f.stock.wheat?'Grain ×'+f.stock.wheat:'Grain needed');
+          body+=custom('pane')+row('roofRoute:make','sand','Make glass','4 sand per pane · '+(bendOpen(f,'glassworks')?'Stone Bend':'Build glassworks'));
+        }
+      }else if(w.set<4)body+=row('site:glasshouse','pane','Fit glass','Two panes ready');
+      const next=roofStep(f);
+      const button=!w.preview?btn('roofRoute:build','Try the roof','buy'):next[3]==='roof'?
+        btn('roofRoute:trade','Plan trade','buy'):ledger.next(f,next);
+      return [body,btn('kitView:gardenKit','Rack','soft')+button];
+    }
+    function tools(f){
+      const w=f.springs;
+      let body='';
+      for(const id of ['coil','pot']){
+        const fitted=w.fitted[id],ready=f.stock[id]&&!fitted;
+        const go=fitted?'site:'+(id==='pot'?'planter':'trellis'):ready?'springInstall:'+id:'card:'+id+':from';
+        body+=row(go,id,names[id],id==='coil'?'Regrow 55% faster':'One more plant',fitted?'Fitted':ready?'Fit':'Make');
+      }
+      body+=row(w.candle!==null?'springTake':f.stock.scentedCandle?'springLight':'openApi:scentedCandle','scentedCandle',
+        'Lavender candle',w.candle!==null?'Take back':f.stock.scentedCandle?'Light the sill':'At the chandler');
+      return [body,btn('site:glasshouse','Greenhouse','buy')];
+    }
+    function sheet(id,f,focus){
+      if(id==='roofPlan')return plan(f);
+      if(id==='springTools')return tools(f);
+      if(id==='springInstall')return ['<div class="summary">'+pic(focus,46)+names[focus]+' · Permanent</div>',
+        btn('springTools','Back','soft')+btn('springFit:'+focus,'Fit one','buy')];
+      if(id==='lemonPreview'){
+        const body=row('card:marmalade:from','marmalade','Marmalade','2 lemons + 1 sugar')+
+          row('card:lemonTart:from','lemonTart','Lemon tart','Add 3 flour + butter')+
+          row('card:lemonade:from','lemonade','Honey lemonade','1 lemon + 1 honey');
+        return [body,roofReady(f)?btn('openApi:marmalade','To the bakery','buy'):btn('roofPlan','Build greenhouse','buy')];
+      }
+      if(id==='roofQuote'){
+        const {id:k,price,n,release}=focus;
+        const cargo=release===null?'':f.pier.boxes[release].cargo.map(v=>pic(v.id,29)).join('');
+        const value='<div class="summary">'+pic(k,42)+names[k]+' ×'+n+coins(price)+'</div>';
+        return [value+(cargo?'<div class="summary">Back to pantry '+cargo+'</div>':''),
+          btn('roofPlan','Back','soft')+btn('roofBuy:'+k,(cargo?'Buy & return ':'Buy ')+coins(price),'buy',f.coins>=price||f.unlockAll?'':'disabled')];
+      }
+    }
+    return {watch,work,sheet};
   }
   return {create,art,sign};
 })();
@@ -101055,6 +102848,9 @@ const FarmUI=(()=>{
   };
   const names={farm:'Farm',mill:'Mill',wash:'Wash tub',tree:'Apple tree',sheep:'Sheep pen',shop:'Upgrades',
     market:'Market',orders:'Orders',menu:'Hushberry Farm',help:'How to play',reset:'Start over?',fair:'Harvest festival',
+    springs:'Warm Springs',glasshouse:'Greenhouse',trellis:'Lemon tree',planter:'Second bed',
+    airer:'Herb rack',milkBar:'Yogurt',lemonKitchen:'Citrus board',springTools:'Window fittings',
+    roofPlan:'Greenhouse',roofQuote:'Buy materials?',lemonPreview:'Lemons',springInstall:'Install here?',
     apiary:'Apiary',hive:'Beehive',flowers:'Flower beds',sunflowers:'Sunflowers',chandler:'Chandler',
     oilpress:'Oil press',honeyKitchen:'Honey kitchen',hiveShop:'Build a hive',
     quarry:'Stone Bend',pottery:'Pottery',foundry:'Foundry',glassworks:'Glassworks',shallows:'Shallows',
@@ -101079,6 +102875,20 @@ const FarmUI=(()=>{
   // One short cue per motion. Only area tools can be steered from anywhere.
   const action={
     woodRest:['Rest','New growth soon','hand'],
+    roofPlan:['Try roof','Plan the roof','hand'],houseReady:['Ready','Greenhouse','hand'],
+    potPlan:['Plant','Choose a seedling','hand'],springRest:['Growing','New growth','hand'],
+    seatFrame:['Fit frame','Slide frame up','pull'],seatPane:['Fit glass','Slide glass up','pull'],
+    wipeGlass:['Wipe','Drag anywhere to clear the mist','hand'],warmFlow:['Water','Swing the spout to the right','hand'],
+    guideBranch:['Train','Follow the cane upwards','hand'],snipLemon:['Pick','Pull a lemon down','harvest'],
+    snipBerry:['Pick','Pull a berry down','harvest'],snipHerbs:['Gather','Pull a sprig down','hand'],
+    bedPlant:['Plant','Set the roots from left to right','hand'],
+    sliceCitrus:['Slice','Slide the knife right','hand'],stirPeel:['Stir','Stir the ribbons of peel','hand'],
+    fillJar:['Pour','Tip the pan over the jar','hand'],fluteTart:['Shape','Press around the rim','hand'],
+    fillTart:['Fill','Pour the marmalade in','hand'],bakeTart:['Bake','Slide towards the oven','pull'],
+    twistLemon:['Juice','Twist the lemon','hand'],pourFizz:['Pour','Tip into the glass','hand'],
+    crushBerry:['Crush','Press the berries upwards','hand'],swirlMilk:['Stir','Swirl the berries through','hand'],
+    bindHerbs:['Tie','Pull the twine across','hand'],hangHerbs:['Dry','Lift to the drying rail','pull'],
+    steepWax:['Steep','Swirl lavender into the wax','hand'],lightLavender:['Light','Touch the flame to the wick','hand'],
     apiPlan:['Choose','Choose a craft','hand'],apiDone:['Ready','Ready','hand'],
     setHive:['Set the lid','Slide the lid onto the hive','hand'],
     waterStrip:['Water','Pull the channel along the row','hand'],
@@ -101357,6 +103167,7 @@ const FarmUI=(()=>{
   const icon=(name,size=21)=>'<svg width="'+size+'" height="'+size+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+(paths[name]||paths.leaf)+'"/></svg>';
   function pic(id,size=40){
     if(kitGoal(id))return pic(BEND_PROJECTS[id].icon,size);
+    if(own(SpringsUI.sign,id))return SpringsUI.art(id,size);
     if(own(ApiaryUI.sign,id))return ApiaryUI.art(id,size);
     if(own(BendUI.sign,id))return BendUI.art(id,size);
     if(own(TimberUI.sign,id))return TimberUI.art(id,size);
@@ -101406,7 +103217,7 @@ const FarmUI=(()=>{
     return c?.name||'Bed '+(id+1);
   }
   const grainName=k=>k==='wheat'?'Grain':CATALOG[k].name;
-  let ledger,valley,meadow,pier,timber,bend,apiary;
+  let ledger,valley,meadow,pier,timber,bend,apiary,springs;
   const subject=plan=>plan.product?CATALOG[plan.goal].name:plan.feed?'Sheep feed':'For '+plan.orders[0].buyer.name;
   const countFor=(f,id,k)=>{const n=ingredients(id,portions(f,id),f)[k];return Math.min(f.stock[k]??Number(f.glass.leaf!==null),n)+'/'+n;};
   function breadStatus(f){
@@ -101501,10 +103312,15 @@ const FarmUI=(()=>{
       const id=pastry(f.pinned)?f.pinned:f.recipe;
       mid=btn('site:bakery',pic(id,30)+'Bakery'+icon('go',14),'chip paper breadLink','aria-label="Back to bakery"');
     }
+    if(!farm&&!vista&&f.pinned==='gardenKit'&&!roofReady(f)){
+      const step=goalStep(f),title=step[0]===site?'Greenhouse':step[1];
+      mid=btn('roofPlan','<span>'+line(title,pic('woodFrame',17)+roofPlaced(f.springs,'woodFrame')+'/2 '+pic('pane',17)+roofPlaced(f.springs,'pane')+'/2')+'</span>','glass roofHead');
+    }
     const top=vista?back+'<div class="grow title">'+label+'</div>'+wallet:farm?wallet+'<div class="grow"></div>'+mute+circle('menu','menu','Menu'):
       back+'<div class="grow title">'+mid+'</div>'+btn('pantry',pic('basket',28)+'<b>'+total+'</b>','wallet glass','aria-label="Pantry, '+total+' items"');
     let watch='';
-    if((farm||vista)&&productGoal(f.pinned)){
+    if((farm||vista)&&f.pinned==='gardenKit'&&!roofReady(f))watch=springs.watch(f,site);
+    else if((farm||vista)&&productGoal(f.pinned)){
       const step=goalStep(f);
       watch='<div class="watch goalWatch glass">'+btn('card:'+f.pinned,icon('bookmark',15)+pic(f.pinned,27)+CATALOG[f.pinned].name)+
         ledger.next(f,step,'')+'</div>';
@@ -101580,6 +103396,7 @@ const FarmUI=(()=>{
     if(!all.includes(t))t=all[0];
     if(!action[t])return '';
     if(VISTAS.includes(i))return valley.hub(f,i)+farmDock(f,i==='valley');
+    if(springSite(i))return springs.work(f,i,t,hints);
     if(apiarySite(i)||own(API_HEIGHT,t))return apiary.work(f,i,t,hints);
     if(bendSite(i)||own(BEND_HEIGHT,t))return bend.work(f,i,t,hints);
     if(woodlandSite(i)||own(WOOD_HEIGHT,t)||t==='liftPaused')return timber.work(f,i,t,hints);
@@ -101690,6 +103507,8 @@ const FarmUI=(()=>{
   }
   function recipePin(f,id){
     const on=f.pinned===id;
+    if(f.pinned==='gardenKit'&&['bread','rug','pane','woodFrame'].includes(id))
+      return btn('roofPlan',pic('lemon',26),'markorder marked','aria-label="Greenhouse plan"');
     if(projectGoal(f.pinned)&&(id==='bread'&&f.glass.stage==='offer'&&f.glass.route==='trade'||id==='sugar'&&f.pinned==='candy'))
       return btn('unpin',pic(f.pinned,27),'markorder marked','aria-label="Unpin '+names[f.pinned]+'"');
     // The kitchen is an ingredient stop on a bun trip, never a second goal.
@@ -101708,12 +103527,12 @@ const FarmUI=(()=>{
   }
   function recipeLine(f,id){
     const n=portions(f,id);
-    const page=needsTree(id)||MEADOW_SITES[id]||forestRecipe(id)||bendRecipe(id)||own(API_GOODS,id)?'card:'+id:id;
+    const page=needsTree(id)||MEADOW_SITES[id]||forestRecipe(id)||bendRecipe(id)||own(API_GOODS,id)||own(SPRING_GOODS,id)?'card:'+id:id;
     const label=btn(page,pic(id,31)+'<span><b>'+names[id]+(woodOutput(id)>1?' ×'+woodOutput(id)*n:'')+'</b>'+coins(valueOfGoods(f,{[id]:n*woodOutput(id)}))+'</span>',
       'recipeInfo','aria-label="'+names[id]+' recipe"');
     const slots=tags(Object.keys(ingredients(id,n,f)).map(k=>{
       const count=countFor(f,id,k);
-      return btn(k==='sugar'?'site:kitchen':MEADOW_SITES[id]||forestRecipe(id)||bendRecipe(id)||own(API_GOODS,id)?'ingredient:'+id+':'+k:page,pic(k,27)+count+icon('go',13),'measure',
+      return btn(k==='sugar'?'site:kitchen':MEADOW_SITES[id]||forestRecipe(id)||bendRecipe(id)||own(API_GOODS,id)||own(SPRING_GOODS,id)?'ingredient:'+id+':'+k:page,pic(k,27)+count+icon('go',13),'measure',
         'aria-label="'+grainName(k)+' '+count+'. '+(k==='sugar'?'Sugar kitchen':'Recipe')+'"');
     }));
     const count=familiar(f,id)&&woodLimit(f,id)>1?btn(page,'×'+n,'measure batchPicker','aria-label="Choose batch size"'):'';
@@ -101784,7 +103603,8 @@ const FarmUI=(()=>{
         pic(k,25)+({bun:'Bun',pie:'Pie',fruitLoaf:'Loaf',seedLoaf:'Seeds',dumplings:'Dumplings'}[k]||names[k]),'','aria-label="'+names[k]+'" aria-pressed="'+(k===id)+'"'));
       tabs.push(btn('library:bakery',icon('book',21),'','aria-label="All bakery recipes"'));
       const other='<div class="stationLinks sublinks">'+btn('site:kitchen',pic('sugar',24)+'Sugar','chip')+
-        btn('site:candy',pic('candy',24)+'Mint','chip')+(shelf||btn('site:honeyKitchen',pic('honey',24)+'Honey','chip'))+'</div>';
+        btn('site:candy',pic('candy',24)+'Mint','chip')+(shelf||btn('site:honeyKitchen',pic('honey',24)+'Honey','chip'))+
+        btn('site:lemonKitchen',pic('lemon',24),'chip','aria-label="Lemon recipes"')+'</div>';
       return '<div class="ovenChoices pastries glass">'+tags(tabs)+'</div>'+other+'<div class="workdock recipeDock">'+recipeLine(f,id)+
         '<div class="actions">'+btn('bake:trial','Try dough','chip')+recipeJob(f,id,'chip paper')+'</div></div>';
     }
@@ -102025,6 +103845,8 @@ const FarmUI=(()=>{
   function sheet(id,f,site,prefs,focus,backTo){
     let body,foot='';
     switch(id){
+      case 'roofQuote':case 'roofPlan':case 'springTools':case 'springInstall':case 'lemonPreview':
+        [body,foot]=springs.sheet(id,f,focus);break;
       case 'hiveShop':[body,foot]=apiary.sheet(f);break;
       case 'bendShop':case 'rosePlan':
         [body,foot]=bend.sheet(id,f,focus);break;
@@ -102102,8 +103924,9 @@ const FarmUI=(()=>{
       (foot?'<div class="sheetFoot">'+foot+'</div>':'');
   }
   function create(view){
-    for(const [id,g] of Object.entries({...MEADOW_GOODS,...freightGoods,...WOOD_GOODS,...BEND_GOODS,...API_GOODS}))names[id]??=g.name;
+    for(const [id,g] of Object.entries({...MEADOW_GOODS,...freightGoods,...WOOD_GOODS,...BEND_GOODS,...SPRING_GOODS,...API_GOODS}))names[id]??=g.name;
     ledger=PantryUI({pic,icon,face,btn,coins,line,action,names,cropTarget,progressDock});
+    springs=SpringsUI.create({pic,icon,btn,coins,action,names,ledger,progressDock,line});
     apiary=ApiaryUI.create({pic,icon,btn,coins,action,names,ledger,progressDock,line,recipeLine});
     bend=BendUI.create({pic,icon,btn,coins,action,names,ledger,progressDock,line,recipeLine});
     timber=TimberUI.create({pic,icon,btn,coins,action,names,ledger,progressDock,line,row,recipeLine});
@@ -102123,7 +103946,7 @@ const FarmUI=(()=>{
       const b=f.beds[site];
       const key=[site,tool,f.pinned,f.coins,...Object.values(f.stock),f.wash?.qty,f.worker?.i,prefs.hints,prefs.mute,f.unlockAll,
         ...Object.keys(f.upgrades),...f.next,b?.crop,b&&sum(b.seeds),...f.beds.map((x,i)=>tasks(f,i).join(',')),
-        f.apiary.rev,f.apiary.flow.target,f.bend.rev,...Object.values(f.bend.banks).map(b=>b.until),
+        f.springs.rev,f.apiary.rev,f.apiary.flow.target,f.bend.rev,...Object.values(f.bend.banks).map(b=>b.until),
         f.wood.rev,f.wood.log.until,f.wood.osier.until,f.drive.slot,f.wood.second?.id,f.wood.second?.run?.id,f.wood.second?.run?.done,
         f.pier.rev,f.pier.pin,f.pier.sign.lines.length,f.pier.sign.rolling,f.pier.active,
         ...Object.values(f.meadow.choice),f.meadow.stripe,f.meadow.trace,f.meadow.demo?.id,...Object.keys(f.meadow.fitted),
@@ -102329,11 +104152,13 @@ async function startFarm(){
     id=named(id);
     if(id==='yard'||id==='game'||id==='home')id='farm';
     if(id!=='farm'&&!view.areas[id])return false;
+    if(['trellis','planter'].includes(id)&&!roofReady(f))id='glasshouse';
     if(typeof id==='number'&&!f.beds[id])return modal(site==='farm'?'preview':'shop','bed');
     if((id==='tree'||id==='sheep')&&!f.upgrades[id])return modal(site==='farm'?'preview':'shop',id);
     if(held)release();
     if(ui.open)modal();
     if(id!=='farm')startClock();
+    if(id==='bakery'&&site!==id&&!f.bakery&&f.pinned==='gardenKit'&&f.springs.route==='trade')f.recipe='bread';
     if(id==='bakery'&&site!==id&&!f.bakery&&pastry(f.pinned))f.recipe=f.pinned;
     if(id==='bakery'&&site!==id&&!f.bakery&&projectGoal(f.pinned)&&f.glass.stage==='offer'&&f.glass.route==='trade')f.recipe='bread';
     site=id;tool='';aim.clear();ui.clearNotice();
@@ -102395,6 +104220,17 @@ async function startFarm(){
       }else if(['tree','sheep','bed'].includes(a.id))visit(a.id==='bed'?3:a.id);
       if(a.id==='power')visit('wheel',site==='wheel');
       if(BUILD_SITE[a.id])visit(BUILD_SITE[a.id],site===BUILD_SITE[a.id]);
+    }else if(['roofPreview','roofRoute','roofBuy','springPlant','springFit','springLight','springTake'].includes(a.type)){
+      if(ui.open)modal();
+      ui.clearNotice();
+      SFX.impact(a.type==='springPlant'?'soil':a.type==='springLight'?'kindle':a.id==='woodFrame'?'wood':'glass',202);
+      haptic(a.type==='roofBuy'?11:5);
+      if(a.type==='roofBuy'){
+        if(site!=='glasshouse')visit('glasshouse');
+        notice('+'+a.n+' '+ui.pic(a.id,25)+(a.release!==null?' · Cargo returned':''));
+      }
+      if(a.type==='springFit')visit(a.id==='coil'?'trellis':'planter');
+      if(a.type==='springLight'&&site!=='glasshouse')visit('glasshouse');
     }else if(['apiPick','apiStart','apiReturn','apiKeep','apiRow','apiMould','pickJar','hiveBuild','hangLamp','liftLamp','buffBoard','returnBalm'].includes(a.type)){
       if(ui.open)modal();
       ui.clearNotice();
@@ -102497,6 +104333,39 @@ async function startFarm(){
       case 'dockFix':if(own(DOCK_WORKS,key))modal(id,key);break;
       case 'dockPlan':
         if(ui.open==='manifest'&&ui.focus===key)command({type:id,id:key,confirm:true,rev:+arg},false);
+        break;
+      case 'roofPlan':case 'lemonPreview':modal(id);break;
+      case 'springTools':if(roofReady(f))modal(id);else visit('glasshouse');break;
+      case 'roofPreview':
+        if(site==='glasshouse')command({type:id},false);
+        break;
+      case 'roofRoute':
+        if(command({type:id,id:key},false)){
+          if(key==='build')visit('glasshouse');
+          else modal('roofPlan');
+        }
+        break;
+      case 'roofQuote':{
+        if(!['woodFrame','pane'].includes(key))break;
+        const offer=roofQuote(f,key);
+        if(offer.n)modal(id,offer);else modal('roofPlan');
+        break;
+      }
+      case 'roofBuy':
+        if(ui.open==='roofQuote'&&ui.focus?.id===key&&!command({type:id,...ui.focus,confirm:true},false))modal('roofPlan');
+        break;
+      case 'springPlant':
+        if(site==='planter')command({type:id,id:key},false);
+        break;
+      case 'springInstall':
+        if(roofReady(f)&&['pot','coil'].includes(key)&&f.stock[key]&&!f.springs.fitted[key])modal(id,key);
+        break;
+      case 'springFit':
+        if(ui.open==='springInstall'&&ui.focus===key)command({type:id,id:key,confirm:true},false);
+        break;
+      case 'springTake':case 'springLight':command({type:id},false);break;
+      case 'citrusNext':
+        if(command({type:'apiKeep',id:'marmalade'},false))dispatch('openApi:lemonTart');
         break;
       case 'hiveShop':
         if(!f.apiary.build.paid&&!f.apiary.jobs.hive)modal(id);
@@ -102712,6 +104581,10 @@ async function startFarm(){
     loop(performance.now(),true);
   }
   const sounds={
+    seatFrame:'wood',seatPane:'glassRoll',wipeGlass:'bristle',warmFlow:'rain',guideBranch:'leaf',
+    snipLemon:'fruit',snipBerry:'fruit',snipHerbs:'leaf',bedPlant:'soil',sliceCitrus:'slice',stirPeel:'syrup',
+    fillJar:'syrup',fluteTart:'dough',fillTart:'syrup',bakeTart:'steam',twistLemon:'press',pourFizz:'drop',
+    crushBerry:'fruit',swirlMilk:'cream',bindHerbs:'rope',hangHerbs:'hay',steepWax:'cream',lightLavender:'kindle',
     setHive:'wood',waterStrip:'rain',liftComb:'bristle',uncap:'uncapping',spinHoney:'extractor',rubSeeds:'seed',
     pressSeeds:'press',drawOil:'syrup',stirBalm:'cream',tinBalm:'syrup',crushLeaf:'leaf',bottleOil:'syrup',buffSign:'bristle',
     stringWick:'rope',pourWax:'syrup',peelMould:'paper',seatLight:'wood',slidePane:'glassRoll',strikeLight:'rasp',
@@ -102756,7 +104629,9 @@ async function startFarm(){
     smoothPulp:'syrup',rollLeather:'paper',bundle:'paper',tie:'rope',stirJam:'syrup',jar:'syrup',
     dipApple:'syrup',glazeApple:'sugar',halve:'slice',poach:'syrup',ladle:'wood',
     meltApple:'sugar',pourApple:'syrup',inlay:'fruit',popApple:'glass',spreadJam:'syrup',pleat:'dough',studded:'seed',layTea:'wood'};
-  const latch={setHive:'wood',waterStrip:'drop',liftComb:'wood',uncap:'uncapping',pressSeeds:'press',
+  const latch={seatFrame:'wood',seatPane:'glass',wipeGlass:'drop',warmFlow:'drop',guideBranch:'rope',
+    bedPlant:'soil',sliceCitrus:'slice',stirPeel:'pot',fluteTart:'press',fillTart:'pot',
+    twistLemon:'drop',crushBerry:'cream',bindHerbs:'rope',steepWax:'pot',setHive:'wood',waterStrip:'drop',liftComb:'wood',uncap:'uncapping',pressSeeds:'press',
     stirBalm:'pot',crushLeaf:'leaf',buffSign:'wood',stringWick:'rope',pourWax:'syrup',seatLight:'pot',slidePane:'glass',
     rollSpice:'dough',stampSpice:'wood',steep:'pot',setKiln:'stone',setHearth:'stone',fluteLesson:'pot',fluteRim:'pot',swirlOre:'drop',pullClay:'wheelClay',
     addHandle:'wheelClay',pinchClay:'wheelClay',rollGlass:'glass',scoreGlass:'glass',bendClasp:'anvil',fillJug:'pot',
@@ -102783,6 +104658,9 @@ async function startFarm(){
     }
     if(type==='stoneTap'){SFX.impact(id==='pressBrick'?'wheelClay':'anvil',x);haptic(7);}
     if(type==='apiTouch'&&id==='rubSeeds')SFX.impact('seed',x);
+    if(type==='loaf'&&springCrop(id))SFX.impact(id==='herbs'?'leaf':'fruit',x);
+    if(type==='apiTouch'&&id==='fluteTart')SFX.impact('dough',x);
+    if(type==='apiTouch'&&id==='sliceCitrus')SFX.impact('slice',x);
     if(type==='loaf'&&apiRecipe(id))SFX.impact(id==='lantern'?'kindle':id==='honey'?'syrup':id==='sunSeed'?'seed':id==='candle'?'paper':'pot',x);
     if(type==='bendTouch'){
       if(id==='swirlOre')SFX.impact('drop',x);
@@ -102823,7 +104701,7 @@ async function startFarm(){
   }
   // The peel slides on the board, below the curved contact surface of the loaf.
   const plane=()=>site==='bakery'&&['load','take','turnBun'].includes(tool)?0:
-    API_HEIGHT[tool]??BEND_HEIGHT[tool]??WOOD_HEIGHT[tool]??DOCK_HEIGHT[tool]??MEADOW_HEIGHT[tool]??FRUIT_SURFACE[tool]??({rollPie:.224,foldPie:.177,crimp:.246,mash:.274,stampRounds:.195,sealDumplings:.19})[tool]??
+    SPRING_HEIGHT[tool]??API_HEIGHT[tool]??BEND_HEIGHT[tool]??WOOD_HEIGHT[tool]??DOCK_HEIGHT[tool]??MEADOW_HEIGHT[tool]??FRUIT_SURFACE[tool]??({rollPie:.224,foldPie:.177,crimp:.246,mash:.274,stampRounds:.195,sealDumplings:.19})[tool]??
     (
     tool==='roll'?.259:tool==='pressJuice'?.825:undefined);
   function mapPoint(x,y){
@@ -102879,7 +104757,7 @@ async function startFarm(){
   function begin(x,y,id,time){
     if(held||ui.open||view.flight)return;
     resetHint();clock();syncTool();
-    if(['apiPlan','apiDone','bendPlan','bendDone','rackPlan','woodPlan','woodDone','routeBoard','dockOffer','tablePlan','shortCargo'].includes(tool)){
+    if(['roofPlan','houseReady','potPlan','springRest','apiPlan','apiDone','bendPlan','bendDone','rackPlan','woodPlan','woodDone','routeBoard','dockOffer','tablePlan','shortCargo'].includes(tool)){
       held={id,x,y,lastX:x,lastY:y,at:time};return;
     }
     if(site==='farm'||VISTAS.includes(site)||tool==='recipe'||tool==='sugarRecipe'||tool==='offer'){
@@ -102960,6 +104838,11 @@ async function startFarm(){
     const h=held,time=performance.now(),g=h.g;
     if(commit&&Number.isFinite(x)&&Number.isFinite(y))drag(x,y,time);
     held=null;frame.classList.remove('working');resetHint();view.effects.up(time,g);SFX.stop();
+    if(commit&&!h.moved&&!g?.changed&&site==='glasshouse'){
+      const point=view.local(site,h.x,h.y,.454);
+      if(point&&dist(point,[.634,.927])<.353){modal('lemonPreview');return;}
+      if(!g){if(!f.springs.preview)dispatch('roofPreview');else modal(roofReady(f)?'springTools':'roofPlan');return;}
+    }
     if(!g){
       if(commit&&!h.moved&&(site==='farm'||VISTAS.includes(site))){
         const target=view.pick(h.x,h.y);
