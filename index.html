@@ -1261,7 +1261,29 @@ article.tracked{box-shadow:inset 0 0 0 2px #466e47,0 2px 5px #5a572620;backgroun
 // never open or import a regular save, even on the same origin.
 window.FarmDev=(()=>{
   const COINS=1000,STOCK=20,SPEEDS=[.5,1,2,4],JUMPS=[1,6,60,480];
-  const saveKey=key=>'dev.'+key;
+  // A tab with the previous build may still save on pagehide. A confirmed
+  // new game gets its own pair of DEV saves, so that write can't undo it.
+  const runKey=key=>'dev.'+key+'.current';
+  function saveKey(key){
+    let run='';
+    try{run=localStorage.getItem(runKey(key))||'';}catch{}
+    return 'dev.'+key+(/^\d+$/.test(run)?'.run.'+run:'');
+  }
+  function returnToStart(){
+    if(location.hash==='#start')return;
+    try{history.replaceState(null,'',location.href.split('#')[0]+'#start');}
+    catch{location.hash='start';}
+  }
+  function newRun(key){
+    returnToStart();
+    const previous=saveKey(key);
+    try{
+      localStorage.setItem(runKey(key),String(Date.now()));
+      for(const suffix of ['','.preview','.prefs'])localStorage.removeItem(previous+suffix);
+    }catch{}
+    return saveKey(key);
+  }
+  const resetCopy='Start at level 1 with 0 coins and two beds? This clears both DEV farms. Your regular farm is safe.';
   const grant=(f,amount)=>creditIncome(f,{amount,carry:f.carry});
 
   // Open only branches absent from an older test save. A reload must
@@ -1408,9 +1430,9 @@ window.FarmDev=(()=>{
         ${button('reset','Reset DEV progress','dev-danger')}
       </div>
       <div id="dev-confirm" hidden>
-        <h3>Reset DEV progress?</h3>
-        <p>Both DEV farms will start over. This clears crops, upgrades and work in progress. Your regular game stays safe.</p>
-        <div class="dev-row">${button('cancel','Cancel')}${button('erase','Reset both','dev-erase')}</div>
+        <h3>Start over?</h3>
+        <p>${resetCopy}</p>
+        <div class="dev-row">${button('cancel','Cancel')}${button('erase','Start over','dev-erase')}</div>
       </div>`;
     frame.append(open,panel);
     const find=id=>panel.querySelector('#dev-'+id);
@@ -1451,19 +1473,18 @@ window.FarmDev=(()=>{
       panel.close();
       open.blur();
     }
-    function clearShortcut(){
-      if(location.hash){
-        try{history.replaceState(null,'',location.href.split('#')[0]);}catch{location.hash='';}
-      }
-    }
     function reset(){
-      clearShortcut();
-      game.unlockAll(false);
       game.reset();
-      commit();
       item.value='wheat';
       hide();
     }
+    // A second tab must show the new game as well, even after a page restore.
+    function checkRun(){
+      if(saveKey(game.CFG.SAVE)===game.saveKey)return;
+      returnToStart();location.reload();
+    }
+    window.addEventListener('storage',e=>{if(e.key===runKey(game.CFG.SAVE))checkRun();});
+    window.addEventListener('pageshow',checkRun);
     open.addEventListener('click',show);
     panel.addEventListener('click',e=>{
       if(e.target===panel&&e.clientY<panel.getBoundingClientRect().top)return hide();
@@ -1475,7 +1496,6 @@ window.FarmDev=(()=>{
       if(id==='erase')return reset();
       if(id==='unlock'){
         const active=game.unlockAll();
-        if(!active&&location.hash.startsWith('#unlock'))clearShortcut();
         commit();
         return update(active?'All workshops ready.':'Standard DEV farm restored.');
       }
@@ -1531,7 +1551,7 @@ window.FarmDev=(()=>{
       }
     },true);
   }
-  return {saveKey,furnish,expand,mount};
+  return {saveKey,newRun,returnToStart,resetCopy,furnish,expand,mount};
 })();
 
 </script>
@@ -89231,7 +89251,8 @@ const FarmAim=(()=>{
   const rest=t=>(home[t]||home.till).slice();
   const hotRoll=t=>['rollGlass','rollTile','uncap','buffSign','rollSpice'].includes(t);
   const apiSweep=t=>t==='wipeGlass'||t==='drizzle';
-  const relative=(f,i,t)=>apiSweep(t)||hotRoll(t)||spreading(t)||t==='till'||t==='furrow'||t==='weed'||t==='water'||t==='waterMint'||t==='scrub'||t==='shear'||t==='scrape'||t==='sprinkle'||
+  const guided=t=>t==='furrow'||t==='hill';
+  const relative=(f,i,t)=>apiSweep(t)||hotRoll(t)||spreading(t)||t==='till'||guided(t)||t==='weed'||t==='water'||t==='waterMint'||t==='scrub'||t==='shear'||t==='scrape'||t==='sprinkle'||
     (t==='harvest'&&['wheat','oats'].includes(f.beds[i]?.crop));
 
   function create(view){
@@ -89267,8 +89288,10 @@ const FarmAim=(()=>{
         const gap=t==='furrow'?f.beds[i].rows.indexOf(0):-1;
         const row=gap<0?null:ROWS[gap],last=row?ROWS.findLast((p,k)=>p[0]===row[0]&&!f.beds[i].rows[k]):null;
         const spot=t==='weed'?nextPath(f,i,t):null;
-        const saved=spot?[spot[0][0],clamp(spot[0][1]+(spot[1][1]<spot[0][1]?.43:-.43),-1.92,1.92)]:row?[row[0],Math.min(last[1],1.83)]:t==='wipeGlass'?f.springs.roof.p:apiSweep(t)?(apiBusy(f,i)?.progress?apiBusy(f,i).p:nextPath(f,i,t)[0]):
-          Object.hasOwn(API_HEIGHT,t)?nextPath(f,i,t)[0]:hotRoll(t)?between(...BEND_TRACK[t],bendBusy(f,i)?.progress||0):batch?.progress?batch.p:t==='scrape'?f.kitchen?.spoon:t==='sprinkle'?f.bakery?.dust.at(-1):null;
+        // Rest at the near end of the unfinished ridge, including after reload.
+        const ridge=t==='hill'?nextPath(f,i,t)?.at(-1):null;
+        const saved=ridge||(spot?[spot[0][0],clamp(spot[0][1]+(spot[1][1]<spot[0][1]?.43:-.43),-1.92,1.92)]:row?[row[0],Math.min(last[1],1.83)]:t==='wipeGlass'?f.springs.roof.p:apiSweep(t)?(apiBusy(f,i)?.progress?apiBusy(f,i).p:nextPath(f,i,t)[0]):
+          Object.hasOwn(API_HEIGHT,t)?nextPath(f,i,t)[0]:hotRoll(t)?between(...BEND_TRACK[t],bendBusy(f,i)?.progress||0):batch?.progress?batch.p:t==='scrape'?f.kitchen?.spoon:t==='sprinkle'?f.bakery?.dust.at(-1):null);
         current={site:i,tool:t,cycle:f.beds[i]?.cycle,p:saved?.slice()||rest(t),height,limit,gain};
       }
       return current;
@@ -89281,13 +89304,13 @@ const FarmAim=(()=>{
         const free=current.free||current.p;
         const [u,v]=project(free);
         current.p=point([u+dx*current.gain,v+dy*current.gain]);
-        if(current.tool==='furrow'){
+        if(guided(current.tool)){
           // A vertical movement follows the perspective of a row without
           // drifting sideways on its way to the far end of the bed.
           const span=project([.5,0])[0]-project([-.5,0])[0];
           const x=clamp(free[0]+dx*current.gain/span,-.735,.735);
           current.free=[x,current.p[1]];
-          const lane=(x<0?-.5:.5)*CFG.PITCH;
+          const lane=current.tool==='hill'?0:(x<0?-.5:.5)*CFG.PITCH;
           const weight=clamp(1-Math.abs(x-lane)/.47);
           current.p[0]=mix(x,lane,weight*.92);
         }
@@ -89307,9 +89330,11 @@ const FarmAim=(()=>{
       const plan=[from,...ends.filter(p=>dist(p,from)>.4)];
       if(plan.length<2)return null;
       const raw=current.free||current.p;
-      const span=current.tool==='furrow'?project([.5,0])[0]-project([-.5,0])[0]:0;
+      const span=guided(current.tool)?project([.5,0])[0]-project([-.5,0])[0]:0;
       const delta=plan.map(([x,y],j)=>[(span?j?(point([x,y])[0]-raw[0])*span:0:x-from[0])/current.gain,(y-from[1])/current.gain]);
-      const origin=[view.rig.width*.5,view.rig.height*.605].map((c,j)=>{
+      // Keep the example thumb clear of the hoe, so a relative stroke
+      // does not look like a request to grab the blade itself.
+      const origin=[view.rig.width*(current.tool==='hill'?.79:.5),view.rig.height*.605].map((c,j)=>{
         const axis=delta.map(a=>a[j]),lo=Math.min(...axis),hi=Math.max(...axis);
         return clamp(c-(lo+hi)/2,(j?72:22)-lo,(j?view.rig.height-110:view.rig.width-22)-hi);
       });
@@ -104522,7 +104547,9 @@ const FarmView=(()=>{
       if(p&&p[1]>6.79&&p[1]<7.86&&Math.abs(p[0])<1.126)return 'valley';
       let nearest=null,r=Infinity;
       for(const [key,a] of Object.entries(areas)){
-        if(areas[key].remote)continue;
+        // The valley overview has no touch point in the yard. A future lot
+        // is selectable by its build sign only, never on a bare patch of grass.
+        if(a.remote||!a.marker||!a.anchor?.visible)continue;
         const id=Number.isInteger(+key)?+key:key;
         const [cx,cy]=rig.screen(...a.marker),p=local(id,x,y,0);
         const d=Math.hypot(cx-x,cy-y),big=typeof id==='number';
@@ -107771,7 +107798,7 @@ const FarmUI=(()=>{
     furrow:['Make rows','Drag anywhere to steer the hoe','hill'],
     sow:['Plant','Sow along both rows','crop'],
     water:['Water','Drag anywhere to water','water'],
-    hill:['Mound','Hoe between the rows','hill'],
+    hill:['Mound','Drag anywhere to mound the soil','hill'],
     weed:['Weed','Drag the fork through weeds','leaf'],
     harvest:['Harvest','Pull the tops up','harvest'],
     rest:['Growing','Growing','crop'],
@@ -108554,7 +108581,7 @@ const FarmUI=(()=>{
       toggle('hints','Hints','pull',prefs.hints)+nav('replayHints','Replay work hints','pull')+
       nav('quality','Graphics · '+({auto:'Auto',eco:'Battery saver',high:'High'})[prefs.quality],'gears')+
       '<div class="dev">'+(f.unlockAll?btn('unlock','Back to my farm','cheat'):'')+
-      btn('reset','Reset progress','danger')+'</div>';
+      btn('reset',window.FarmDev?'Reset DEV progress':'Reset progress','danger')+'</div>';
   }
   function help(){
     return [
@@ -108658,8 +108685,8 @@ const FarmUI=(()=>{
       case 'menu':body=menu(f,prefs);break;
       case 'help':body=help();break;
       case 'journal':body=journal(f);break;
-      case 'reset':body='<p>'+(f.unlockAll?'Reset the test farm? Your main farm stays safe.':'Erase your farm, upgrades and crops? This is permanent.')+'</p>'+
-        '<div class="quick">'+btn('menu','Cancel','soft')+btn('erase','Reset','buy red')+'</div>';break;
+      case 'reset':body='<p>'+(window.FarmDev?.resetCopy||(f.unlockAll?'Reset the test farm? Your main farm stays safe.':'Erase your farm, upgrades and crops? This is permanent.'))+'</p>'+
+        '<div class="quick">'+btn('menu','Cancel','soft')+btn('erase',window.FarmDev?'Start over':'Reset','buy red')+'</div>';break;
       case 'fair':body='<div class="emptycart">'+pic('crate',98)+'<b>Festival gate unlocked!</b><span>'+num(f.earned)+' coins earned</span></div>'+
         btn('yard','Keep farming','buy fill');break;
       default:return '';
@@ -108885,7 +108912,8 @@ async function startFarm(){
   const read=k=>{try{return JSON.parse(localStorage.getItem(k));}catch{return null;}};
   const write=(k,data)=>{try{localStorage.setItem(k,JSON.stringify(data));return true;}catch{return false;}};
   // Only the standalone DEV build loads FarmDev, before either save is read.
-  const dev=window.FarmDev,rootKey=dev?dev.saveKey(CFG.SAVE):CFG.SAVE,tryKey=rootKey+'.preview';
+  const dev=window.FarmDev;
+  let rootKey=dev?dev.saveKey(CFG.SAVE):CFG.SAVE,tryKey=rootKey+'.preview';
   const storedPrefs=read(rootKey+'.prefs');
   const saved=Array.isArray(storedPrefs?.favorites)?storedPrefs.favorites:[];
   const prefs={quality:['auto','eco','high'].includes(storedPrefs?.quality)?storedPrefs.quality:'auto',mute:!!storedPrefs?.mute,hints:storedPrefs?.hints!==false,
@@ -108959,6 +108987,7 @@ async function startFarm(){
     previousWorker=f.worker?.i??null;
   }
   function save(){
+    if(dev&&rootKey!==dev.saveKey(CFG.SAVE)){nextSave=0;return;}
     const at=Date.now();
     const ok=write(practice?tryKey:rootKey,{at,farm:farmSave(f)});
     write(rootKey+'.prefs',{...prefs,practice});
@@ -109081,16 +109110,24 @@ async function startFarm(){
     if(practice){
       if(!trial)trial=makePractice(main);
       f=trial;
-    }else f=recover(read(rootKey))||main;
+    }else{
+      if(dev&&location.hash.startsWith('#unlock'))dev.returnToStart();
+      f=recover(read(rootKey))||main;
+    }
     previousWorker=f.worker?.i??null;lastDelivery=f.town?.deliveries||0;
     calibrate();visit('farm',true);save();
     notice(enabled?'Test farm unlocked':'Your farm');log('event','unlock',enabled);return enabled;
   }
   function reset(){
     if(held)release();
+    if(dev){
+      rootKey=dev.newRun(CFG.SAVE);tryKey=rootKey+'.preview';
+      practice=false;prefs.hints=true;
+    }
     f=practice?makePractice():makeHomestead();
     if(!practice){trial=null;prefs.favorites.length=0;write(tryKey,null);}
     previousWorker=null;lastDelivery=0;scale=1;calibrate();visit('farm',true);save();
+    if(dev)loop(performance.now(),true);
     log('event','reset',practice?'practice':'farm');
   }
   function command(a,render=true){
@@ -109806,9 +109843,8 @@ async function startFarm(){
     const p=view.local(site,x,y,plane());
     if(!p||!p.every(Number.isFinite))return null;
     if(typeof site==='number'){
-      const lane=tool==='hill'?0:Math.sign(p[0])*CFG.PITCH/2;
-      const margin=tool==='hill'?toolRadius(f,tool):.36;
-      if(Math.abs(p[0]-lane)<margin)p[0]=mix(lane,p[0],.24);
+      const lane=Math.sign(p[0])*CFG.PITCH/2;
+      if(Math.abs(p[0]-lane)<.36)p[0]=mix(lane,p[0],.24);
       return [clamp(p[0],-.95,.95),clamp(p[1],-2.016,2.016)];
     }
     return [clamp(p[0],-2.1,2.1),clamp(p[1],-2.5,2.5)];
@@ -110298,7 +110334,11 @@ async function startFarm(){
   function hash(){
     const key=location.hash.slice(1);
     if(!key)return;
-    if(dev&&key==='start'){practiceMode(false);visit('farm',true);}
+    if(dev&&key==='reset'){
+      // This shortcut can only show a confirmation. Don't ask again on reload.
+      try{history.replaceState(null,'',location.href.split('#')[0]);}catch{}
+      modal('reset');
+    }else if(dev&&key==='start'){practiceMode(false);visit('farm',true);}
     else if(dev&&key.startsWith('unlock-')){practiceMode(true);show(key.slice(7));}
     else if(key==='unlock'){practiceMode(true);visit('farm',true);}
     else if(key==='yard'||own(FarmUI.names,key)||/^\d{1,2}$/.test(key))show(key);
@@ -110333,7 +110373,7 @@ async function startFarm(){
     stroke,next:suggestion,project:(id,p,h)=>view.project(id,p,h),local:(id,x,y,h)=>view.local(id,x,y,h),
     action:command,click:dispatch,audio:()=>SFX.stats(),reset,save,unlockAll:practiceMode,
     speed:n=>{clock();calibrate();if(Number.isFinite(n))scale=clamp(n,.5,4);return scale;},
-    get G(){return f;},get V(){return view;},CFG,saveKey:rootKey
+    get G(){return f;},get V(){return view;},CFG,get saveKey(){return rootKey;}
   };
   // Mobile Safari can claim navigation before the first move is dispatched.
   // Reserve only touches in the game. Scrolling sheets and native Back remain available.
