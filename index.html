@@ -81577,6 +81577,7 @@ const API_TRACK={
   strikeLight:[[.773,.716],[.013,.06]],rollSpice:[[0,.746],[0,-.745]],stampSpice:[[0,-.811],[0,.164]],
   bakeSpice:[[0,-.956],[0,.548]],pourTea:[[-.873,-.398],[-.075,.151]]
 };
+const TART_RIM=44;
 const API_ROTARY={stirPeel:[0,0,.49,1.14],fluteTart:[0,0,.755,1],twistLemon:[0,0,.332,.87],
   swirlMilk:[0,0,.422,.98],steepWax:[0,0,.497,.96],spinHoney:[-.164,-.539,.602,1.56],stirBalm:[0,0,.485,1.02],
   crushLeaf:[0,0,.414,.91],steep:[0,0,.473,1.08]};
@@ -82789,6 +82790,7 @@ function meadowPattern(f,site,t){
 function reservePiece(f,id){
   const piece={id};
   if(id==='bread')piece.cuts=f.crust;
+  if(id==='lemonade')piece.bloom=f.apiary.styles.lemonade.at(-1)??0;
   if(PATTERNED.includes(id))piece.style=moveStyle(f,id,1)[0]||null;
   takeIngredients(f,{[id]:1});
   return piece;
@@ -82796,6 +82798,7 @@ function reservePiece(f,id){
 function returnPiece(f,piece){
   if(piece.id==='bread')storeLoaf(f,piece.cuts);
   else f.stock[piece.id]++;
+  if(piece.id==='lemonade')f.apiary.styles.lemonade.push(piece.bloom??0);
   if(PATTERNED.includes(piece.id))f.meadow.styles[piece.id].push(piece.style);
 }
 function releasable(d,id){
@@ -83038,6 +83041,7 @@ function validDock(f,integer){
   if(!s||!validCuts(s.lines)||!validCuts(s.print)||typeof s.rolling!=='boolean'||s.rolling&&!s.lines.length||
       !unit(s.progress)||s.progress>=.942||!s.rolling&&s.progress)return false;
   const validPiece=v=>v&&own(GOODS,v.id)&&(v.id!=='bread'||validCuts(v.cuts))&&
+    (v.id!=='lemonade'||[0,1,2,undefined].includes(v.bloom))&&
     (!PATTERNED.includes(v.id)||validSwatch(v.style));
   if(!d.guest||typeof d.guest!=='object'||Array.isArray(d.guest)||d.place!==null&&(!tableSlot(d.place)||d.guest[tableSlot(d.place)])||
      Object.entries(d.guest).some(([slot,v])=>!validPiece(v)||tableSlot(v.id)!==slot))return false;
@@ -83723,7 +83727,7 @@ function roofBox(f){
 function roofQuote(f,id='pane'){
   const d=f.pier,b=id==='pane'?roofBox(f):null;
   const n=Math.max(0,(kitNeed(f,'gardenKit')[id]||0)-f.stock[id]-pantry(f)[id].incoming);
-  return {id,n,price:n*SUPPLIERS[id].buy,rev:d.rev,release:b?.cargo.length?d.boxes.indexOf(b):null};
+  return {id,n,price:n*SUPPLIERS[id].buy,rev:d.rev,planRev:f.springs.rev,release:b?.cargo.length?d.boxes.indexOf(b):null};
 }
 function roofDemand(f,need){
   if(!need.pane||!f.springs.preview)return;
@@ -83794,7 +83798,7 @@ function springOrder(f,a){
     case 'roofBuy':{
       if(!['woodFrame','pane'].includes(id)||a.confirm!==true||roofReady(f))return false;
       const offer=roofQuote(f,id);
-      if(!offer.n||a.n!==offer.n||a.rev!==offer.rev||a.release!==offer.release)return false;
+      if(!offer.n||a.n!==offer.n||a.rev!==offer.rev||a.planRev!==w.rev||a.release!==offer.release)return false;
       if(!pay(f,offer.price))return false;
       if(offer.release!==null)clearFreight(f,offer.release);
       f.stock[id]+=offer.n;
@@ -84021,7 +84025,7 @@ function newBeeJob(f,id,n,trial){
   const slot=trial?1:w.frames.findIndex(v=>!v);
   const variants=source&&!trial?Array.from({length:n},(_,i)=>w.styles[source].at(i-n)??0):Array(n).fill(id==='candle'||id==='scentedCandle'||id==='lantern'?w.mould:w.row);
   const b={id,n,trial,stage:API_STEPS[id][0],progress:0,angle:0,p:[0,0],variants,
-    slot:id==='honey'?slot:0,hits:id==='sunSeed'?mask(SUN_SPOTS.length):[],trail:[]};
+    slot:id==='honey'?slot:0,hits:id==='sunSeed'?mask(SUN_SPOTS.length):id==='lemonTart'?mask(TART_RIM):[],trail:[]};
   if(!trial&&!rawApi(id)){
     const cost=ingredients(id,n);
     if(id==='glazedBun'&&f.glaze){
@@ -84142,6 +84146,18 @@ function apiPath(f,s,t){
   if(t==='pressSeeds')return list(15,j=>oilGrip(mix(b.progress,1.034,j/14)));
   if(t==='drizzle')return list(23,i=>[(i/11-1)*.579,.451*Math.sin(i*.864)]);
   if(own(API_ROTARY,t)){
+    if(t==='fluteTart'){
+      // Resume at the first unpressed flute after the last contact, taking
+      // account of a partial arc on either side of the zero angle.
+      const k=Math.round((b.angle/TAU+1)*TART_RIM);
+      let from=0,to=TART_RIM;
+      while(from<TART_RIM&&b.hits[(k+from)%TART_RIM])from++;
+      while(to>from&&b.hits[(k+to)%TART_RIM])to--;
+      return list(to-from+3,i=>{
+        const angle=(k+from+i-1)*TAU/TART_RIM,r=API_ROTARY[t][2];
+        return [r*Math.cos(angle),r*Math.sin(angle)];
+      });
+    }
     const [x,z,r,turns]=API_ROTARY[t],angle=(1-b.progress)*TAU*turns+.217;
     return list(42,i=>[x+Math.cos(b.angle+angle*i/41)*r,z+Math.sin(b.angle+angle*i/41)*r]);
   }
@@ -84159,7 +84175,7 @@ function holdApi(f,s,t,p,g){
   }
   if(own(API_ROTARY,t)){
     const [x,z,r]=API_ROTARY[t],d=Math.hypot(p[0]-x,p[1]-z);
-    return d>.109&&d<r+.626;
+    return t==='fluteTart'?Math.abs(d-r)<.346:d>.109&&d<r+.626;
   }
   if(['rubSeeds','drizzle','buffSign','uncap','rollSpice'].includes(t))return Math.abs(p[0])<1.38&&Math.abs(p[1])<1.354;
   return dist(p,apiPath(f,s,t)[0])<.544;
@@ -84188,8 +84204,19 @@ function moveApi(f,g,p,emit){
     if([Math.hypot(u,v),Math.hypot(dx,dz)].some(d=>d<.093||d>r+.74))return 0;
     const turn=Math.atan2(u*dz-v*dx,u*dx+v*dz);
     if(Math.abs(turn)>1.65)return 0;
-    b.angle+=turn;
-    q=clamp(q+Math.abs(turn)/(turns*TAU));if(q>.978)q=1;
+    if(t==='fluteTart'){
+      if(Math.abs(Math.hypot(dx,dz)-r)>.372||Math.abs(Math.hypot(u,v)-r)>.372)return 0;
+      const steps=Math.max(1,Math.ceil(Math.abs(turn)/TAU*TART_RIM*2));
+      b.angle=Math.atan2(dz,dx);
+      for(let j=0;j<=steps;j++){
+        const a=b.angle-turn*j/steps;
+        b.hits[Math.round((a/TAU+1)*TART_RIM)%TART_RIM]=1;
+      }
+      q=clamp(sum(b.hits)/(TART_RIM-3));
+    }else{
+      b.angle+=turn;
+      q=clamp(q+Math.abs(turn)/(turns*TAU));if(q>.978)q=1;
+    }
   }else{
     if(t==='waterStrip'&&prior<.51&&Math.abs(p[0])>.253&&(p[0]<0?0:2)!==f.apiary.row)b.target=p[0]<0?0:2;
     const [from,to]=apiLine(b,t),x=to[0]-from[0],z=to[1]-from[1],l=x*x+z*z;
@@ -85325,7 +85352,8 @@ function validApiary(f,integer,validMask){
     if(!b||!ids.includes(b.id)||b.id!==w.choice[s]||!numberAllowed(f,b.id,b.n)||typeof b.trial!=='boolean'||
         (b.trial||rawApi(b.id))&&b.n!==1||!styles(b.variants,b.n)||!slot(b.slot)||
         !Number.isFinite(b.angle)||Math.abs(b.angle)>TAU*2||!point2(b.p,2)||
-        !validMask(b.hits,b.id==='sunSeed'?SUN_SPOTS.length:0)||
+        !validMask(b.hits,b.id==='sunSeed'?SUN_SPOTS.length:b.id==='lemonTart'?TART_RIM:0)||
+        b.stage==='fluteTart'&&b.progress!==sum(b.hits)/(TART_RIM-3)||
         !Array.isArray(b.trail)||b.trail.length>160||!b.trail.every(p=>point2(p,1))||
         s==='hive'&&!apiHive(f)&&(!b.trial||w.build.paid))return false;
     if(apiDone(b)){
@@ -85577,7 +85605,7 @@ function reloadFarm(raw){
   if(f.apiary===undefined)f.apiary=newApiary();
   if(f.springs===undefined){
     f.springs=newSprings();
-    if(!f.apiary?.jobs||!f.apiary.choice||!f.apiary.styles)return null;
+    if(![f.apiary?.jobs,f.apiary?.choice,f.apiary?.styles].every(v=>v&&typeof v==='object'&&!Array.isArray(v)))return null;
     for(const s of Object.keys(API_MENU).filter(springShop)){
       f.apiary.jobs[s]=null;f.apiary.choice[s]=API_MENU[s][0];
     }
@@ -94965,7 +94993,7 @@ const Pier=(()=>{
       v.setXY(i,u-(Math.abs(h)<.081?.173:0)*u**6*3,h-.115);
       colors.push(...Shapes.color(u<.083||u>.224&&u<.37?'fff1ba':'bd3021').toArray());
     }
-    geom.setAttribute('color',new T.Float32BufferAttribute(colors,3));ensign.add(mesh(geom,Shapes.both,false));
+    geom.setAttribute('color',new T.Float32BufferAttribute(colors,3));const cloth=mesh(geom,Shapes.both,false);cloth.userData.unique=true;ensign.add(cloth);
     return t=>{
       for(let i=0;i<v.count;i++)v.setZ(i,.133*v.getX(i)*Math.sin(t*5-8*v.getX(i)+v.getY(i)));
       v.needsUpdate=true;geom.computeVertexNormals();
@@ -95033,6 +95061,53 @@ const Pier=(()=>{
       mark(c,b.seal,.161).position.set(-.03,.638,-.312);
     }
     return c;
+  }
+  // Forced perspective from the sill. Reuse the crossing's hull, pennant
+  // and actual parcel. No extra render pass, camera change or second job.
+  function throughFrame(root,f){
+    const landing=builtDock(f.pier,'landing'),cargo=roofBox(f)||liveBox(f.pier);
+    const ship=group(root),wave=hull(ship);
+    ship.scale.setScalar(.178);
+    if(landing)tinyCrate(ship,cargo,[0,.04,.16],.963);
+    const k=FarmWorld.workshop(root,21621);
+    k.shiny.block([0,-.077,-.129],[2.124,.126,1.951],'419992',.024);
+    for(let i=0;i<133;i++){
+      const x=k.body.rand(-.939,.959),z=k.body.rand(-.99,.64);
+      k.shiny.ball([x,-.013,z],[.026+k.body.rng()*.068,.003,.008],k.body.any(['4ea190','6fbba9','428f8c','acdccc']),5);
+    }
+    for(let i=0;i<22;i++){
+      const x=.967-i*.092,z=-.864+.172*Math.sin(x*3.1);
+      k.stone.ball([x,-.012,z],[.148,.108,.103],k.body.any(['8c8070','a28b64','b3a17b']),7);
+      k.body.ball([x,.061,z-.075],[.144,.092,.146],i%3?'738e41':'9da94b',8);
+    }
+    for(let j=0;j<23;j++){
+      const x=.899-.068*Math.sin(j),z=-.549+j*.052;
+      k.body.blade([x,0,z],[x-.048,.134+.076*Math.sin(j*1.72),z-.046],.024,j%2?'71903b':'9ead48',.019,true);
+    }
+    if(landing){
+      for(let j=0;j<16;j++)k.oak.block([.702-j*.058,.052,-.348],[.055,.046,.421],k.body.any(planks),.004);
+      for(const z of [-.544,-.152]){
+        k.oak.block([.27,.022,z],[.961,.045,.045],pine,.005);
+        for(const x of [-.169,.342,.724]){
+          k.wood.cylinder([x,.055,z],.023,.204,pine,.022,10);
+          k.trim.cylinder([x,.157,z],.025,.013,hemp,.025,10);
+        }
+      }
+      k.body.bar([-.172,.127,-.149],[-.376,.093,.003],.006,cream);
+    }
+    k.finish(false);
+    const foam=dots(root,20,Shapes.shiny,false,5);
+    return time=>{
+      const t=time*.001;
+      ship.position.set(-.521+.006*Math.sin(t*1.37),.038+.006*Math.sin(t*2.41),-.268);
+      ship.rotation.set(.014*Math.sin(t),-.103-.026*Math.sin(t*1.37),.021*Math.sin(t*2.41));
+      wave(t);foam.clear();
+      for(let j=0;j<20;j++){
+        const u=(j*.376+t*.18)%1;
+        foam.add([-.536+(j%2?1:-1)*(.232+.073*u),-.008,-.584+.73*u],[.007,.004,.037*Math.sin(Math.PI*u)],'cdefdd');
+      }
+      foam.commit();
+    };
   }
   function boat(root,a){
     const ship=group(root),flag=hull(ship),rope=ropeGear(ship),parcel=group(ship),props=group(ship),contents=group(parcel);
@@ -95415,7 +95490,7 @@ const Pier=(()=>{
       coast(site,reduced?0:time*.001);rack(f);
     };
   }
-  return {install,spots,inkPath};
+  return {install,spots,inkPath,throughFrame};
 })();
 
 </script>
@@ -99481,11 +99556,30 @@ const Springs=(()=>{
       fx.commit();
     };
   }
+  // The pane tag hangs clear of the lemon. Both remain directly tappable.
+  function paneTag(root){
+    const o=part(root,k=>{
+      for(const d of [-1,1])k.body.bar([.159*d,0,-.72],[0,.015,-.211],.014,wheat);
+      k.wood.block([0,0,0],[.414,.054,.507],'995025',.036);
+      k.body.block([0,.028,0],[.381,.018,.471],'ffe1a3',.024);
+      k.trim.cylinder([0,.041,-.189],.029,.018,brass,.029,16);
+      k.body.cylinder([0,.051,-.189],.014,.016,'593619',.014,12);
+      for(const d of [-1,1]){
+        const x=d*.036,z=d*.031+.034,y=d*.012+.058;
+        k.wood.block([x,y,z],[.195,.017,.247],slate,.012);
+        k.shiny.block([x,y+.009,z],[.168,.009,.222],d<0?'7ab8ba':'96d4d7',.009);
+        for(const u of [-.027,.023])k.shiny.block([x+u,y+.015,z],[u<0?.028:.011,.005,.163],'f7ffff',.002,[0,.491,0]);
+      }
+    },[.484,.529,-.098]);
+    return t=>o.rotation.y=.048+.029*Math.sin(.00207*t);
+  }
   function fitRoof(root,f,stage){
     const w=f.springs;
     if(stage==='warmFlow')return waters(root,f);
     const k=FarmWorld.workshop(root,9365),frames=f.bend.racks.gardenKit.filter(v=>v.id==='woodFrame');
-    const ghost=w.preview&&!w.set&&stage==='roofPlan',end=stage==='houseReady';
+    const ghost=w.preview&&!w.set,end=stage==='houseReady';
+    const looking=stage==='roofPlan'&&w.set>=2;
+    const distant=looking?Pier.throughFrame(root,f):null,tag=looking?paneTag(root):null;
     const preview=group(root);
     for(const d of [-1,1]){
       k.stone.block([d*1.129,-.097,-.083],[.278,.783,2.389],'998578',.068);
@@ -99503,7 +99597,7 @@ const Springs=(()=>{
         const x=d*(.117+j*.139);
         k.wood.block([x,-.468,-.082],[.133,.118,1.981],'925a35',.009);
       }
-      if(w.preview||end){
+      if(!looking&&(w.preview||end)){
         pottery(k,[d*.458,-.414,-.044],.622);
         for(let i=0;i<12;i++){
           const a=i*2.399,x=d*.458+.123*Math.sin(a),z=-.043+.314*Math.cos(a);
@@ -99538,7 +99632,8 @@ const Springs=(()=>{
         model.rotation.x=-.147*(1-q);
         model.rotation.z=(index?1:-1)*.059*(1-q);
       }
-      if(ghost)preview.position.y=.036+.023*Math.sin(t*.00185);
+      if(looking){distant(t);tag(t);}
+      if(ghost){preview.visible=q<.02;preview.position.y=.036+.023*Math.sin(t*.00185);}
       if(wipe)wipe(b,g?.tool==='wipeGlass'?g.p:b.p);
       if(glint)glint.position.x=w.set===3?-.482+.083*Math.sin(t*.0019):.52*Math.sin(t*.00134);
       shine?.(1,t);
@@ -99627,7 +99722,10 @@ const Springs=(()=>{
         for(let l=0;l<25;l++){
           const a=l*2.398+.346*i,reach=.263+.079*Math.cos(l*4.652);
           const p=[Math.cos(a)*reach,.057+.094*Math.cos(l*1.52),Math.sin(a)*reach];
-          m.body.bar([0,.017,-.161],p,.011,l%2?'62862c':'9e972d',.005,5);
+          const branch=Math.floor(l%5)*2.399;
+          if(l<5)m.body.bar([0,.017,-.161],p,.016,'796124',.009,6);
+          else m.body.bar([p[0]*.608,.039+.052*Math.sin(branch),p[2]*.637],p,.008,'5f791d',.005,5);
+          if(l%2)leaf(m,[.146*Math.cos(a),.068,.144*Math.sin(a)],a+.142,.167,.077,l%3?'477c25':'679524',.052,false);
           leaf(m,p,a+.53*Math.cos(l),.194+.104*Math.sin(l*2.12)**2,.058+.026*Math.cos(l)**2,
             leaves[(i+l)%leaves.length],l%2?-.036:.027,l%3!==0);
           if(l%7===1)bloom(m,[p[0],p[1]+.067,p[2]],.056);
@@ -99769,7 +99867,7 @@ const Springs=(()=>{
       const stage=tasks(f,s)[0],b=kitchen?apiBusy(f,s):springBusy(f,s),w=f.springs;
       const id=kitchen?b?.id||f.apiary.choice[s]:b.crop;
       const tag=[id,stage,house?w.set:0,house?w.rev:0,!!w.fitted.pot,!!w.fitted.coil,
-        house&&stage==='roofPlan'?f.bend.rev:0].join('/');
+        house&&stage==='roofPlan'?f.bend.rev:0,house&&stage==='roofPlan'&&w.set>=2?f.pier.rev:0].join('/');
       if(!draw||last!==b||key!==tag){
         clear(detail);last=b;key=tag;
         if(bakery&&!board){board=Bakery.table(anchor);board({bakery:true});}
@@ -99790,7 +99888,7 @@ const Springs=(()=>{
       root.visible=['valley','springs','slope','bank','apiary','airer','press','pearTree','glasshouse','trellis','planter'].includes(here);
       if(!root.visible)return;
       const far=!springSite(here),t=reduced?0:time;
-      pool??=terrace(land);pool(t,here);model.visible=far;
+      pool??=terrace(land);land.visible=here!=='trellis';if(land.visible)pool(t,here);model.visible=far;
       if(!far)return;
       const w=f.springs,k=[w.rev,w.set,w.preview,w.planter.crop,w.candle].join('/');
       if(key!==k){
@@ -99894,7 +99992,7 @@ const Citrus=(()=>{
     const flour=new T.Color(0xf6cb82),brown=new T.Color(0xb85e1f);
     // Closed cross-sections with a shared seam. Each column keeps its
     // own rise and its own scallop depth, including the leading thumbprint.
-    const n=176,rows=10,geo=new T.BufferGeometry(),size=n*rows;
+    const n=TART_RIM*4,rows=10,geo=new T.BufferGeometry(),size=n*rows;
     const pos=new T.BufferAttribute(new Float32Array(size*3),3),colors=new T.BufferAttribute(new Float32Array(size*3),3),indices=[];
     for(let j=0;j<n;j++)for(let i=0;i<rows-1;i++){
       const a=j*rows+i,b=((j+1)%n)*rows+i;
@@ -99935,9 +100033,9 @@ const Citrus=(()=>{
       if(last!==key){
         last=key;
         for(let j=0;j<n;j++){
-          const a=j*TAU/n,dir=b?.angle<0?-1:1,step=dir<0?(n-j)%n/n:j/n;
-          const up=pinch?soft((brim-step+.023)/.057):1;
-          const wave=Math.cos(a*22)*(.013+.006*up)+Math.sin(a*7)*.003;
+          const a=j*TAU/n,slot=Math.floor(j/4);
+          const up=pinch?mix(b.hits[slot],b.hits[(slot+1)%TART_RIM],soft(j%4/4)):1;
+          const wave=Math.cos(a*TART_RIM/2)*(.013+.006*up)+Math.sin(a*7)*.003;
           const high=.177+up*(.157+wave*1.05)+baked*.032;
           const profile=[[.0001,.075],[.665,.075],[.779+wave,.113],[.806+wave,high-.044],
             [.794+wave,high-.008],[.748+wave,high+.011],[.699+wave,high-.009],
@@ -102712,7 +102810,7 @@ const SpringsUI=(()=>{
         const first=!w.set&&!w.roof.progress;
         return links((first?chip('roofPreview','Hide roof'):'')+chip('lemonPreview',pic('lemon',23)+'Lemon')+
           chip('kitView:gardenKit',icon('book',19)+'Rack'))+
-          progressDock(first?'Two sunlit bays':'Glass for both bays',chip('roofPlan',pic(roofPart(w.set),26)+'Plan',true),null,false);
+          progressDock(first?'Two sunlit bays':w.set===1?'One more frame':w.set===2?'Glass for both bays':'One more pane',chip('roofPlan',pic(roofPart(w.set),26)+'Plan',true),null,false);
       }
       if(t==='houseReady'){
         return links(chip('springTools',pic('coil',24)+'Fittings')+chip('lemonPreview',pic('lemon',23)+'Recipes'))+
