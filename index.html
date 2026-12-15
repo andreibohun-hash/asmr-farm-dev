@@ -83579,12 +83579,17 @@ function driveReady(f){
     canConnect(f,d.id)&&!f.meadow.jobs[MEADOW_DRIVE[d.id]]&&
     (d.id!=='sugar'||!f.kitchen)&&(!isPress(d.id)||f.upgrades.tree&&!f.orchard.press)&&recipeLimit(f,d.id)>=d.qty);
 }
+// The handle prompt and the running wheel use the same speed and unfinished first grain.
+function driveTiming(f,d=f.drive){
+  const mill=d.id==='flour',ratio=mill&&f.upgrades.gears?CFG.MILL_UP:1;
+  const offset=mill?f.grind:0,period=MOTORS[d.id].ms*ratio;
+  return {offset,period,turns:CFG.MILL_TURN*ratio,duration:(d.qty-offset)*period};
+}
 function startDrive(f){
   if(!driveReady(f))return false;
-  const d=f.drive,id=d.id,mill=id==='flour',ratio=mill&&f.upgrades.gears?CFG.MILL_UP:1;
+  const d=f.drive,id=d.id,{offset,period,turns}=driveTiming(f,d);
   takeIngredients(f,ingredients(id,d.qty,f));
-  d.run={id,n:d.qty,done:0,fruit:fruitOf(f,id),start:f.now,offset:mill?f.grind:0,angle:f.turn,
-    period:MOTORS[id].ms*ratio,turns:CFG.MILL_TURN*ratio};
+  d.run={id,n:d.qty,done:0,fruit:fruitOf(f,id),start:f.now,offset,angle:f.turn,period,turns};
   d.progress=0;
   return true;
 }
@@ -108299,7 +108304,7 @@ const FarmUI=(()=>{
       icon('next',16)+pic(id,27)+qty+(warn?btn('pantry',icon('bookmark',16)+subject(plantingPlan(f)),'driveWarn'):'')+'</div>';
     const cue=t==='supply'&&!cap?'Need '+cost+' '+CATALOG[raw].name.toLowerCase():
       t==='strap'&&hints?'Pull the belt to the gold ring':
-      t==='sluice'?'Lift the handle · '+Homestead.time(MOTORS[id].ms*qty):hints?action[t][1]:action[t][0];
+      t==='sluice'?'Lift the handle · '+Homestead.time(driveTiming(f,d).duration):hints?action[t][1]:action[t][0];
     const alt=id==='juice'?'puree':'juice';
     const switchPlate=isPress(id)?btn((familiar(f,alt)?'rig:':'openFruit:')+alt,pic(alt,23)+(familiar(f,alt)?'':'Learn ')+
       (alt==='puree'?'Purée':'Juice'),'chip'):'';
