@@ -113298,13 +113298,21 @@ const FarmUI=(()=>{
       }
     }else if(i==='mill'){
       badge=pic('wheat',21)+f.stock.wheat+icon('next',16)+pic('flour',22)+f.stock.flour;
-      if(pastry(f.pinned)&&!f.bakery&&!f.stock.wheat){
+      // Follow the same step as Lida's ribbon, including a change of pinned goal.
+      const [next,,label,goal]=(forLida(f)===1&&town.suggestion(f,i,t))||[];
+      if(next==='openRecipe:bread'){
+        hint='Flour ready';
+        bar=btn(next,pic('bread',23)+label+icon('go',16),'chip primary');
+      }else if(pastry(f.pinned)&&!f.bakery&&!f.stock.wheat){
         const ready=!plantingPlan(f).mill;
         hint=ready?'Flour ready':'More wheat';
         bar=ready?btn('site:bakery',pic(f.pinned,23)+'Bakery','chip paper'):cropButton(f,'wheat');
       }else if(f.town&&f.stats.orders===1&&order(f,0).ready){
         bar=btn('orders',icon('check',18)+'Deliver 6 flour'+icon('go',16),'chip primary');
-      }else if(!f.stock.wheat)bar=cropButton(f,'wheat')+(f.stock.flour?btn('market','Sell flour','chip primary'):'');
+      }else if(!f.stock.wheat){
+        bar=cropButton(f,'wheat');
+        if(f.stock.flour&&goal?.project!=='oven')bar+=btn('market','Sell flour','chip primary');
+      }
     }else if(i==='tree'){
       bar=btn('site:slope',pic('tree',26)+'Orchard'+icon('go',15),'chip paper');
       badge=pic('apple',21)+f.stock.apple;
@@ -115642,6 +115650,11 @@ async function startFarm(){
     if(el){frame.dataset.lesson=tool;el.classList.add('lesson-action');}
     else delete frame.dataset.lesson;
   }
+  // When the goal is met, point to the next step even if more grain or
+  // vegetables are available. The tool still works if the player continues.
+  function workHandoff(){
+    return frame.querySelector('#hud .harvest-deliver, #hud .workdock [data-act="openRecipe:bread"]');
+  }
   // Selection screens have no physical stroke yet. Highlight just the
   // next useful object, and then hand the lesson over to the live gesture.
   function entryHelp(time){
@@ -115669,7 +115682,7 @@ async function startFarm(){
         return tapLesson(root.querySelector('.field-note.invitation,.route-step:not([data-act^="handIn:"])'),time);
       return null;
     }
-    const handoff=root.querySelector('.harvest-deliver');
+    const handoff=workHandoff();
     const ready=time-lastUse>(handoff?535:f.town?.intro[lesson()]?CFG.HINT_MS:670);
     if(!ready||hint?.pixels?.length){illuminate(null);buttonHint=null;return null;}
     if(!prompt?.isConnected){
@@ -115690,7 +115703,7 @@ async function startFarm(){
   }
   function guide(time){
     if(ui.planning||Homestead.pause(f,site)||prefs.hints&&typeof site==='number'&&Homestead.coaching(f))return null;
-    if((tool==='till'||tool==='harvest')&&frame.querySelector('#hud .harvest-deliver')){
+    if((tool==='till'||tool==='harvest'||tool==='grind')&&workHandoff()){
       hint=null;hintKey='';return null;
     }
     const first=f.town&&!f.town.intro[lesson()];
