@@ -2079,7 +2079,7 @@ window.FarmDev=(()=>{
   // Optional shareable playtests. No reads, writes or reset actions reach
   // either persistent farm. Reloading the URL replays the same choice.
   const scene=new URLSearchParams(location.search).get('try');
-  const demo=['first','plots','gardens','seeds','route','hearth','build','wash','mill','loaf','helper','oven','woods','corn','pie','saw','orders','bread','juice'].includes(scene)?scene:null;
+  const demo=['first','plots','gardens','seeds','route','hearth','build','wash','mill','loaf','peel','helper','oven','woods','corn','pie','saw','orders','bread','juice'].includes(scene)?scene:null;
   const memory=demo?new Map():null;
   const storage=memory?{getItem:key=>memory.get(key)??null,setItem:(key,value)=>memory.set(key,value)}:null;
   function starter(){
@@ -2119,8 +2119,8 @@ window.FarmDev=(()=>{
       }
       return f;
     }
-    if(['plots','build','wash','mill','loaf','helper'].includes(demo)){
-      const f=makeHomestead(),level=({plots:3,build:2,wash:2,mill:2,loaf:4,helper:5})[demo];
+    if(['plots','build','wash','mill','loaf','peel','helper'].includes(demo)){
+      const f=makeHomestead(),level=({plots:3,build:2,wash:2,mill:2,loaf:4,peel:4,helper:5})[demo];
       f.town.marks=ESTATE.levels[level-1];f.begun=f.town.intro.firstBed=true;
       f.stats.orders=f.next[0]=level===2?1:2;
       f.coins=f.earned=level===2?24:198;
@@ -2133,10 +2133,11 @@ window.FarmDev=(()=>{
       if(demo==='mill'){f.stock.wheat=6;return f;}
       f.town.seen.flour=true;
       f.stock.wheat=f.stock.flour=3;
-      if(demo==='loaf'){
+      if(demo==='loaf'||demo==='peel'){
         f.town.built.oven=true;
         act(f,{type:'bake',id:'bread'});
         for(const t of ['knead','shape','score','load','take']){
+          if(t==='load'&&demo==='peel')break;
           if(t==='take')advance(f,f.bakery.until);
           for(let j=0;j<80&&tasks(f,'bakery').includes(t);j++)
             follow(f,'bakery',t,nextPath(f,'bakery',t));
@@ -2494,7 +2495,7 @@ window.FarmDev=(()=>{
         }
       }
     },true);
-    if(['pie','loaf'].includes(demo)&&!location.hash)game.goto('bakery',true);
+    if(['pie','loaf','peel'].includes(demo)&&!location.hash)game.goto('bakery',true);
     if(demo==='wash'&&!location.hash)game.goto('wash',true);
     if(demo==='mill'&&!location.hash)game.goto('mill',true);
     if(demo==='seeds'&&!location.hash)game.goto(3,true);
@@ -82621,7 +82622,7 @@ const CFG = Object.freeze({
   SCORE:.46,                   // A short incision is enough to load the peel
   CUT_POINTS:96,               // Maximum samples in one personal line
   CUT_LINES:6,                 // Optional extra cuts before loading
-  PEEL:1.75,                   // Stroke to slide the peel in or out
+  PEEL:1.45,                   // One push to the hearth or one pull to the board
   TOAST_MS_OVEN:8400,          // Initial colour on pastries before a manual turn
   SYRUP_TURNS:2.16,            // Liquid lightens into crystals around the paddle
   OVEN_EDGE:.56,               // Remaining crust develops with the last turn
@@ -83381,7 +83382,7 @@ const HAND_FINISH={
     'tieSlats','bindFuel','reeve','threadSlat','drawShade','raiseTent','stringWick','bindHerbs'],
   pull:['pluckMint','liftCandy','popApple','openFelt','liftComb','peelMould','liftGlass','pickMetal','pullClay',
     'pullStem','splitBar','liftFruitBox','dockOpen','sluice','splitLog','dipApple','bendIron'],
-  press:['load','take','bendClasp','splitFlow','warmFlow','guideBranch','fitPane','cutting','stamp','strap','foldPie','rack','rollLeather','inlay','layTea',
+  press:['bendClasp','splitFlow','warmFlow','guideBranch','fitPane','cutting','stamp','strap','foldPie','rack','rollLeather','inlay','layTea',
     'copyEdge','erect','thumbs','stack','toast','broil','bakeTray',
     'dockSeal','setBench','joinFrame','packCurls','foldShutter','clampFlume','joinTop','lineBasket',
     'fitTrough','seatCog','setKiln','setHearth','packClay','fireClay','splitCast','cupRose','raiseTin',
@@ -83460,7 +83461,7 @@ function latchStep(b,g,u){
   g.arc=u;
   return handStep(b,g,u-prev);
 }
-const peelRail=t=>t==='take'?[[.18,-1.1],[.18,.65]]:[[.03,.93],[.03,-.82]];
+const peelRail=t=>t==='take'?[[.18,-1.1],[.18,-1.1+CFG.PEEL]]:[[.03,.93],[.03,.93-CFG.PEEL]];
 const peelAt=(t,b)=>t==='take'?1-b.peel:b.peel;
 // Local contact is stored in the dough, not the gesture. Eleven overlapping
 // strips retain the flats left by the pin when a batch is set aside.
@@ -87790,6 +87791,7 @@ function startStroke(f,site,tool,p){
       if(r<.59||r>1.46)return null;
     }else if(tool==='load'||tool==='take'||tool==='turnBun'){
       if(Math.abs(x)>.98||z< -2.35||z>2.42)return null;
+      if(tool!=='turnBun')g.peelStart=peelAt(tool,f.bakery);
     }else if(tool==='sprinkle'?Math.hypot(x,z)>1.48:Math.hypot(x/.94,z/1.07)>1.21)return null;
     g.batch=f.bakery;
   }
@@ -88140,9 +88142,13 @@ function workDough(f,g,p,emit){
     b.progress=clamp(count/(CFG.CRIMPS*CFG.CRIMP_COVER));
     if(b.progress===1&&b.stage===t){b.stage='load';emit('finish',p,0,t);}
   }else if(t==='load'||t==='take'){
-    const part=handStep(b,g,(t==='load'?1:-1)*(from[1]-p[1])/CFG.PEEL,peelAt(t,b));
+    // The peel slides freely. Measure each grip from its start, so a
+    // short push can be resumed and small back-and-forth shakes never add up.
+    const delta=(t==='load'?1:-1)*(g.p0[1]-p[1])/CFG.PEEL;
+    if(delta<=0)return 0;
+    const part=handStep(b,g,delta,g.peelStart);
+    if(part<=peelAt(t,b))return 0;
     const slide=t==='take'?1-part:part;
-    if(b.peel===slide)return 0;
     b.peel=slide;g.changed++;
     if(t==='load'&&slide===1){
       if(needsTurning(b.id)&&!f.town)finish('turnBun');
@@ -88238,7 +88244,7 @@ function sampleStroke(f,g,p,emit,pour){
   const t=g.tool,b=f.beds[g.site],k=g.grab,a=g.p,prior=g.changed;
   if(b&&(g.cycle!==b.cycle||g.crop!==b.crop))return 0;
   const travel=dist(a,p);
-  g.seatTap=!g.started&&travel<.002&&HAND_END[t]==='press'&&handReady(t,t==='load'||t==='take'?peelAt(t,g.batch):g.batch?.progress);
+  g.seatTap=!g.started&&travel<.002&&HAND_END[t]==='press'&&handReady(t,g.batch?.progress);
   if(!g.started&&travel<CFG.DRAG&&!g.seatTap&&!tapTool(t)&&t!=='rubSeeds'&&!(pour&&t==='water'))return 0;
   if(!tasks(f,g.site).includes(t)&&!((t==='score'&&g.cut||(t==='crimp'||t==='pleat')&&g.changed)&&f.bakery?.stage==='load'&&!f.bakery.peel))return 0;
   if(own(EVENING_HEIGHT,t))return advanceEvening(f,g,p,emit);
@@ -109400,6 +109406,7 @@ const FarmMoments=(()=>{
     if(event?.type==='loaf'&&!event.n)return '';
     if(event?.id&&event.n)return 'In your pantry';
     const next=tasks(f,site).find(k=>k!==g.tool);
+    if(g.tool==='load'&&next==='baking')return 'Safe to leave';
     if(next==='sow'&&!f.beds[site]?.crop)return 'Choose seeds';
     if(!next||!action(next)||action(next)==='Ready'||action(next)==='Choose')return '';
     return next==='rest'?'Growing':'Next · '+action(next);
@@ -112618,7 +112625,7 @@ const FarmText=(()=>{
     "Press and fold the dough":"Мни и складывай тесто",
     "Roll the edges in":"Заверни края внутрь",
     "Draw a cut on the loaf":"Сделай надрез на хлебе",
-    "Slide in, then draw back":"Задвинь и потяни назад",
+    "Slide into the oven":"Задвинь в печь",
     "Baking":"В печи",
     "Baking · Safe to leave":"В печи · Можно отойти",
     "Take":"Забери",
@@ -112798,7 +112805,7 @@ const FarmText=(()=>{
     "Use peel":"Взять лопату",
     "Add a cut":"Сделать надрез",
     "Samples":"Образцы",
-    "Pull out, then ease back":"Выдвини и плавно верни",
+    "Safe to leave":"Можно отойти",
     "Rock the tray side to side":"Покачай поднос в стороны",
     "Mint":"Мята",
     "Return beets":"Вернуть свёклу",
@@ -114465,7 +114472,7 @@ const FarmUI=(()=>{
     knead:['Knead','Press and fold the dough','hill'],
     shape:['Shape','Roll the edges in','reset'],
     score:['Score','Draw a cut on the loaf','leaf'],
-    load:['Bake','Slide in, then draw back','pull'],
+    load:['Bake','Slide into the oven','pull'],
     baking:['Baking','Baking · Safe to leave','barn'],
     take:['Take','Pull the peel down','harvest'],
     baked:['Baked','Fresh bread','check'],
@@ -115138,7 +115145,7 @@ const FarmUI=(()=>{
       (shelf||(canPark(b)?btn('park','Set aside','chip'):''))+
       (id==='bread'&&['shape','score'].includes(t)&&!b.progress&&!b.cuts.length&&f.evening.samples.bread.length?btn('album:bread','Samples','chip'):'')+'</div>';
     if(t==='baking'||t==='take'||t==='turnBun'){
-      const ready=t!=='baking',caption=t==='take'?'Pull out, then ease back':t==='turnBun'?'Rock the tray side to side':'Baking';
+      const ready=t!=='baking',caption=t==='take'?action.take[1]:t==='turnBun'?'Rock the tray side to side':'Baking';
       const progress=crustProgress(f,b);
       const head='<div class="oven-stage'+(ready?' toasted':'')+'">'+
         '<div class="oven-label">'+pic(id,34)+'<b data-oven-word>'+caption+'</b>'+
@@ -117370,7 +117377,7 @@ async function startFarm(){
   function returnCue(g){
     if(!g||g.done||!prefs.hints)return;
     const t=g.tool,b=g.batch;
-    const q=t==='load'||t==='take'?peelAt(t,b):b?.progress;
+    const q=b?.progress;
     const kind=HAND_END[t],ready=g.aligned||kind&&handReady(t,q);
     let text='';
     if(ready){
