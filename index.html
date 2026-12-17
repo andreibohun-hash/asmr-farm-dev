@@ -143,7 +143,7 @@ font-size:13px;font-weight:850;box-shadow:0 3px 6px #27171258,0 1px 1px #110c076
 #hud .grainTag:after{content:"";position:absolute;bottom:100%;border:7px solid transparent;border-bottom-color:#254a39}
 .packets{position:absolute;bottom:0;left:0;right:0;color:#ffefc7;background:linear-gradient(146deg,#305942,#193e30 57%,#143326);border-top:2px solid #d5b279;border-radius:27px 27px 0 0;box-shadow:0 -4px 16px #2b16045c,inset 0 2px #fcf3bf21;padding:4px 11px var(--b)}
 .packets:before{border-radius:22px 22px 0 0;bottom:0;border-bottom:none}
-.packetBar,.packNote{display:flex;justify-content:space-between;align-items:center;padding:0 7px;gap:6px}
+.packetBar{display:flex;justify-content:space-between;align-items:center;padding:0 7px;gap:6px}
 .packetBar{min-height:58px;padding-bottom:3px}
 .packetBar>strong{font-size:20px;letter-spacing:-.4px;font-weight:940}
 .seeOrders,.oneGoal{min-height:44px;font-weight:870}
@@ -153,9 +153,18 @@ font-size:13px;font-weight:850;box-shadow:0 3px 6px #27171258,0 1px 1px #110c076
 .oneGoal{gap:9px;text-align:left;font-size:17px}
 .oneGoal span{display:flex;flex-direction:column;gap:2px}
 .oneGoal small,#scroll .oneGoal small{font-size:12px;font-weight:740;color:#f6dda0}
-.seedtray{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+.seedtray{display:flex;gap:6px;min-width:0;align-items:stretch;overflow-x:auto;overflow-y:hidden;
+  padding:3px 0 7px;overscroll-behavior-x:contain;touch-action:pan-x;scrollbar-width:none;scroll-snap-type:x proximity}
+.seedtray::-webkit-scrollbar{display:none}
+.seedtray .seed{flex:1 0 0;min-width:0;touch-action:pan-x;scroll-snap-align:start}
+.seedtray:has(> .seed:nth-child(5)) .seed{flex:0 0 calc((100% - 24px) / 4.32)}
+@media(max-width:373px){
+  .seedtray:has(> .seed:nth-child(4)) .seed{flex:0 0 calc((100% - 18px) / 3.35)}
+}
+.seed-track{height:4px;width:36%;margin:1px auto 0;border-radius:4px;background:#082c28b3;overflow:hidden}
+.seed-track i{display:block;height:100%;border-radius:4px;background:linear-gradient(#ffedb9,#e9bf69)}
 .seed{--strip:39px;position:relative;flex-direction:column;gap:0;overflow:hidden;background:linear-gradient(145deg,#fff9e9,#f7eaca);color:#29361f;border-radius:12px 12px 10px 10px;box-shadow:0 3px 0 #b39c67,0 6px 7px #08130b63,inset 0 0 0 1px #fffae7;font-size:14px;letter-spacing:-.2px}
-.seed[aria-pressed=true]{outline:2px solid var(--honey);outline-offset:1px}
+.seed[aria-pressed=true],.seed:focus-visible{outline:3px solid #ffbd38;outline-offset:-3px}
 .seed:disabled{opacity:1;color:#78684b}
 .seed:disabled>.art{opacity:.64}
 .packetTop,.recipient,.qty,.packetTop .met,.seed .price{display:flex;align-items:center;justify-content:center}
@@ -171,8 +180,6 @@ font-size:13px;font-weight:850;box-shadow:0 3px 6px #27171258,0 1px 1px #110c076
 .seed .price{border-top:1px dashed #af8c4f70;width:84%;font-size:13px;font-weight:820;color:#71471d;height:31px}
 .seed:disabled .price{color:#974626}
 .seed .coins .art{--s:18px!important}
-.packNote{font-size:13px;line-height:1;font-weight:730;margin-top:12px;justify-content:center}
-.packNote .coins{padding-right:10px;border-right:1px solid #ffe4a654}
 #toast{position:absolute;pointer-events:none;top:calc(var(--t) + 52px);left:50%;transform:translateX(-50%);z-index:6;border:1px solid #f5e9bb47;max-width:calc(100% - 32px);width:max-content;padding:10px 15px;border-radius:24px;color:var(--parchment);background:#15281ff5;font-size:14px;font-weight:800;text-align:center;box-shadow:0 4px 16px #281f0e2e;animation:notify .16s ease-out}
 #toast .coins{color:var(--honey)}
 #overlay{position:absolute;z-index:3;inset:0;background:#0f1b18a8;display:flex;align-items:flex-end;justify-content:center;padding-top:calc(var(--t) + 26px)}
@@ -229,7 +236,7 @@ font-size:13px;font-weight:850;box-shadow:0 3px 6px #27171258,0 1px 1px #110c076
 .emptycart span{color:var(--muted);font-size:14px}
 .needed{color:#355934}
 /* Live orders, grain ledger and the three in-place upgrade previews. */
-#overlay:is([data-sheet=orders],[data-sheet=preview],[data-sheet=grain],[data-sheet=seeds]) #card{
+#overlay:is([data-sheet=orders],[data-sheet=preview],[data-sheet=grain]) #card{
   background:linear-gradient(115deg,#fff8e6,#fff5de 58%,#f7e9c9);box-shadow:0 -1.5px #f6db98,0 -6px 26px #20140973}
 #overlay:has(.sheetFoot) #scroll{padding:0 16px 5px;min-height:0}
 .sheetFoot{flex:none;gap:9px;padding:9px 16px calc(var(--b) + 4px);color:#4d432d;font-size:15px;font-weight:850}
@@ -270,9 +277,6 @@ article.tracked{box-shadow:inset 0 0 0 2px #466e47,0 2px 5px #5a572620;backgroun
 .tally b{font-size:16px}
 .answer{background:#e5edc7;border-radius:16px;padding:9px 15px;border:none}
 .answer .copy strong{font-size:19px}
-#overlay[data-sheet=seeds] #scroll{text-align:center;padding:0}
-[data-sheet=seeds] .grainTag{margin:0 auto 13px}
-.packets.inSheet{position:relative;text-align:left;box-shadow:none}
 #hud.planning>:not(header){display:none}
 #overlay[data-sheet=preview]{background:linear-gradient(transparent 65%,#0d140cca)}
 [data-sheet=preview] #card{max-height:53%;width:calc(100% - 16px);border-radius:23px;margin-bottom:var(--b)}
@@ -338,7 +342,6 @@ article.tracked{box-shadow:inset 0 0 0 2px #466e47,0 2px 5px #5a572620;backgroun
   .seed>.art{--s:51px!important;margin:6px 0 2px}
   .seed b{padding-bottom:4px}
   .seed .price{height:26px;font-size:12px}
-  .packNote{font-size:12px;margin:9px 0 0}
   .qty{font-size:16px;height:23px}
   .recipient{font-size:12px;gap:4px}
   .recipient .face{--s:21px!important}
@@ -466,17 +469,6 @@ article.tracked{box-shadow:inset 0 0 0 2px #466e47,0 2px 5px #5a572620;backgroun
   .recipeLine:has(.batchPicker) .measure>.fruitSign{display:inline-block;width:21px}
 }
 
-/* The first four packets keep their columns and palm clearance. */
-.packNote.morePackets{margin:5px 0 -3px;gap:12px}
-.moreSeedBtn{gap:4px;min-height:44px;padding:0 10px;border-radius:20px;background:#ffe8b220;color:#ffe4aa;font-size:14px}
-.moreSeedGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px 6px;margin:5px 0 18px}
-.moreSeedGrid section{display:grid;grid-column:span var(--columns);grid-template-columns:repeat(var(--columns),minmax(0,1fr));gap:6px}
-#scroll .moreSeedGrid h3{grid-column:1/-1;margin:0 0 2px;font-size:14px}
-.moreSeedGrid .recipient{font-size:12px;gap:3px}
-.moreSeedGrid:not(.pinned) .qty{position:absolute;left:2px;top:calc(var(--strip) + 4px);z-index:1}
-.moreSeedGrid .seed>svg{max-width:95%}
-.moreSeedGrid .seed{width:100%;box-shadow:0 3px 0 #b39c67,0 6px 9px #42230e42;border:1px solid #e6ca94}
-.moreSeedGrid .seed .fruitSign{margin-block:9px}
 .meadowLinks .chip[aria-pressed=true]{background:#fae3ac;color:#412911}
 .meadowDock .recipeInfo b{max-width:83px;display:block;font-size:14px}
 .meadowDock .recipeLine{justify-content:space-between}
@@ -1027,8 +1019,6 @@ article.tracked{box-shadow:inset 0 0 0 2px #466e47,0 2px 5px #5a572620;backgroun
 #frame:is(.level-won,.work-won) .field-note{transition:none;visibility:hidden}
 #overlay[data-sheet=plot]:not([hidden])~.moment-layer .result-ribbon{display:none}
 #frame:has(#overlay[data-sheet=plot]:not([hidden])) #hud :is(.field-note,.marker,.town-dock){visibility:hidden}
-#frame .seedtray{grid-template-columns:repeat(var(--beds,4),minmax(0,1fr))}
-#frame .packets:has(.seedtray):not(:has(.packNote)){padding-bottom:13px}
 #frame .market-row .coins .art{--s:19px!important}
 #frame .market-row>b{color:var(--jade)}
 #frame .market-row .coins{color:#7d4d1f}
@@ -1122,7 +1112,6 @@ article.tracked{box-shadow:inset 0 0 0 2px #466e47,0 2px 5px #5a572620;backgroun
 #hud.at-bed .workdock .hint{width:100%;min-height:48px;line-height:1.13;
   padding:6px 11px;display:flex;align-items:center;margin:0 2px 1px 0}
 #hud.at-bed .workdock .hint:has(.gain){padding-left:6px}
-#hud.at-bed .packets{bottom:calc(var(--b) + 57px);border-radius:24px;padding-bottom:11px}
 #hud.at-bed .station-board{bottom:calc(var(--b) + 58px)}
 #hud.at-bed .station-tools{top:calc(var(--t) + 64px);bottom:auto;right:11px;flex-direction:row}
 #hud.at-bed:has(.field-note) .station-tools{top:calc(var(--t) + 131px)}
@@ -1538,10 +1527,6 @@ article.tracked{box-shadow:inset 0 0 0 2px #466e47,0 2px 5px #5a572620;backgroun
   .route-title>:first-child{width:26px!important;height:26px!important}}
 
 
-.seed>.art-corn{width:clamp(54px,min(17.6vw,8.35dvh),72px);max-width:95%;
- height:clamp(54px,min(17.6vw,8.35dvh),72px);margin:8px 0 3px;filter:drop-shadow(0 2px 2px #68391435)}
-
-
 /* Crops are direct grabs. Keep the two helper controls out of the rows,
    even on the short iPhone SE viewport. No reflow between individual picks. */
 #hud.at-bed:is([data-tool=harvest],:has(.workdock .tool)) .station-tools{top:auto;bottom:calc(var(--b) + 60px);right:10px;
@@ -1652,10 +1637,9 @@ article.tracked{box-shadow:inset 0 0 0 2px #466e47,0 2px 5px #5a572620;backgroun
 .seed .seed-stock[data-count="0"]{color:#755339;background:#f0dfc0}
 .seed .seed-stock .art{--s:21px!important}
 .seed b{padding-bottom:3px}
-/* Keep the foreground soil open. The wallet stays above the price column,
-   with one bottom row for the return, helper and pantry controls. */
-#hud.at-bed .seed-shelf{position:absolute;top:calc(var(--t) + 56px);left:6px;right:6px;display:grid;justify-items:stretch;gap:8px}
-#hud.at-bed .seed-shelf .packets{position:relative;inset:auto;min-width:0;padding:1px 9px 10px;
+/* Only while choosing a crop. All gaps belong to the tray, never the soil. */
+.seed-shelf{position:absolute;bottom:var(--b);left:6px;right:6px;display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+.seed-shelf .packets{position:relative;inset:auto;min-width:0;padding:1px 9px 8px;pointer-events:auto;
  border:1.5px solid #e8cd90;border-radius:22px;background:var(--enamel);box-shadow:0 4px 0 #152c21b0,0 8px 18px #2416035e}
 .seed-shelf .packets:before{inset:4px;border:1px solid #ffe4a629;border-radius:18px}
 .seed-shelf .packetBar{padding:1px 4px 2px;min-height:48px}
@@ -1664,11 +1648,12 @@ article.tracked{box-shadow:inset 0 0 0 2px #466e47,0 2px 5px #5a572620;backgroun
 /* Packets clip their illustrations. Keep the teaching ring inside the card. */
 #frame[data-lesson] .seed-shelf .lesson-action:before{inset:2px;z-index:3;border-color:#ffc349;
  box-shadow:0 0 0 1px #88501abe,inset 0 0 0 1px #fff3a7}
-.seed-shelf .seed>.art{--s:clamp(45px,min(15.8vw,7.4dvh),64px)!important;margin:5px 0 1px}
 .seed-shelf .seed .price{height:27px}
 .seed-shelf .seed .seed-stock{margin-bottom:3px}
 #hud .seed-shelf .grainTag{position:relative;inset:auto;transform:none;justify-self:center;max-width:100%;white-space:normal}
-#hud.at-bed:has(.seed-shelf) .station-tools{top:auto;bottom:calc(var(--b) + 4px);flex-direction:row}
+#hud.at-bed:has(.seed-shelf) .station-tools{top:calc(var(--t) + 61px);bottom:auto;flex-direction:row}
+#hud:has(.seed-shelf) .next-step{display:none}
+#hud .seed-shelf .grainTag:after{display:none}
 #hud.at-bed:has(.seed-shelf) :is(.route-note,.field-note),#frame:has(.seed-shelf) .stock-rail{display:none}
 @media(max-width:358px){
  .seed-shelf .seed{font-size:12px}
@@ -1830,32 +1815,31 @@ article.tracked{box-shadow:inset 0 0 0 2px #466e47,0 2px 5px #5a572620;backgroun
   font-size:12px;line-height:17px;background:#ffdc81;color:#432906;box-shadow:0 1px 3px #26170461}
 #hud .work-orders:has(b) svg{translate:-3px 2px}
 #hud:has(.seed-shelf) .work-orders{display:none}
-#frame .seed .price{white-space:nowrap;display:flex;justify-content:space-evenly;gap:2px;min-height:26px;
-  width:96%;font-size:13px;font-weight:900;letter-spacing:-.3px}
+#frame .seed .price{white-space:nowrap;flex-direction:column;justify-content:center;gap:2px;height:39px;
+  width:90%;font-size:13px;font-weight:900;line-height:1;letter-spacing:-.3px}
 #frame .seed time{font:inherit;font-variant-numeric:tabular-nums;color:#4b6a54;letter-spacing:-.48px}
-#frame .seed .price .coins{font-size:inherit;gap:0}
+#frame .seed .price .coins{font-size:inherit;gap:2px;height:14px}
 #frame .seed .price .art{--s:16px!important}
-#frame .seed-shelf .seed>.art{--s:clamp(39px,6.45dvh,53px)!important;margin:3px 0}
+#frame .seed-shelf .seed>:is(.art,svg){--s:clamp(39px,6.45dvh,53px)!important;width:var(--s);height:var(--s);
+  margin:3px 0;filter:drop-shadow(0 2px 2px #68391435)}
+#frame .seed-shelf .seed:disabled>:is(.art,svg){opacity:.6}
+#frame .seed .price .art-coin{width:16px;height:16px}
 #hud .seed-shelf .seed{--strip:29px;font-size:clamp(12px,3.8vw,15px)}
 #hud .seed-shelf .seed-stock{font-size:13px;gap:2px;padding:1px 5px}
 #hud .seed-shelf .packetTop .recipient,#hud .seed-shelf .qty{font-size:12px}
 #hud .seed-shelf .packetTop .face{--s:21px!important}
 #hud .seed-shelf .qty{padding:1px 4px;min-width:22px;height:21px}
-#hud .seed-shelf .morePackets{margin:2px 0 -7px}
-#hud .seed-shelf .packetBar:has(.moreSeedBtn){padding-inline:0;gap:3px}
-#hud .seed-shelf .moreSeedBtn{font-size:clamp(13px,3.8vw,15px);padding-inline:8px;line-height:1.04}
-#hud .seed-shelf .moreSeedBtn+button .faces{display:none}
-#frame .seed .price:not(:has(.coins)):has(time){flex-direction:column;justify-content:center;min-height:36px;font-size:12px;gap:1px;line-height:1}
+#hud .seed-shelf .seed:lang(ru) b{font-size:clamp(12px,4vw - 3px,14px)}
+#hud .seed-shelf .seed:lang(ru) .price{font-size:12px}
 #hud .seed-shelf .seed b{padding-bottom:2px}
 #hud .seed-shelf .seed-stock{margin-bottom:1px}
 @media(max-height:650px){
   #hud .seed-shelf .seed{--strip:25px}
   #hud .seed-shelf .packetBar{padding-block:0;min-height:45px}
-  #frame .seed-shelf .seed>.art{margin:2px 0}
+  #frame .seed-shelf .seed>:is(.art,svg){margin:2px 0}
 }
 @media(max-width:377px){
-  #frame .seed .price{font-size:12px;min-height:39px;flex-direction:column;justify-content:center;line-height:1.04;gap:1px}
-  #frame .seed .price .coins{height:16px}
+  #frame .seed .price{font-size:12px;gap:1px}
   #hud .step-copy small{gap:2px}
   #hud .next-step .step-go{padding:3px 7px}
   #hud .next-step .step-go .art{--s:16px!important}
@@ -114663,10 +114647,8 @@ const FarmUI=(()=>{
     const have='<span class="seed-stock" data-count="'+stock+'">'+pic('basket',21)+stock+'</span>';
     return btn('seed:'+id,top+pic(id,55)+'<b>'+name+'</b>'+have+'<span class="price">'+price+(open?'<time>'+length+'</time>':'')+'</span>','seed',attrs);
   }
-  // Use only open requests and actual stock. A currently selected packet
-  // stays reachable even when funds or demand change while the shelf is open.
+  // Keep the order stable when switching packets. Show every unlocked crop.
   function seedTray(f,plan,site){
-    const selected=f.beds[site].crop;
     const goal=FarmSteps.second(f,site);
     const suggested=goal?.plant&&goal.target===site?goal.item:null;
     const choices=cropKeys.filter(id=>seedAvailable(f,id));
@@ -114680,36 +114662,49 @@ const FarmUI=(()=>{
       const c=plan.crops[id];
       return c.missing?30:c.required?40:50;
     };
-    const front=choices.sort((a,b)=>rank(a)-rank(b)).slice(0,4);
-    if(selected&&choices.includes(selected)&&!front.includes(selected))front[front.length-1]=selected;
-    return front;
+    return choices.sort((a,b)=>rank(a)-rank(b));
   }
-  function packets(f,site,inSheet=false){
+  function packets(f,site){
     const plan=plantingPlan(f),pinned=plan.goal!==null;
     const orders=btn('orders',(pinned?'':faces(f,28))+'Orders'+icon('go',15),'seeOrders');
-    let focus='<strong>Grow</strong>';
+    let focus='<strong>Choose seeds</strong>';
     if(pinned){
       const stamp=plan.product?pic(plan.goal,38):plan.feed?pic('sheep',38):face(plan.orders[0].buyer,34);
       focus=btn('unpin',stamp+'<span>'+line(subject(plan),nextJob(f,plan))+'</span>'+icon('close',17),
         'oneGoal','aria-label="Unpin '+subject(plan)+'"');
     }
-    const front=seedTray(f,plan,site);
-    const need=cropKeys.find(id=>!front.includes(id)&&seedAvailable(f,id)&&plan.crops[id].missing);
-    const hiddenFree=cropKeys.some(k=>!front.includes(k)&&seedAvailable(f,k)&&!CROPS[k].seed);
-    const more=(need?pic(need,23)+'×'+plan.crops[need].missing+' ':'')+'All seeds'+(hiddenFree?' · Free':'');
-    const all=cropKeys.some(k=>!front.includes(k)&&seedAvailable(f,k))?btn('extraSeeds',more+icon('go',16),'moreSeedBtn'):'';
-    const note=pinned&&all?'<div class="packNote morePackets">'+all+'</div>':'';
-    if(!pinned)focus=all||'<strong>Choose seeds</strong>';
-    const tray='<div class="packetBar">'+focus+orders+'</div><div class="seedtray" style="--beds:'+front.length+'">'+tags(front.map(id=>packet(f,site,plan,id)))+'</div>';
+    const choices=seedTray(f,plan,site);
     const grain=pinned&&plan.crops.wheat.required?grainTag(plan):'';
-    const shelf='<div class="packets'+(pinned?' pinned':'')+(inSheet?' inSheet':'')+'">'+tray+note+'</div>';
-    return inSheet?grain+shelf:'<div class="seed-shelf">'+shelf+grain+'</div>';
+    const tray='<div class="seedtray" role="group" aria-label="Choose seeds">'+
+      tags(choices.map(id=>packet(f,site,plan,id)))+'</div>';
+    return '<div class="seed-shelf">'+grain+'<div class="packets'+(pinned?' pinned':'')+'">'+
+      '<div class="packetBar">'+focus+orders+'</div>'+tray+
+      '<div class="seed-track" aria-hidden="true"><i></i></div></div></div>';
   }
-  function extraSeeds(f,site){
-    const plan=plantingPlan(f);
-    const groups=[['Vegetables',['carrot','potato','beet','onion']],['Grain',['wheat','corn','oats']],['Fibre',['flax']]];
-    return '<div class="moreSeedGrid'+(plan.goal===null?'':' pinned')+'">'+groups.map(([name,ids])=>
-      '<section style="--columns:'+ids.length+'"><h3>'+name+'</h3>'+ids.map(id=>packet(f,site,plan,id)).join('')+'</section>').join('')+'</div>';
+  // The thumb is a cue that more packets are available. Scrolling, momentum
+  // and focus stay native, including when a finger starts on a disabled card.
+  function positionSeeds(row,previous,scroll,target){
+    const track=row.nextElementSibling,thumb=track.firstElementChild;
+    const mark=()=>{
+      const width=row.scrollWidth;
+      track.hidden=width<=row.clientWidth;
+      thumb.style.width=100*row.clientWidth/width+'%';
+      thumb.style.transform='translateX('+100*row.scrollLeft/row.clientWidth+'%)';
+    };
+    if(row!==previous){
+      if(previous){
+        row.scrollLeft=scroll;
+        if(previous.dataset.browsed)row.dataset.browsed='1';
+      }
+      row.addEventListener('scroll',mark,{passive:true});
+    }
+    const selected=target?row.querySelector('[data-act="seed:'+target+'"]'):
+      !previous&&row.querySelector('[aria-pressed=true]:enabled');
+    if(selected){
+      const r=selected.getBoundingClientRect(),box=row.getBoundingClientRect();
+      if(r.left<box.left||r.right>box.right)row.scrollLeft+=r.left-box.left-(box.width-r.width)/2;
+    }
+    mark();
   }
   function heading(f,site,prefs,tool,water){
     const farm=site==='farm',total=sum(Object.values(f.stock)),label=siteName(f,site);
@@ -114813,7 +114808,7 @@ const FarmUI=(()=>{
     const count=f.stock[id];
     return pic(id,29)+'<b>'+count+'</b>'+(target?(count>=target?icon('check',19):' / '+target):'');
   }
-  function workDock(f,i,t,hints){
+  function workDock(f,i,t,hints,changing){
     const bed=f.beds[i],all=tasks(f,i);
     // The last sample may replace the bed before the finger lifts.
     if(!all.includes(t))t=all[0];
@@ -114840,7 +114835,7 @@ const FarmUI=(()=>{
     }
     if(t==='rest'&&i==='tree')hint='Apples ripening';
     if(bed){
-      if(t==='sow'&&!bed.crop)return packets(f,i);
+      if(changing||t==='sow'&&!bed.crop)return packets(f,i);
       if(t==='sow'||!f.town&&['till','furrow'].includes(t)){
         const crop=bed.crop?pic(bed.crop,23)+CROPS[bed.crop].name:icon('crop',18)+'Seeds';
         const pin=order(f,f.pinned);
@@ -115444,7 +115439,7 @@ const FarmUI=(()=>{
         body=orders(f)+evening.order(f);
         const q=order(f,f.pinned),bed=f.beds[site],busy=bed&&sum(bed.seeds)>0;
         const planting=q&&!q.ready&&Object.keys(plantingPlan(f).plant).length>0;
-        const label=backTo==='preview'?'Upgrades':backTo==='seeds'||backTo==='extraSeeds'?'Seeds':site==='farm'?'Yard':
+        const label=backTo==='preview'?'Upgrades':site==='farm'?'Yard':
           bed?.phase==='sow'&&busy?'Back to planting':bed&&!busy&&planting?'Plant for '+q.buyer.name:
           bed?'Back to Bed '+(site+1):siteName(f,site);
         foot=btn('market',pic('market',31),'soft','aria-label="Market"')+btn('close',label+icon('next',18),'buy');
@@ -115461,8 +115456,6 @@ const FarmUI=(()=>{
         break;
       }
       case 'shop':body=shop(f,focus);break;
-      case 'extraSeeds':body=extraSeeds(f,site);foot=btn('seeds','Back to seeds','soft')+btn('orders','Orders','buy');break;
-      case 'seeds':body=packets(f,site,true);break;
       case 'menu':body=menu(f,prefs);break;
       case 'help':body=help();break;
       case 'journal':body=journal(f);break;
@@ -115547,9 +115540,13 @@ const FarmUI=(()=>{
       bar.classList.toggle('filled',q>=.999);
     }
     let gaugeTime=-1;
-    let previousRow='';
+    let previousRow='',previousShelf='',changing=null,revealSeed=null;
+    function chooseSeeds(bed=null,crop=null){
+      changing=bed;revealSeed=crop;stamp='';
+    }
     function draw(f,site,tool,prefs,force=false){
       const b=f.beds[site];
+      if(changing&&(b!==changing||view.flight||sum(b.seeds)||b.phase==='grow'))chooseSeeds();
       if(f.town&&timeTick!==Math.floor(f.now/1000)){
         timeTick=Math.floor(f.now/1000);
         const stage=hud.querySelector('[data-work-stage]');
@@ -115614,12 +115611,14 @@ const FarmUI=(()=>{
         return;
       }
       stamp=key;viewStamp=view.revision;
+      const previous=typeof site==='number'&&hud.dataset.site===String(site)?hud.querySelector('.seedtray'):null;
+      const scroll=previous?.scrollLeft;
       stockStrip(f,site,view.flight);
       if(f.town){
         const busy=Homestead.pause(f,site),map=CountryMap.accepts(site);
         const pending=!!building||view.areas[site]?.viewOnly;
         const bed=typeof site==='number'&&!pending&&!busy&&!town.planning&&!view.flight;
-        const body=pending||view.flight||map||busy?'':workDock(f,site,tool,prefs.hints);
+        const body=pending||view.flight||map||busy?'':workDock(f,site,tool,prefs.hints,changing);
         const dock=pending||view.flight?'':map?town.dock(f,site,prefs,tool):bed?body:town.station(f,site,tool,body);
         const row=bed?town.toolsRow(f,site):'';
         const keep=row&&hud.dataset.site===String(site)&&row===previousRow&&hud.querySelector('.station-tools');
@@ -115631,10 +115630,15 @@ const FarmUI=(()=>{
         // Keep the worker button attached across picks, even when the
         // harvested count, hint or first-crop stars change.
         const headingHTML=town.heading(f,site,tool,prefs);
+        // A stock or timer update must not interrupt a swipe. Reuse an
+        // unchanged shelf and retain the scroll offset if its contents change.
+        const shelf=bed&&(changing||tool==='sow'&&!b.crop)?dock:'';
+        const retain=keep&&shelf&&shelf===previousShelf&&hud.querySelector('.seed-shelf');
+        previousShelf=shelf;
         if(keep){
-          for(const node of [...hud.children])if(node!==keep)node.remove();
+          for(const node of [...hud.children])if(node!==keep&&node!==retain)node.remove();
           keep.insertAdjacentHTML('beforebegin',headingHTML);
-          keep.insertAdjacentHTML('afterend',dock);
+          if(!retain)keep.insertAdjacentHTML('afterend',dock);
         }else hud.innerHTML=headingHTML+row+dock;
         // A familiar gesture has a quiet, explicit replay. Keep the text
         // inside .guide so direction changes can still update it mid-stroke.
@@ -115662,11 +115666,16 @@ const FarmUI=(()=>{
         }
         const chosen=hud.querySelector('.pick-job.chosen');
         if(chosen)chosen.parentNode.scrollLeft=Math.max(0,chosen.offsetLeft-(chosen.parentNode.clientWidth-chosen.offsetWidth)/2);
-      }else hud.innerHTML=heading(f,site,prefs,tool,view.areas[site]?.pier)+(view.flight?'':site==='farm'?markerMarkup(f)+farmDock(f):workDock(f,site,tool,prefs.hints));
+      }else hud.innerHTML=heading(f,site,prefs,tool,view.areas[site]?.pier)+(view.flight?'':site==='farm'?markerMarkup(f)+farmDock(f):workDock(f,site,tool,prefs.hints,changing));
+      if(b&&(changing||tool==='sow'&&!b.crop)){
+        const row=hud.querySelector('.seedtray');
+        if(row)positionSeeds(row,previous,scroll,revealSeed);
+      }
+      revealSeed=null;
       if(open==='preview')placeMarkers(overlay,view);
       else if(site==='farm'&&!view.flight)placeMarkers(hud,view);
       if(open==='moveBelt'&&!f.drive.run)present('',f,site,prefs);
-      else if(['orders','seeds','extraSeeds','grain','pantry','library','book','history','sale','moveBelt','helpers','delegate','cellar','shop','plot','cancelWork','sources','newSupplies','tradeQuote'].includes(open)||productGoal(open))
+      else if(['orders','grain','pantry','library','book','history','sale','moveBelt','helpers','delegate','cellar','shop','plot','cancelWork','sources','newSupplies','tradeQuote'].includes(open)||productGoal(open))
         present(open,f,site,prefs,who);
     }
     // Keep the current controls under a held finger. Only update their live totals.
@@ -115726,7 +115735,7 @@ const FarmUI=(()=>{
         // Keep the native scroll container, including a finger scrolling it.
         if(delivered!==null)card.style.setProperty('--order-height',card.offsetHeight+'px');
       }else if(old==='orders')card.style.removeProperty('--order-height');
-      if(id!==old)parent=((id==='orders'||id==='grain')&&(old==='seeds'||old==='extraSeeds'||old==='preview'))?{id:old,focus:who}:null;
+      if(id!==old)parent=((id==='orders'||id==='grain')&&old==='preview')?{id:old,focus:who}:null;
       open=id;who=focus;
       overlay.hidden=!id;hud.inert=!!id;
       overlay.dataset.sheet=id;
@@ -115778,7 +115787,7 @@ const FarmUI=(()=>{
       const goods=tags(Object.keys(r.goods).map(k=>pic(k,25)));
       return '<span class="handoff">'+face(r.buyer,32)+'<b>'+r.buyer.name+'</b><span>'+goods+'</span>+'+coins(r.earned)+'</span>';
     }
-    return {draw,credit,present,notice,tick,receipt,markerUpdate:()=>placeMarkers(hud,view),coins,pic,face,projectArt:town.projectArt,holdStock:stockStrip.send,
+    return {draw,credit,present,notice,tick,receipt,chooseSeeds,get changingSeeds(){return !!changing;},markerUpdate:()=>placeMarkers(hud,view),coins,pic,face,projectArt:town.projectArt,holdStock:stockStrip.send,
       setDesk(...args){town.setDesk(...args);stamp='';},setSection:town.setSection,get section(){return town.section;},picking:town.picking,suggestion:town.suggestion,specialStep:town.specialStep,get planning(){return town.planning;},
       clearNotice(){toast.hidden=true;},get focus(){return who;},get parent(){return parent;},get open(){return open;}};
   }
@@ -116067,7 +116076,13 @@ async function startFarm(){
   }
   function modal(id='',focus=null,restore=null){
     if(held)release();
-    if((id==='seeds'||id==='extraSeeds')&&(!f.beds[site]||f.beds[site].phase==='grow'||sum(f.beds[site].seeds)))return false;
+    // Both historical deep links now lead to the same in-place picker.
+    if(id==='seeds'||id==='extraSeeds'){
+      const b=f.beds[site];
+      if(!b||b.phase==='grow'||sum(b.seeds))return false;
+      if(ui.open)modal();
+      ui.chooseSeeds(b,focus);resetHint();return true;
+    }
     if(f.town){
       if(id==='hireOffer')f.town.intro.hiring=true;
       if(id==='preview'){id='plot';focus=focus==='bed'?'land':focus;}
@@ -116284,7 +116299,7 @@ async function startFarm(){
       if(a.type==='halt')notice('Stopped · '+stopped.history[0].done+' ready');
       SFX.impact('wood',181);haptic(8);
     }else if(a.type==='seed'){
-      modal();SFX.impact('seed',215);
+      ui.chooseSeeds();modal();SFX.impact('seed',215);
       if(f.beds[a.i].phase!=='sow')notice('Seeds · '+CROPS[a.crop].name);
     }else if(['craft','keepCraft','returnCraft','petTrial','endPet','feedCow','feedHens','fit','retrieve'].includes(a.type)){
       if(ui.open)modal();
@@ -116639,11 +116654,14 @@ async function startFarm(){
         break;
       case 'pointAt':{
         const el=frame.querySelector('#hud button[data-act="'+key+':'+arg+'"]:enabled');
-        if(el){illuminate(el);lastUse=performance.now()-CFG.HINT_MS;}
+        if(el){
+          if(key==='seed')el.scrollIntoView({block:'nearest',inline:'nearest'});
+          illuminate(el);lastUse=performance.now()-CFG.HINT_MS;
+        }
         else if(key==='woodMake')modal('sources',{id:'log',n:portions(f,'plank')});
         else if(key==='seed'&&f.beds[site]&&own(CROPS,arg)){
           if(f.coins<CROPS[arg].seed)modal('market');
-          else modal('extraSeeds');
+          else modal('seeds',arg);
         }
         break;
       }
@@ -117263,6 +117281,8 @@ async function startFarm(){
   function begin(x,y,id,time){
     if(held||ui.open||view.flight)return;
     if(ui.planning){ui.setDesk();resetHint();return;}
+    // A tap on the soil dismisses a change of packet without sowing it.
+    if(ui.changingSeeds){ui.chooseSeeds();resetHint();return;}
     clearReturn();clearTail();resetHint();clock();syncTool();
     if(Homestead.pause(f,site)||projects.current(f,site)||view.areas[site]?.viewOnly)return;
     const belt=grabBelt(x,y);
@@ -117497,7 +117517,7 @@ async function startFarm(){
   }
 
   function suggestion(){
-    if(ui.planning||Homestead.pause(f,site))return null;
+    if(ui.changingSeeds||ui.planning||Homestead.pause(f,site))return null;
     if(site==='farm'||VISTAS.includes(site)||!tool||view.flight)return null;
     const clampPixel=([x,y])=>[clamp(x,16,view.rig.width-16),clamp(y,70,view.rig.height-75)];
     if(tool==='till'&&aim.current){
@@ -117576,6 +117596,9 @@ async function startFarm(){
       illuminate(null);buttonHint=null;return null;
     }
     const root=frame.querySelector('#hud');
+    if(ui.changingSeeds||tool==='sow'&&root.querySelector('.seedtray[data-browsed]')){
+      illuminate(null);buttonHint=null;return null;
+    }
     if(typeof site==='number'&&Homestead.coaching(f)){
       const offer=root.querySelector('.hand-job');
       illuminate(offer);return offer&&time-lastUse>510?tapLesson(offer,time):null;
@@ -117834,8 +117857,16 @@ async function startFarm(){
   }
   function keys(e){
     if(e.repeat||e.ctrlKey||e.altKey||e.metaKey||e.target.tagName==='INPUT')return;
+    if(!ui.open&&e.key==='Escape'&&ui.changingSeeds){ui.chooseSeeds();resetHint();return;}
     if(e.key==='Escape'){dispatch(ui.open?f.town&&pages.last?'backSheet':'close':site==='farm'?'menu':'yard');return;}
     if(ui.open)return;
+    const row=e.target.closest?.('.seedtray');
+    if(row&&['ArrowLeft','ArrowRight','Home','End'].includes(e.key)){
+      e.preventDefault();
+      const items=[...row.querySelectorAll('button:enabled')],i=items.indexOf(e.target);
+      const idx=e.key==='Home'?0:e.key==='End'?items.length-1:i+(e.key==='ArrowLeft'?-1:1);
+      items[idx]?.focus();return;
+    }
     const key=e.key.toLowerCase(),n=Number(key)-1;
     if(n>=0&&n<f.beds.length)dispatch('site:'+n);
     else if(key===' '&&site!=='farm'&&e.target.tagName!=='BUTTON'){e.preventDefault();next();}
@@ -117871,7 +117902,7 @@ async function startFarm(){
   // Reserve only touches in the game. Scrolling sheets and native Back remain available.
   function keepGameSwipe(e){
     if(!e.cancelable||ui.open)return;
-    if(e.target.closest?.('button,a,input,select,textarea,#overlay,#loading'))return;
+    if(e.target.closest?.('button,a,input,select,textarea,.seedtray,#overlay,#loading'))return;
     const x=e.changedTouches?.[0]?.clientX;
     if(e.target===canvas||x<30||x>innerWidth-30)e.preventDefault();
   }
@@ -117897,13 +117928,37 @@ async function startFarm(){
     if(!e.isPrimary)return;
     const button=e.target.closest('button[data-act]');
     pressed={cmd:button?.dataset.act,quote:button?.dataset.quote,at:performance.now()};
+    const row=e.target.closest('.seedtray');
+    if(row){
+      pressed.drag={row,id:e.pointerId,x:e.clientX,y:e.clientY,left:row.scrollLeft};
+      illuminate(null);buttonHint=null;lastUse=performance.now();
+    }
     outside=e.target.id==='overlay'&&!!ui.open;
+  },true);
+  // Native touch scrolling emits pointercancel. For a mouse, grab only
+  // after real movement so taps, keyboard activation and long presses work.
+  frame.addEventListener('pointermove',e=>{
+    const d=pressed?.drag;
+    if(!d||d.id!==e.pointerId||!e.buttons||!d.row.isConnected)return;
+    const dx=e.clientX-d.x;
+    if(!d.moved&&Math.hypot(dx,e.clientY-d.y)>7){
+      d.moved=true;d.row.dataset.browsed='1';
+      if(e.pointerType==='mouse')d.row.setPointerCapture(e.pointerId);
+    }
+    if(d.moved&&e.pointerType==='mouse')d.row.scrollLeft=d.left-dx;
+  },true);
+  frame.addEventListener('pointercancel',e=>{
+    if(pressed?.drag?.id===e.pointerId)pressed=null;
+  },true);
+  frame.addEventListener('scroll',e=>{
+    if(e.target.matches?.('.seedtray')&&e.target.scrollLeft>1)e.target.dataset.browsed='1';
   },true);
   frame.addEventListener('click',e=>{
     const button=e.target.closest('button[data-act]');
     if(button&&!button.disabled){
       if(f.town&&e.isTrusted&&e.detail){
         const cmd=button.dataset.act,t=pressed?.at??performance.now();
+        if(cmd.startsWith('seed:')&&(!pressed?.drag||pressed.drag.moved||cmd!==pressed.cmd))return;
         if(pays.test(cmd)&&(!pressed||cmd!==pressed.cmd||button.dataset.quote!==pressed.quote||
            lastTap&&t-lastTap.at<218&&Math.hypot(e.clientX-lastTap.x,e.clientY-lastTap.y)<38)){
           log('input','staleTap',cmd.split(':')[0]);return;
