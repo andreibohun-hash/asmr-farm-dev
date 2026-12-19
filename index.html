@@ -1022,12 +1022,6 @@ article.tracked{box-shadow:inset 0 0 0 2px #466e47,0 2px 5px #5a572620;backgroun
 #frame .market-row .coins .art{--s:19px!important}
 #frame .market-row>b{color:var(--jade)}
 #frame .market-row .coins{color:#7d4d1f}
-.workdock .hint:has(.tool-track){position:relative;margin-bottom:3px}
-.tool-track{position:absolute;height:6px;left:15px;right:15px;bottom:-4px;background:#102e27;border-radius:8px;overflow:hidden;
-  box-shadow:0 0 0 1px #102f2980,0 1px 3px #14271a69}
-.tool-track>i{display:block;width:100%;height:100%;border-radius:8px;transform-origin:left center;
-  transform:scaleX(var(--amount,0));background:linear-gradient(#ffeb85,#ffba32);transition:transform .12s ease-out}
-.tool-track.filled>i{background:linear-gradient(#efffb7,#b1f188)}
 #hud .workdock .actions .chip.primary{box-shadow:var(--lip);border:1.5px solid #fff4bf;background:var(--brass);color:#58340d}
 #hud:has(.bakingDock,.recipeDock,.bloomTabs,.bee-tabs,.apiTabs,.doughTrack) .station-tools{top:auto;bottom:calc(var(--b) + 127px)}
 #hud:has(.bakingDock,.recipeDock,.doughTrack) .station-tools:has(>:only-child){display:none}
@@ -1035,7 +1029,7 @@ article.tracked{box-shadow:inset 0 0 0 2px #466e47,0 2px 5px #5a572620;backgroun
 #frame[data-lesson] .lesson-action:before{content:"";position:absolute;inset:-4px;border:2px solid #fff2aa;
   border-radius:inherit;pointer-events:none;animation:choose-job 2.45s ease-out infinite}
 @keyframes choose-job{0%,95%,100%{opacity:0;scale:.99}30%,55%{opacity:.95;scale:1.02}}
-@media(prefers-reduced-motion:reduce){.tool-track>i{transition:none}#frame[data-lesson] .lesson-action:before{animation:none}}
+@media(prefers-reduced-motion:reduce){#frame[data-lesson] .lesson-action:before{animation:none}}
 .bloom-guide{position:absolute;top:calc(var(--t) + 60px);left:50%;translate:-50% 0;display:flex;align-items:center;padding:5px 7px;
   max-width:97%;gap:3px;background:#163e32ea;border:1px solid #fff4bb93;border-radius:22px;box-shadow:var(--base)}
 .bloom-guide span{display:inline-flex;align-items:center;gap:6px;border-radius:17px;font-size:clamp(12px,3.55vw,15px);font-weight:900;
@@ -1558,6 +1552,7 @@ article.tracked{box-shadow:inset 0 0 0 2px #466e47,0 2px 5px #5a572620;backgroun
 #hud .target-item{display:flex;align-items:center;gap:3px;white-space:nowrap;line-height:1;font-size:13px;font-weight:900;color:#795120}
 #hud .goal-line{gap:4px;min-height:21px}
 #hud .goal-line>*{flex:none}
+#hud .goal-line>.goal-name{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;display:block;line-height:1.25}
 #hud .goal-reward{margin-left:4px;gap:5px}
 #hud .order-ribbon .action-line{font-size:clamp(15px,4.2vw,17px);font-weight:950;line-height:1.13;color:#123e34}
 #hud .order-ribbon.ready .action-line{color:#17643e}
@@ -1569,6 +1564,29 @@ article.tracked{box-shadow:inset 0 0 0 2px #466e47,0 2px 5px #5a572620;backgroun
  min-width:20px;height:20px;line-height:17px;font-size:13px;text-align:center;box-shadow:0 1px 2px #1225205e}
 #hud .other-ready>svg{position:absolute;right:3px;bottom:2px;background:#428048;color:#fff;border-radius:50%;padding:1px}
 #hud .pick-line .pick-note{position:relative;top:auto;left:auto;transform:none;box-shadow:none;padding-block:2px;max-width:100%}
+/* Playtest 18. Order roles: what the card is, why it pays, what stands in the way. */
+.order-role{display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;margin:0 0 8px;padding:0 1px;
+  font-size:13px;line-height:1.15;font-weight:860;color:#7a5326}
+.order-role b{display:inline-flex;align-items:center;gap:3px;flex:none;min-height:24px;padding:0 10px;border-radius:999px;
+  font-size:13px;font-weight:950;background:#efe2c4;color:#6b4a1f}
+.order-role b svg{flex:none}
+.order-role[data-role=craft] b{background:#dcebd0;color:#2f5a26}
+.order-role[data-role=special] b{background:#f7c64f;color:#5b3605}
+.order-role[data-role=set] b{background:#d9e4f2;color:#2c4a73}
+.order-role span{flex:1 1 auto;min-width:0}
+.order-role em{flex:none;font-style:normal;font-weight:950;color:#2f7a3d;white-space:nowrap}
+#scroll .short-order.role-special{background:linear-gradient(145deg,#fffaE2,#ffedbe);box-shadow:inset 0 0 0 1.5px #edba58,0 2px 0 #d9a648}
+#scroll .short-order.role-special.filled{box-shadow:inset 0 0 0 1.5px #9fc987,0 2px 0 #91b478}
+#scroll .short-order.ahead{background:#f4efe3;box-shadow:inset 0 0 0 1.5px #d8cdb6}
+#scroll .short-order.ahead .request-items{opacity:.72}
+.order-gate{display:flex;align-items:center;gap:8px;margin-top:10px;min-height:52px;padding:4px 4px 4px 10px;border-radius:15px;
+  background:#fff6dd;box-shadow:inset 0 0 0 1.5px #e6c98a;color:#74401b;font-weight:880;font-size:14px;line-height:1.15}
+.order-gate>.art,.order-gate>svg{flex:none}
+.order-gate span{flex:1 1 auto;min-width:0}
+.order-gate.level{background:#ece6d8;box-shadow:inset 0 0 0 1.5px #d2c7b0;color:#665c4a;padding-right:10px}
+#scroll .order-gate .order-show{flex:none;min-width:88px;height:44px;padding:0 12px;border-radius:13px;font-size:15px;font-weight:920;
+  background:linear-gradient(#32674b,#21513e);color:#fff9e6;box-shadow:inset 0 1.5px #ffffe928,0 2px #0c3025}
+#scroll .short-order .buy.to-first{margin-top:10px;width:100%;min-height:46px;font-size:16px;border-radius:15px}
 #hud .order-check{color:#fff;font-size:15px;line-height:1;font-weight:950}
 #hud .workdock .return-cue{color:#ffe598}
 #hud .workdock .hint:has(.return-cue){background:#173f34;box-shadow:inset 0 0 0 2px #f7c96b,var(--base)}
@@ -1779,11 +1797,12 @@ article.tracked{box-shadow:inset 0 0 0 2px #466e47,0 2px 5px #5a572620;backgroun
 #hud .next-step.at-foot+.station-tools{top:calc(var(--t) + 62px)}
 #hud:has(.next-step.at-top) .station-tools{top:calc(var(--t) + 115px)}
 #hud:has(.next-step.at-top) .stationLinks{top:calc(var(--t) + 115px)}
-#hud:has(.next-step.at-foot) .workdock .hint,
+/* Playtest 17: the tool cue is always the bottom line. A strip that belongs
+   to the work (next bed, the order this crop feeds) sits just above it. */
 #hud:has(.next-step.at-foot) .workdock .harvest-deliver,
-#hud:has(.next-step.at-foot) .workdock:not(:has(.actions)),
 #hud:has(.seed-shelf) .next-step{display:none}
-#hud.at-bed:has(.next-step.at-foot) .workdock .actions{margin-bottom:62px}
+#hud.at-bed:has(.workdock .hint) .next-step.at-foot{bottom:calc(var(--b) + 58px)}
+#hud.at-bed:has(.next-step.at-foot) .workdock .actions{margin-bottom:60px}
 #frame.working .next-step.at-foot,
 #frame.level-won .next-step.at-top{visibility:hidden}
 #hud[data-site=mill]:has(.next-step.at-foot) .workdock{display:none}
@@ -1974,6 +1993,156 @@ article.tracked{box-shadow:inset 0 0 0 2px #466e47,0 2px 5px #5a572620;backgroun
 #hud .next-step.small-fold .fold-step{color:#fff3ce;border:0}
 #hud .small-fold .fold-step svg{rotate:90deg}
 
+
+/* ---------- Playtest 17 · clarity ---------- */
+/* One thin line: what the stars are for. Yard and map, never over work. */
+#hud .star-goal{position:absolute;z-index:2;top:calc(var(--t) + 55px);left:50%;translate:-50% 0;display:flex;align-items:center;gap:5px;
+  max-width:calc(100% - 20px);height:27px;padding:0 11px 0 5px;border-radius:14px;background:#fff8e4f2;color:#27483a;
+  border:1px solid #fff3c9;box-shadow:0 2px 5px #17281c3d;font-size:13px;font-weight:900;line-height:1;white-space:nowrap}
+/* A 27 px line with a 44 px touch band: it fills the gap between the top row and the advice under it. */
+#hud .star-goal:before{content:"";position:absolute;inset:-9px 0 -9px}
+#hud .star-goal span{flex:none}
+#hud .star-goal i{font-style:normal;opacity:.5;flex:none}
+#hud .star-goal em{font-style:normal;color:#5a6846;min-width:0;overflow:hidden;text-overflow:ellipsis}
+#hud .star-goal svg{flex:none;filter:drop-shadow(0 1px 0 #7a4a0c40)}
+#hud:has(.star-goal) :is(.next-step.at-top,.route-note,.field-note,.next-step.small-fold){top:calc(var(--t) + 90px)}
+#frame:has(#overlay:not([hidden])) #hud .star-goal,#frame.panning #hud .star-goal{visibility:hidden}
+@media(max-width:340px){#hud .star-goal{font-size:12px;gap:4px;padding-right:8px}}
+
+/* Advice that is not about the work in hand: one button, one card on request. */
+#hud .advice-tip{position:absolute;z-index:3;right:11px;top:calc(var(--t) + 116px);width:44px;height:44px;display:grid;place-items:center;
+  padding:0;border-radius:17px;background:var(--linen);color:#80500f;border:1px solid #fff3c9;box-shadow:var(--lip);pointer-events:auto}
+#hud .advice-tip i{position:absolute;right:6px;top:6px;width:9px;height:9px;border-radius:50%;background:#eb9f24;box-shadow:0 0 0 2px #fff8e4}
+#hud.at-bed:is([data-tool=harvest],:has(.workdock .tool)) .advice-tip,
+#hud:has(.stationLinks,.ovenChoices,.pastries,.sampleOffer,.paneOffer,.driveAmount,.bakingDock,.recipeDock,.bloomTabs,.bee-tabs,.apiTabs,.doughTrack) .advice-tip{top:calc(var(--t) + 62px)}
+#hud:has(.stationLinks,.ovenChoices,.bloom-guide,.apiTabs,.bee-tabs) .advice-tip{top:calc(var(--t) + 116px)}
+#frame.working #hud .advice-tip,#hud:has(.seed-shelf) .advice-tip,#frame:has(#overlay:not([hidden])) #hud .advice-tip{visibility:hidden}
+#hud .tip-shade{position:absolute;inset:0;z-index:3;width:100%;height:100%;padding:0;border:0;border-radius:0;background:#0a1d1759;pointer-events:auto}
+#hud .tip-card{z-index:5}
+#hud .next-step.tip-card,#hud .route-note.tip-card{top:calc(var(--t) + 58px)}
+#hud:has(.tip-card) .workdock .hint,#frame.working #hud .tip-card{visibility:visible}
+
+/* The purchase advice shows the way. It has no button that pays. */
+/* One line of numbers. If "You keep" cannot fit beside the price, it is left to the sheet. */
+#hud .next-step.booking .step-copy small{flex-wrap:wrap;gap:1px 7px;max-height:21px;overflow:hidden}
+@media(max-width:350px){#hud .next-step.booking .step-copy small{gap:1px 4px;letter-spacing:-.25px}#hud .next-step.booking .step-go{padding-inline:5px}}
+#hud .keep-coins{display:inline-flex;align-items:center;gap:3px;color:#5d6a48;font-weight:850}
+#hud .marker.proposed .coins{margin-left:3px}
+
+/* Bed captions: "Carrots · ripe", "Wheat · 0:50". */
+#hud .marker.bed-sign .bed-word{white-space:nowrap;font-size:13px;font-weight:900;letter-spacing:-.2px;line-height:1}
+#hud .marker.bed-sign .bed-word .bed-clock{font:inherit;font-variant-numeric:tabular-nums}
+#hud[data-site=fields] .bed-sign.named .bed-word{white-space:normal;font-size:inherit}
+@media(max-width:350px){#hud .marker.bed-sign .bed-word{font-size:12px;letter-spacing:-.35px}#hud .marker.bed-sign.named{padding-inline:4px 7px}
+ #hud .marker.bed-sign:before{inset:-8px -2px}}
+
+/* The bottom line of a bed. */
+#hud .workdock .hint .gain{display:inline-flex;align-items:center;gap:3px;white-space:nowrap}
+#hud .gain .haul-word{font-size:12px;font-weight:850;opacity:.92;margin-left:1px}
+#hud .hint .grow-what{display:block}
+#hud .hint .ripe-how{display:block;font-size:.9em;font-weight:800;opacity:.94;margin-top:1px}
+#hud .hint .ripe-in{display:block;white-space:nowrap;font-size:.9em;font-weight:800;opacity:.94;margin-top:1px}
+#hud .hint .ripe-in .bed-clock{font-variant-numeric:tabular-nums;font-weight:950;color:#ffe39a}
+#hud.at-bed .workdock.request-dock .hint{min-height:40px}
+/* A short phone: two rows would put Deliver over the basket. The count stays in the order above. */
+@media(max-height:640px){#hud.at-bed .workdock.request-dock .hint{display:none}}
+
+/* Seed packets: every number is labelled. */
+#frame .seed .seed-stock{flex-wrap:wrap;gap:0 4px;font-size:11px;line-height:1.08;padding:2px 5px;max-width:96%;letter-spacing:-.2px}
+#frame .seed .seed-stock i{font-style:normal;font-size:13px;font-weight:950}
+#frame .seed time{font-size:11.5px;letter-spacing:-.3px}
+#hud .seed-shelf .seed:lang(ru) .seed-stock{font-size:10.5px;letter-spacing:-.3px}
+#hud .seed-shelf .seed:lang(ru) time{font-size:11px}
+
+/* Pantry is also the market. */
+#scroll .summary.pantry-balance{display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px}
+#scroll .pantry-balance small{flex:0 0 100%;font-size:13px;font-weight:800;color:#5d6b48}
+#scroll .paperTabs.few button{flex-direction:row;gap:8px;min-height:44px;font-size:14px}
+
+/* The bill in words. */
+#scroll .material-way.lead{background:#fffdf3;border:1px solid #e9d49f}
+#scroll .material-way strong{font-size:16px;line-height:1.2}
+#scroll .bill-left.way-total{justify-content:flex-start;text-align:left;margin:1px 5px 6px;font-size:15px;line-height:1.2}
+#scroll .more-ways{display:grid;gap:6px;padding-bottom:6px}
+#scroll .more-ways>summary{list-style:none;cursor:pointer;touch-action:manipulation;min-height:44px}
+#scroll .more-ways>summary::-webkit-details-marker{display:none}
+#scroll .more-ways[open]>summary{opacity:.62}
+#scroll .more-ways>*+*{margin-top:6px}
+
+/* "Your path". */
+#scroll .earn-list{display:grid;gap:4px;margin:0 0 12px}
+#scroll .earn-row{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:36px;padding:4px 12px;
+  background:#fff8e6;border-radius:13px;font-size:15px;font-weight:850;color:#3b523d}
+#scroll .earn-row b{display:flex;align-items:center;gap:4px;color:#8a5413;font-variant-numeric:tabular-nums;white-space:nowrap}
+#scroll .level-next{background:linear-gradient(137deg,#fffef7,#fff8e6);border:1px solid #f1dfbc;border-radius:16px;padding:10px 12px;margin-bottom:9px}
+#scroll .level-next.target{background:#fff3bf;border-color:#ecc96d}
+#scroll .level-top{display:flex;align-items:center;gap:9px}
+#scroll .level-top strong{flex:1;min-width:0;font-size:16px;line-height:1.12}
+#scroll .level-top .level-sign{font-size:17px}
+#scroll .stars-left{display:flex;align-items:center;gap:3px;font-size:14px;color:#8a5413;white-space:nowrap}
+#scroll .level-opens{display:flex;flex-wrap:wrap;gap:5px 7px;margin-top:8px}
+#scroll .open-item{display:inline-flex;align-items:center;gap:4px;font-size:14px;font-weight:820;color:#48583d;
+  background:#ffffffb0;border-radius:13px;padding:2px 9px 2px 3px;line-height:1.1}
+
+/* A new level waits for an answer. */
+#card .level-head .rank-medal b{font-size:22px}
+#scroll .new-things{display:grid;gap:8px;padding:2px 0 4px}
+#scroll .new-thing{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:16px;
+  background:linear-gradient(137deg,#fffef7,#fff8e6);border:1px solid #f1dfbc;text-align:left}
+#scroll .new-thing>:first-child{flex:none;filter:drop-shadow(0 2px 1px #713f102d)}
+#scroll .new-thing>div{display:grid;gap:3px;min-width:0}
+#scroll .new-thing strong{font-size:17px;color:#294936;line-height:1.1}
+#scroll .new-thing small{font-size:14px;line-height:1.22;color:#5d6046;font-weight:760}
+#overlay[data-sheet=levelUp] .sheetFoot button{flex:1;min-height:49px}
+
+/* How to play: the loop first. */
+#scroll .loop-steps{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 6px}
+#scroll .loop-step{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:5px;padding:10px 10px 11px;border-radius:16px;
+  background:linear-gradient(137deg,#fffef7,#fff8e6);border:1px solid #f1dfbc;text-align:left}
+#scroll .loop-step>b{position:absolute;right:9px;top:8px;display:grid;place-items:center;width:23px;height:23px;border-radius:50%;
+  background:var(--enamel);color:#fff3ce;font-size:13px;font-weight:950}
+#scroll .loop-step>div{display:grid;gap:3px}
+#scroll .loop-step strong{font-size:16px;color:#294936;line-height:1.1}
+#scroll .loop-step small{font-size:13px;line-height:1.2;color:#5d6046;font-weight:760}
+#scroll .loop-back{position:absolute;left:50%;top:50%;translate:-50% -50%;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;
+  background:var(--brass);color:#573510;box-shadow:0 1px 3px #3b240b40}
+#scroll .loop-step:nth-child(3){grid-column:2;grid-row:2}
+#scroll .loop-step:nth-child(4){grid-column:1;grid-row:2}
+/* The customer's face opens Orders: keep a full 44px touch box around it. */
+#hud .order-ribbon .order-avatar::before{content:"";position:absolute;inset:-4px -1px -4px -7px}
+/* On a short phone the order line is 42px high; its touch box stays 44. */
+@media(max-height:700px){
+ #hud .order-ribbon :is(.order-info,.order-step:not(.go-deliver)){position:relative}
+ #hud .order-ribbon :is(.order-info,.order-step:not(.go-deliver))::before{content:"";position:absolute;inset:-1px 0}
+}
+/* "Labels" keeps a full 44px touch box. */
+#hud .label-switch{min-height:44px}
+/* The small × on an order line: 39px drawn, 44px to touch. */
+#hud .order-ribbon .route-x{position:relative}
+#hud .order-ribbon .route-x::before{content:"";position:absolute;inset:-3px -4px -3px -1px}
+@media(max-width:375px){
+ #hud .order-ribbon .order-avatar::before{inset:-4px -3px -4px -9px}
+ #hud .order-ribbon .other-ready{position:relative}
+ #hud .order-ribbon .other-ready::before{content:"";position:absolute;inset:0 -3px}
+}
+
+/* ---------- Playtest 18 · the way out under the thumb ---------- */
+/* The header button again, at the start of the bottom line. No progress strip. */
+#hud .dock-home{flex:none;width:44px;height:44px;display:grid;place-items:center;padding:0;border-radius:50%;
+  background:#102e28;color:#ffe9a8;border:1px solid #fff2b057;box-shadow:inset 0 2px 3px #081b1f80;pointer-events:auto}
+#frame #hud .workdock .hint:has(>.dock-home){position:relative;padding-left:52px;min-height:48px}
+#hud .workdock .hint>.dock-home{position:absolute;left:2px;bottom:1px}
+#hud .workdock .hint:has(>.dock-home) .guide{text-wrap:balance}
+#hud .seed-shelf .packetBar .dock-home{margin-right:2px}
+/* A ready order on a short screen has no room for the line. The way out stays, beside Deliver. */
+@media(max-height:640px){
+  #frame #hud.at-bed .workdock.request-dock .hint:has(>.dock-home){display:block;position:absolute;left:0;bottom:4px;width:44px;height:44px;
+    min-height:0;padding:0;margin:0;border:0;background:none;box-shadow:none}
+  #hud.at-bed .workdock.request-dock .hint:has(>.dock-home)>:not(.dock-home){display:none}
+  #hud.at-bed .workdock.request-dock .hint>.dock-home{left:0;bottom:0;box-shadow:var(--lip)}
+  #hud.at-bed .workdock.request-dock:has(.dock-home) .harvest-deliver{width:calc(100% - 52px)}
+}
+
 </style>
 <style>
 /* Only the DEV build reserves a space in the existing heading.
@@ -2082,7 +2251,13 @@ window.FarmDev=(()=>{
   const demo=['first','plots','gardens','seeds','route','hearth','build','wash','mill','loaf','peel','helper','oven','woods','corn','pie','saw','orders','bread','juice'].includes(scene)?scene:null;
   const memory=demo?new Map():null;
   const storage=memory?{getItem:key=>memory.get(key)??null,setItem:(key,value)=>memory.set(key,value)}:null;
+  // The board of orders is written down at once, as it is after any action.
   function starter(){
+    const f=trial();
+    if(f)fillBoard(f);
+    return f;
+  }
+  function trial(){
     // Both sides of the west fence, with the same crop in the two gardens.
     // This profile, like the other trials, never reads or writes a player save.
     if(demo==='gardens'||demo==='seeds'||demo==='route'){
@@ -2106,12 +2281,14 @@ window.FarmDev=(()=>{
         if(q<1)planWeeds(f,b,i);
         return b;
       });
-      // Three ripe beds and the ordinary three customers, with an active
-      // building pin. The price and all replacements are quoted by the farm.
+      // Three ripe beds of potatoes for the Plain card, flour and bread ready
+      // for two more, with an active building pin. The price and all
+      // replacements are quoted by the farm.
       if(demo==='route'){
-        f.next=[2,0,0];f.town.fulfilled.oven=true;f.stock.brick=4;
+        f.town.sent={bread:1};f.stock.brick=4;
+        f.town.cards=[{name:'Anna',need:{potato:8}},{name:'Matt’s Inn',need:{flour:6}},{name:'Lida’s Bakery',need:{bread:2}}];
         for(const i of [0,1,4])f.beds[i]=makeBed('potato',-fieldDuration(f,'potato'),true);
-        Object.assign(f.stock,{corn:6,beet:7,carrot:5,flour:6});
+        Object.assign(f.stock,{flour:6,bread:2});
       }
       if(demo==='seeds'){
         const bed=f.beds[3]=makeBed();
@@ -2148,11 +2325,12 @@ window.FarmDev=(()=>{
     if(demo==='corn'){
       const f=makeHomestead();
       f.town.marks=ESTATE.levels[2];f.firstCrop='corn';f.stats.orders=2;f.next[0]=2;
-      f.town.built.wash=f.town.built.mill=true;f.town.intro.firstBed=true;
+      f.town.built.wash=f.town.built.mill=f.town.seen.wheat=f.town.seen.flour=true;f.town.intro.firstBed=true;
       f.coins=f.earned=36;
       const b=f.beds[0]=makeBed('corn',-fieldDuration(f,'corn'),true);
       b.hill.fill(1);b.ridge.fill(1);b.weedBonus=true;
-      act(f,{type:'pin',slot:1});return f;
+      f.town.cards=[{name:'Sam’s Shop',need:{corn:6}}];
+      act(f,{type:'pin',slot:0});return f;
     }
     if(demo==='hearth'){
       const f=makeHomestead();f.town.marks=ESTATE.levels[3];
@@ -2169,12 +2347,15 @@ window.FarmDev=(()=>{
     f.coins=f.earned=189+BUILDINGS.wash.price+BUILDINGS.mill.price+ESTATE.hires[0];
     for(const id of ['wash','mill'])act(f,{type:'buildLot',id});
     act(f,{type:'hire'});f.town.firstShift=false;
+    // The introduction is over: the board with roles is open in all of these.
+    f.stats.orders=f.next[0]=2;
     if(demo==='bread'||demo==='juice'){
-      f.stats.orders=f.next[0]=2;
       if(demo==='bread')f.stock.flour=18;
       else{
-        f.town.fulfilled.oven=f.town.built.oven=f.town.built.tree=f.upgrades.tree=f.town.seen.apple=true;
-        f.stock.apple=6;f.stock.clasp=1;f.stock.plank=2;
+        // Bread has been delivered and the special card asks for the press.
+        f.town.built.oven=f.town.built.tree=f.upgrades.tree=f.town.seen.apple=true;
+        f.town.sent={bread:1};f.town.cards=[null,null,{name:'Guesthouse',need:{juice:2}}];
+        f.stock.apple=8;f.stock.clasp=1;f.stock.plank=2;
       }
     }else if(demo==='pie'){
       f.town.built.oven=true;f.stock.carrot=9;
@@ -2187,7 +2368,6 @@ window.FarmDev=(()=>{
     }else if(demo==='woods'){
       // Reproduce the detour without pinning a project. Theo's mixed
       // offer has already supplied the bricks, with enough cash to build.
-      f.stats.orders=f.next[0]=2;
       followBill(f,'oven');
       act(f,{type:'cartMix',id:'brick',project:'oven',n:1,buy:3,rev:f.pier.rev,confirm:true});
     }else act(f,{type:'bookmarkLot',id:'oven'});
@@ -2284,7 +2464,7 @@ window.FarmDev=(()=>{
   // Derive the travel list from the loaded 3D world. No separate list of
   // stations to keep in sync with the standalone file.
   function destinations(select,areas){
-    const name=k=>FarmUI.names[k]||(/^\d+$/.test(k)?'Bed '+(1+Number(k)):k);
+    const name=k=>FarmUI.names[k]||SHOP[k]?.name||(/^\d+$/.test(k)?'Bed '+(1+Number(k)):k);
     const hubs=['farm',...VISTAS.filter(k=>areas[k])];
     const locations=document.createElement('optgroup');
     locations.label='Places';
@@ -83183,13 +83363,34 @@ function newApiary(){
 const ESTATE={
   coins:0,levels:[0,6,18,40,82,132,205,296,420,570,760,995,1280,1600,2000,2440],
   // Intro prices are guaranteed for the first two neighbours. From then on
-  // a board order earns a smaller premium, especially for bulk produce.
-  premium:[1.18,1.27,1.36],cropTime:1.2,woodsLevel:10,windfallMs:12*60*1000,
+  // every card on the board has a role. The longer the chain behind a card,
+  // the larger its premium over the market and the more stars it pays.
+  orders:{
+    roles:{plain:{rate:1.15,stars:4},     // Produce that grows or can be gathered now
+      craft:{rate:1.4,stars:8},           // One step on a station that is built
+      special:{rate:1.8,stars:12},        // The longest chain, or the first product of a new station
+      set:{rate:1.6,stars:10}},           // Two different products at once
+    slots:['plain','craft','special','set'],
+    intro:2,                    // Anna, then Lida's flour, before the board opens
+    setLevel:6,                 // The fourth card
+    kinds:[[2,1,1],[4,2,.8],[7,3,.65]], // From a level: kinds of produce on a plain card, share of the worth for each
+    plain:[22,2],               // Market worth of one kind at level 2, and its growth per level
+    bed:12,                     // Never more of one kind than a single bed gives
+    craft:30,                   // Market worth of the first craft card for a product
+    craftSteps:2,               // It grows by a sixth with each delivery of that product, up to this many times
+    craftCap:50,                // ...while its market worth stays within this, below a special card
+    special:[42,2],             // Market worth of a special card at level 4, and its growth per level
+    mix:[20,14],                // Before any two-step recipe exists: a product and produce together
+    set:28,                     // Market worth of each half of a set
+    // Timber, stone and ferry goods go into buildings and kits, never on the board.
+    districts:['farm','bank','slope','fields','meadow','apiary','springs']
+  },
+  cropTime:1.2,woodsLevel:10,windfallMs:12*60*1000,
   // A nearly ripe neighbour to the starting carrots, then one short sowing
   // lesson. Regular fields and helper assignments retain their full times.
   startingWheatMs:42000,firstSowingMs:70000,firstSowingLevel:3,
   cart:{plank:{need:{bread:1},qty:2},brick:{need:{flour:6},qty:3}},
-  stars:{orders:[6,8,10],first:2,land:2,cycle:2},
+  stars:{intro:6,guest:10,first:2,land:2,cycle:2},
   packets:{carrot:1,wheat:1,potato:3,beet:3,onion:4,oats:5,flax:7,corn:3},
   hires:[40,240,850,1800,3900],benches:[5,8,11,13,16],
   queues:[[1,1],[9,2],[12,3],[15,5]],
@@ -83721,9 +83922,11 @@ function useFruitAction(f,a){
   }
   return false;
 }
+// The tub's promise is read from the same numbers as the sale itself.
+const WASH_PAY=Math.round(CFG.WASH*CROPS.carrot.price*CFG.WASH_PREMIUM);
 const LOTS={
-  wash:{name:'Wash tub',icon:'drop',level:2,price:18,site:'wash',why:'Rinse 6 carrots for 31 coins'},
-  mill:{name:'Millstones',icon:'sack',level:2,price:36,site:'mill',why:'Grind wheat for Lida',source:'wheat'},
+  wash:{name:'Wash tub',icon:'drop',level:2,price:18,site:'wash',why:'Rinse '+CFG.WASH+' carrots for '+WASH_PAY+' coins'},
+  mill:{name:'Mill',icon:'sack',level:2,price:36,site:'mill',why:'Grind wheat for Lida',source:'wheat'},
   oven:{name:'Bread oven',icon:'bread',level:4,price:130,need:{brick:6,plank:2},site:'bakery',why:'Bake 3 flour into a loaf',source:'flour'},
   kitchen:{name:'Sugar kettle',icon:'sugar',level:4,price:85,need:{plank:2},site:'kitchen',why:'Boil 3 beets into sugar',source:'beet'},
   press:{name:'Fruit press',icon:'juice',level:7,price:94,need:{plank:2,clasp:1},site:'press',why:'Press fruit for juice or purée',source:'apple'},
@@ -83808,9 +84011,11 @@ function discoverable(f,id){
 }
 function gainStars(f,n){
   if(!f.town||f.unlockAll||!n)return;
+  const cards=openOrders(f);
   f.town.marks+=n;f.town.rev++;
+  // A new level can open the fourth card in the middle of a harvest.
+  if(openOrders(f)!==cards)fillBoard(f);
 }
-function orderStars(slot){return ESTATE.stars.orders[slot]||0;}
 function chapterName(level){
   return ['','First harvest','Wash tub & mill','Root crops & corn','Bakery & sawmill','Your first helper','Orchard',
     'West gardens & plums','Meadow & sheep','Two jobs per station','Woodland & cellar',
@@ -83819,7 +84024,7 @@ function chapterName(level){
 function makeHomestead(){
   const f=makeFarm();
   f.coins=ESTATE.coins;f.beds=[f.beds[0],f.beds[2],null,null];
-  f.town={marks:0,firsts:{},fulfilled:{},built:{},seen:{},intro:{},helpers:0,work:[],cellar:null,receipts:[],project:null,rev:0,deliveries:0};
+  f.town={marks:0,firsts:{},fulfilled:{},built:{},seen:{},intro:{},helpers:0,work:[],cellar:null,receipts:[],project:null,rev:0,deliveries:0,cards:[],sent:{}};
   f.beds[1].since=ESTATE.startingWheatMs-fieldDuration(f,'wheat');
   f.wood.log=freshLogs(f);
   return f;
@@ -84253,36 +84458,202 @@ function validTown(f,int){
     t.work.length>t.helpers||new Set(t.work.map(row=>row.site)).size!==t.work.length||
     t.cellar&&(!ticket(t.cellar)||!own(ESTATE.cellars,t.cellar.id)))return false;
   if(t.firstShift!==undefined&&typeof t.firstShift!=='boolean')return false;
+  // Playtest 18. Both fields are optional: an earlier save has neither.
+  if(t.sent!==undefined&&(!t.sent||typeof t.sent!=='object'||Array.isArray(t.sent)||
+    !Object.entries(t.sent).every(([id,n])=>own(GOODS,id)&&int(n))))return false;
+  if(t.cards!==undefined&&(!Array.isArray(t.cards)||t.cards.length>ESTATE.orders.slots.length||
+    !t.cards.every(c=>c===null||shapedCard(c))))return false;
   return t.work.every(({site,list})=>Array.isArray(list)&&list.length&&list.length<=crewLimit(f)&&
     list.every((x,j)=>ticket(x)&&(j===0||x.at===list[j-1].until)&&crewMenu(f,site,j>0).includes(x.id)));
 }
-// Two standing buyers and one changing request. Only an acquired branch
-// can create demand for a product. The player can always sell directly.
-function openOrders(f){return !f.town?3:reputation(f).level>=6?3:reputation(f).level>=3?2:1;}
-function requests(f,slot){
-  if(!f.town)return ORDERS[slot];
-  if(slot===0)return ORDERS[0];
-  const base=ORDERS[slot].filter(([, ,need])=>Object.keys(need).every(k=>
-    k==='apple'?installed(f,'tree'):k==='wool'?installed(f,'sheep'):k==='flour'?installed(f,'mill'):true));
-  const add=(when,name,id,qty=1)=>{if(when)base.push([name,'barn',{[id]:qty}]);};
-  if(slot===1){
-    if(discoverable(f,'corn'))base.unshift(['Sam’s Shop','barn',{corn:6}]);
-    // Keep the first delivery off the regular board until the introductory
-    // price has been claimed. Both cards would otherwise use the same goods.
-    add(installed(f,'oven')&&(f.unlockAll||f.town.fulfilled?.oven),'Lida’s Bakery','bread',2);
-    add(installed(f,'kitchen'),'Sam’s Shop','sugar');
-    add(installed(f,'press')&&(f.unlockAll||f.town.fulfilled?.press),'Guesthouse','juice');
-    add(installed(f,'hive'),'Guesthouse','honey');
+// The old farm keeps three rotating lists. The homestead has a board of
+// cards with roles. See ESTATE.orders. The player can always sell directly.
+function requests(f,slot){return ORDERS[slot];}
+function boardOpen(f){return !!f.town&&(f.unlockAll||f.stats.orders>=ESTATE.orders.intro);}
+function openOrders(f){
+  if(!f.town)return 3;
+  if(!boardOpen(f))return 1;
+  return reputation(f).level>=ESTATE.orders.setLevel?4:3;
+}
+// Chain depth is read from the recipes: produce is 0, one station step is 1,
+// bread from flour from wheat is 2. Nothing here is a hand-written table.
+const chainDepth=(()=>{
+  const memo={};
+  return function depth(id){
+    if(memo[id]===undefined){
+      const inputs=Object.keys(CATALOG[id]?.inputs||{});
+      memo[id]=inputs.length?1+Math.max(...inputs.map(depth)):0;
+    }
+    return memo[id];
+  };
+})();
+// A neighbour asks only for market goods from the farm's own districts,
+// together with everything those goods are made of.
+const boardGood=(()=>{
+  const memo={};
+  return function good(id){
+    if(memo[id]===undefined)memo[id]=own(GOODS,id)&&!freight(id)&&!own(ESTATE.cellars,id)&&
+      ESTATE.orders.districts.includes(districtOf(CATALOG[id].site))&&
+      Object.keys(CATALOG[id].inputs).every(good);
+    return memo[id];
+  };
+})();
+const familiarGood=(f,id)=>!!(f.unlockAll||f.town.seen[id]||f.stats[id]||f.stock[id]);
+// Can the farm bring this home today? `spare` names one lot that may still
+// be a bare plot. Gathered produce counts once some of it has been brought
+// in, so a card never sends the player to a source they have not met.
+function withinReach(f,id,spare=null){
+  if(!boardGood(id)||!discoverable(f,id))return false;
+  if(own(CROPS,id))return seedAvailable(f,id);
+  const site=CATALOG[id].site,lotId=AT_SITE[site],bare=!!lotId&&!installed(f,lotId);
+  if(bare?lotId!==spare||!districtOpen(f,site):offLimits(f,site))return false;
+  const inputs=Object.keys(CATALOG[id].inputs);
+  if(!inputs.length)return bare||familiarGood(f,id);
+  return inputs.every(k=>withinReach(f,k,spare));
+}
+// Every unbuilt lot behind a product, through all of its ingredients.
+function lotsBehind(f,id,found=new Set()){
+  const lotId=AT_SITE[CATALOG[id]?.site];
+  if(lotId&&own(BUILDINGS,lotId)&&!installed(f,lotId))found.add(lotId);
+  for(const k of Object.keys(CATALOG[id]?.inputs||{}))lotsBehind(f,k,found);
+  return found;
+}
+// The one lot between the farm and a product, when it can be built today.
+function missingLot(f,id){
+  const lots=[...lotsBehind(f,id)];
+  return lots.length===1&&!requirement(f,lots[0])&&withinReach(f,id,lots[0])?lots[0]:null;
+}
+function boardPool(f){
+  const plain=[],made=[];
+  for(const id of Object.keys(GOODS)){
+    if(!boardGood(id))continue;
+    const depth=chainDepth(id);
+    if(withinReach(f,id)){
+      if(depth)made.push({id,depth,lot:null});else plain.push(id);
+    }else if(depth){
+      const lotId=missingLot(f,id);
+      if(lotId)made.push({id,depth,lot:lotId});
+    }
   }
-  if(slot===2){
-    add(installed(f,'sheep'),'Sam’s Shop','rug');
-    add(installed(f,'barn'),'Matt’s Inn','butter');
-    add(installed(f,'coop'),'Guesthouse','egg',3);
-    add(installed(f,'oil'),'Lida’s Bakery','oil');
-    add(installed(f,'candles')&&installed(f,'loom'),'Guesthouse','candle');
-    add(installed(f,'pantryRack')&&installed(f,'barn'),'Matt’s Inn','agedCheese');
+  return {plain,made};
+}
+// The first product of the nearest station that a later level opens.
+function nextStation(f){
+  for(let at=reputation(f).level+1;at<=ESTATE.levels.length;at++){
+    const later={...f,town:{...f.town,marks:Math.max(f.town.marks,ESTATE.levels[at-1])}};
+    const news=boardPool(later).made.filter(c=>c.lot).sort((a,b)=>BUILDINGS[a.lot].level-BUILDINGS[b.lot].level||
+      Object.keys(BUILDINGS).indexOf(a.lot)-Object.keys(BUILDINGS).indexOf(b.lot)||a.depth-b.depth);
+    if(news[0])return {...news[0],level:at};
   }
-  return base;
+  return null;
+}
+// Who asks for what. The first free name on the list signs the card, so the
+// board shows different faces whenever it can.
+const BUYERS={
+  plain:['Anna','Matt’s Inn','Guesthouse','Sam’s Shop'],
+  set:['Guesthouse','Matt’s Inn','Sam’s Shop','Lida’s Bakery'],
+  mill:['Matt’s Inn','Lida’s Bakery'],bakery:['Lida’s Bakery','Guesthouse'],
+  kitchen:['Sam’s Shop','Lida’s Bakery'],mould:['Sam’s Shop'],copper:['Sam’s Shop','Guesthouse'],
+  press:['Guesthouse','Matt’s Inn'],dryer:['Matt’s Inn','Guesthouse'],
+  stove:['Matt’s Inn'],skillet:['Matt’s Inn'],flaker:['Matt’s Inn'],dairy:['Matt’s Inn','Lida’s Bakery'],
+  other:['Sam’s Shop','Guesthouse','Matt’s Inn','Anna','Lida’s Bakery']
+};
+function cardBuyer(role,id,others){
+  const used=others.map(c=>c?.name);
+  const names=[...(BUYERS[role]||BUYERS[CATALOG[id].site]||[]),...BUYERS.other];
+  return names.find(name=>!used.includes(name))||names[0];
+}
+const sentCount=(f,id)=>f.town.sent?.[id]||0;
+// The next card for a slot. `avoid` is what this slot asked for last time,
+// `others` are the cards beside it. Least delivered comes first, so a new
+// seed or recipe is asked for as soon as the farm can make it.
+function drawCard(f,slot,avoid=[],others=[]){
+  const o=ESTATE.orders,role=o.slots[slot],level=reputation(f).level,{plain,made}=boardPool(f);
+  const taken=others.flatMap(c=>c?Object.keys(c.need):[]);
+  const price=id=>GOODS[id].price;
+  const score=(id,...more)=>[Number(avoid.includes(id)),Number(taken.includes(id)),...more];
+  const sorted=(rows,key)=>rows.map((row,i)=>[row,[...key(row),i]]).sort((a,b)=>{
+    for(let k=0;k<a[1].length;k++)if(a[1][k]!==b[1][k])return a[1][k]-b[1][k];
+    return 0;
+  }).map(([row])=>row);
+  const count=(worth,id,least=1)=>Math.max(least,Math.round(worth/price(id)));
+  const bulk=(worth,id)=>clamp(count(worth,id),2,o.bed);
+  // Among produce never asked for, the newest seed comes first.
+  const produce=n=>sorted(plain,id=>score(id,sentCount(f,id),sentCount(f,id)?0:-recipeLevel(id))).slice(0,n);
+  const sign=need=>({name:cardBuyer(role==='plain'||role==='set'?role:null,Object.keys(need)[0],others),need});
+  const ready=made.filter(c=>!c.lot);
+  // A station that waits to be built, lowest level first, and its first
+  // product in the order of the catalogue.
+  const news=sorted(made.filter(c=>c.lot),c=>[Number(role==='special'&&taken.includes(c.id)),BUILDINGS[c.lot].level,Object.keys(BUILDINGS).indexOf(c.lot),c.depth]);
+  if(role==='plain'){
+    // More kinds on one card, a smaller pile of each: the card stays the quick one.
+    const [,kinds,share]=o.kinds.filter(([at])=>level>=at).at(-1)||o.kinds[0];
+    const worth=(o.plain[0]+o.plain[1]*Math.max(0,level-2))*share;
+    const ids=produce(kinds);
+    return sign(Object.fromEntries((ids.length?ids:['carrot']).map(id=>[id,bulk(worth,id)])));
+  }
+  if(role==='craft'){
+    const one=sorted(ready.filter(c=>c.depth===1),c=>score(c.id,sentCount(f,c.id)))[0];
+    // With no station at all the card names the first one the farm can build.
+    const pick=one||news.find(c=>c.depth===1)||{id:'flour',lot:'mill'};
+    const base=count(o.craft,pick.id),step=Math.max(1,Math.round(base/6));
+    let n=base+(pick.lot?0:step*Math.min(sentCount(f,pick.id),o.craftSteps));
+    while(n>base&&n*price(pick.id)>o.craftCap)n-=step;
+    return sign({[pick.id]:n});
+  }
+  if(role==='special'){
+    const deep=ready.filter(c=>c.depth>=2);
+    const worth=o.special[0]+o.special[1]*Math.max(0,level-4);
+    const untried=sorted(deep.filter(c=>!sentCount(f,c.id)&&!avoid.includes(c.id)),c=>score(c.id,c.depth,price(c.id)))[0];
+    // First what was never delivered, then a new station, then deeper and deeper.
+    const pick=untried||news[0]||sorted(deep,c=>score(c.id,sentCount(f,c.id),-c.depth))[0];
+    if(pick)return sign({[pick.id]:count(worth,pick.id)});
+    // Levels 2 and 3 have one bench and no station to build. The card then
+    // shows the first product of the next station and the level that opens
+    // it. It becomes an ordinary special card on that level, unchanged.
+    const ahead=nextStation(f);
+    if(ahead)return {...sign({[ahead.id]:count(o.special[0]+o.special[1]*Math.max(0,ahead.level-4),ahead.id)}),at:ahead.level};
+    // Last resort for a farm with nothing ahead: grow and mill for one card.
+    const top=sorted(ready,c=>[Number(avoid.includes(c.id)),-c.depth,sentCount(f,c.id)])[0]||{id:'flour'};
+    const side=sorted(plain.filter(id=>!CATALOG[top.id].inputs[id]),id=>score(id,sentCount(f,id)))[0]||'carrot';
+    return sign({[top.id]:count(o.mix[0],top.id),[side]:bulk(o.mix[1],side)});
+  }
+  // A set: two different products, from two benches when the farm has them.
+  const rows=sorted(ready,c=>score(c.id,sentCount(f,c.id)));
+  const first=rows[0]||news[0]||{id:'flour'};
+  const second=rows.find(c=>c.id!==first.id&&CATALOG[c.id].site!==CATALOG[first.id].site)||
+    rows.find(c=>c.id!==first.id)||news.find(c=>c.id!==first.id);
+  const need={[first.id]:count(o.set,first.id)};
+  if(second)need[second.id]=count(o.set,second.id);
+  else need[produce(1)[0]||'carrot']=bulk(o.set,produce(1)[0]||'carrot');
+  return sign(need);
+}
+function shapedCard(c){
+  if(!c||typeof c!=='object'||!own(CUSTOMERS,c.name)||!c.need||typeof c.need!=='object'||Array.isArray(c.need))return false;
+  const rows=Object.entries(c.need);
+  if(c.at!==undefined&&!(Number.isInteger(c.at)&&c.at>1&&c.at<=ESTATE.levels.length))return false;
+  return rows.length>0&&rows.length<=3&&rows.every(([id,n])=>own(GOODS,id)&&Number.isInteger(n)&&n>0&&n<=CFG.POWER_LIMIT);
+}
+// A saved card stays as it was written until it is delivered. It is drawn
+// again only if the farm can no longer know its goods (a cheat was turned off).
+function validCard(f,c){
+  return shapedCard(c)&&Object.keys(c.need).every(id=>boardGood(id)&&(discoverable(f,id)||recipeLevel(id)<=c.at));
+}
+function boardCards(f){
+  const saved=Array.isArray(f.town.cards)?f.town.cards:[],rows=[];
+  for(let slot=0;slot<openOrders(f);slot++){
+    if(validCard(f,saved[slot])){rows.push(saved[slot]);continue;}
+    const beside=[...rows,...saved.slice(slot+1).filter(c=>validCard(f,c))];
+    rows.push(drawCard(f,slot,[],beside));
+  }
+  return rows;
+}
+function fillBoard(f){
+  const t=f.town;
+  if(!t||!boardOpen(f))return;
+  t.sent??={};
+  const rows=boardCards(f);
+  if(!Array.isArray(t.cards)||rows.length!==t.cards.length||rows.some((c,k)=>c!==t.cards[k])){t.cards=rows;t.rev++;}
 }
 function makeFarm(){
   const first=makeBed('carrot',-CROPS.carrot.ms,true);
@@ -84453,78 +84824,67 @@ function quote(f,base){
 }
 function valueOfGoods(f,goods,extra=1){return invoice(f,goods,extra).amount;}
 function orderRate(f,slot){
-  return !f.town||slot===0&&f.stats.orders<2?RATES[slot]:ESTATE.premium[slot];
+  return f.town?order(f,slot)?.rate||1:RATES[slot];
 }
-// A standing invitation is additional to the rotating slots. Its reward and
-// inputs do not depend on whether a different ordinary buyer is pinned.
-const FIRST_ORDERS={
-  oven:{name:'Lida’s Bakery',id:'bread',n:2,requires:'mill'},
-  press:{name:'Guesthouse',id:'juice',n:1,requires:'tree'}
-};
+function orderStars(f,slot){return f?.town&&order(f,slot)?.stars||0;}
+// Earlier saves recorded the two one-off first deliveries by their lot.
+const FIRST_ORDERS={oven:'bread',press:'juice'};
+function specialCard(f){return boardOpen(f)?order(f,ESTATE.orders.slots.indexOf('special')):null;}
+// The special card while its station is a bare plot that can be built. This
+// is the former one-off "first order": the first product of a new station.
 function firstOrder(f){
-  const t=f.town;
-  if(!t||f.unlockAll)return null;
-  let pending=null;
-  for(const [project,{name,id,n,requires}] of Object.entries(FIRST_ORDERS)){
-    if(t.fulfilled?.[project]||!installed(f,requires)||!discoverable(f,id)||requirement(f,project))continue;
-    const need={[id]:n},built=installed(f,project);
-    const base=Math.round(GOODS[id].price*n*ESTATE.premium[1]);
-    const reward=quote(f,Math.round(base*1.5));
-    const q={project,name,buyer:CUSTOMERS[name],id,n,need,built,ready:built&&available(f,need),
-      pay:reward.amount,reward,regular:quote(f,base).amount,stars:orderStars(1)};
-    if(t.errand===project||t.project===project)return q;
-    // A postponed loaf should not prevent a new orchard invitation.
-    if(!pending||q.ready&&!pending.ready||!pending.ready&&
-       (t.intro['dismissed.'+pending.project]||t.intro['later.'+pending.project])&&
-       !t.intro['dismissed.'+project]&&!t.intro['later.'+project])pending=q;
-  }
-  return pending;
+  if(!f.town||f.unlockAll)return null;
+  const q=specialCard(f);
+  return q?.lot&&!q.locked?q:null;
 }
-// Protect only the first order's loaves from the market. They stay real
+// Protect only the first bread order's loaves from the market. They stay real
 // goods in the pantry, usable by recipes or trades. A deliberate opt-out
-// on the sale sheet releases them without cancelling Lida's invitation.
+// on the sale sheet releases them without cancelling Lida's card.
+function breadOrder(f){
+  const t=f.town;
+  if(!t||f.unlockAll||sentCount(f,'bread')||!installed(f,'oven'))return null;
+  const q=specialCard(f);
+  return q?.need.bread&&Object.keys(q.need).length===1?q:null;
+}
 function forLida(f){
   const t=f.town;
-  if(!t||!f.stock.bread||t.fulfilled?.oven||!installed(f,'oven')||
-    t.intro['later.oven']||t.intro['dismissed.oven']||f.unlockAll)return 0;
-  const q=firstOrder(f);
-  return q?.project==='oven'?Math.min(f.stock.bread,q.n):0;
+  if(!t||!f.stock.bread||t.intro['later.oven']||t.intro['dismissed.oven'])return 0;
+  const q=breadOrder(f);
+  return q?Math.min(f.stock.bread,q.n):0;
 }
 function saleCount(f,id){return (f.stock[id]||0)-(id==='bread'?forLida(f):0);}
+// The most rewarding finished card comes first. A bookmark still wins.
 function readyOrders(f){
   if(!f.town)return [];
-  const orders=list(openOrders(f),k=>order(f,k));
-  const offer=firstOrder(f);
-  if(offer)orders.unshift(offer);
-  return orders.filter(q=>q.ready).sort((a,b)=>Number(b.slot===f.pinned)-Number(a.slot===f.pinned));
+  return list(openOrders(f),k=>order(f,k)).filter(q=>q?.ready)
+    .sort((a,b)=>Number(b.slot===f.pinned)-Number(a.slot===f.pinned)||b.stars-a.stars||a.slot-b.slot);
 }
 // Bind the shortcut to the exact goods shown, even if a customer rotates
 // between pointerdown and release, or an active delivery used shared stock.
 function orderToken(f,q){
-  return [q.project??q.slot,f.stats.orders,q.pay,...Object.entries(q.need).flat()].join('-');
+  return [q.slot,f.stats.orders,q.pay,...Object.entries(q.need).flat()].join('-');
 }
 function readyTicket(f,token){
   return readyOrders(f).find(q=>orderToken(f,q)===token);
 }
-// If money is short, use an ordinary, reachable order to fund the build.
-// Its actual payout is distinct from the eventual first-batch premium.
+// If money is short, use an ordinary, reachable card to fund the build.
 function fundingOrder(f,offer){
-  if(!offer?.project||offer.built||f.coins>=BUILDINGS[offer.project].price)return null;
-  const orders=list(openOrders(f),k=>order(f,k));
+  if(!offer?.lot||f.coins>=BUILDINGS[offer.lot].price)return null;
+  const orders=list(openOrders(f),k=>order(f,k)).filter(q=>q&&q.slot!==offer.slot&&!q.lot);
   const funding=orders.find(q=>q.ready)||orders[0];
-  return {...funding,budget:offer.project};
+  return funding?{...funding,budget:offer.lot}:null;
 }
 // The current suggestion is read-only. Actions spend resources only when
 // the player chooses a labelled button. A route can never reserve a stack.
 function farmAdvice(f){
   if(!f.town||f.unlockAll)return null;
-  const r=reputation(f),ready=readyOrders(f),t=f.town,offer=firstOrder(f);
+  const r=reputation(f),ready=readyOrders(f),t=f.town,card=specialCard(f),special=card?.locked?null:card,offer=special?.lot?special:null;
   if(f.pinned!==null||t.project)return {kind:'pin'};
-  if(!t.errand&&offer?.project==='oven'&&forLida(f))
-    return {kind:offer.ready?'ready':'special',order:offer};
-  if(ready[0]&&(!t.errand||ready[0].project===t.errand))return {kind:'ready',order:ready[0]};
+  if(!t.errand&&special&&forLida(f))
+    return {kind:special.ready?'ready':'special',order:special};
+  if(ready[0]&&!t.errand)return {kind:'ready',order:ready[0]};
   if(t.errand&&!installed(f,t.errand)&&!requirement(f,t.errand)){
-    const earn=offer?.project===t.errand&&fundingOrder(f,offer);
+    const earn=offer?.lot===t.errand&&fundingOrder(f,offer);
     return earn?{kind:'request',order:earn}:{kind:'bill',id:t.errand};
   }
   if(r.level>10)return null;
@@ -84540,9 +84900,12 @@ function farmAdvice(f){
       return {kind:'build',id:'wash'};
     return {kind:'request',order:orders[0]};
   }
-  if(offer&&!t.intro['dismissed.'+offer.project]&&!t.intro['later.'+offer.project]){
+  // The special card leads and is never hidden behind the nearest plain one.
+  // "Later" on its ribbon steps aside until that card is delivered.
+  const waits=t.intro['later.special']||offer&&(t.intro['dismissed.'+offer.lot]||t.intro['later.'+offer.lot]);
+  if(special&&!waits){
     const earn=fundingOrder(f,offer);
-    return earn?{kind:'request',order:earn}:{kind:'special',order:offer};
+    return earn?{kind:'request',order:earn}:{kind:'special',order:special};
   }
   // Later chapters invite the player to use one of the visible branches.
   // Never send them to a plot that still has a reputation or source lock.
@@ -84556,28 +84919,65 @@ function farmAdvice(f){
     const ripe=own(CROPS,id)?f.beds.reduce((r,b,i)=>r+(b?.crop===id&&!hiredAt(f,i)?mature(f,b):0),0):0;
     return sum+Math.min(n,f.stock[id]+.5*ripe)/n;
   },0)/Object.keys(q.need).length;
-  return {kind:'request',order:orders.sort((a,b)=>near(b)-near(a)||a.slot-b.slot)[0]};
+  const rest=orders.filter(q=>q&&q.role!=='special'&&!q.lot);
+  return rest.length?{kind:'request',order:rest.sort((a,b)=>near(b)-near(a)||a.slot-b.slot)[0]}:null;
 }
-// A field displays the chosen order, or the introductory invitation.
-// There is no implicit assignment of the player's later harvests.
+// A field displays the chosen order, the advised one, or the first card
+// that asks for this very crop. There is no implicit assignment of harvests.
 function harvestRequest(f,crop){
   if(!f.town||!crop||f.town.project)return null;
-  const advised=f.pinned===null?farmAdvice(f):null;
-  const slot=Number.isInteger(f.pinned)?f.pinned:advised?.order?.slot??null;
-  if(slot===null||slot>=openOrders(f))return null;
-  const q=order(f,slot);
-  return q&&own(q.need,crop)?q:null;
+  if(f.pinned!==null){
+    const q=Number.isInteger(f.pinned)&&f.pinned<openOrders(f)?order(f,f.pinned):null;
+    return q&&own(q.need,crop)?q:null;
+  }
+  const advised=farmAdvice(f)?.order;
+  if(advised&&own(advised.need,crop))return advised;
+  if(!boardOpen(f))return null;
+  return list(openOrders(f),k=>order(f,k)).find(q=>q&&!q.lot&&own(q.need,crop))||null;
 }
 function order(f,slot){
-  if(!Number.isInteger(slot)||!ORDERS[slot])return null;
-  const offers=requests(f,slot);
-  // Only recommend craftable supplies. Lida's first order introduces the mill.
-  const allowed=([name,icon,need])=>Object.keys(need).every(k=>
-    discoverable(f,k)&&(k==='flour'&&slot===0||installed(f,AT_SITE[CATALOG[k].site])));
-  const index=f.next[slot]%offers.length;
-  const [name,icon,need]=!f.town||allowed(offers[index])?offers[index]:
-    offers.slice(index).concat(offers.slice(0,index)).find(allowed)||ORDERS[0][0];
-  return {slot,name,buyer:CUSTOMERS[name],icon,need,ready:available(f,need),pay:valueOfGoods(f,need,orderRate(f,slot))};
+  if(!Number.isInteger(slot))return null;
+  if(!f.town){
+    if(!ORDERS[slot])return null;
+    const offers=requests(f,slot),[name,icon,need]=offers[f.next[slot]%offers.length];
+    return {slot,name,buyer:CUSTOMERS[name],icon,need,ready:available(f,need),pay:valueOfGoods(f,need,RATES[slot])};
+  }
+  if(slot<0||slot>=openOrders(f))return null;
+  if(!boardOpen(f)){
+    // The introduction: Anna's carrots, then Lida's flour, at the opening price.
+    const [name,icon,need]=ORDERS[0][Math.min(f.stats.orders,ESTATE.orders.intro-1)];
+    return {slot,role:'intro',name,buyer:CUSTOMERS[name],icon,need,ready:available(f,need),rate:RATES[0],
+      stars:ESTATE.stars.intro,pay:valueOfGoods(f,need,RATES[0]),lot:null};
+  }
+  const card=boardCards(f)[slot],role=ESTATE.orders.slots[slot],{rate,stars}=ESTATE.orders.roles[role];
+  const ids=Object.keys(card.need),opens=Math.max(...ids.map(recipeLevel));
+  const lots=new Set();for(const id of ids)lotsBehind(f,id,lots);
+  // `id` and `n` name the single product of a craft or special card.
+  return {slot,role,name:card.name,buyer:CUSTOMERS[card.name],need:card.need,ready:available(f,card.need),
+    rate,stars,pay:valueOfGoods(f,card.need,rate),market:valueOfGoods(f,card.need),
+    depth:Math.max(...ids.map(chainDepth)),lot:[...lots][0]||null,id:ids[0],n:card.need[ids[0]],
+    fresh:ids.some(id=>!sentCount(f,id)),
+    // A card shown ahead of its level names the level that opens it.
+    locked:!f.unlockAll&&opens>reputation(f).level?opens:0};
+}
+// A delivered card records its goods and makes room for the next one.
+function cardServed(f,q){
+  const t=f.town;
+  t.sent??={};
+  if(q.role==='intro'){
+    for(const id of Object.keys(q.need))t.sent[id]=(t.sent[id]||0)+1;
+    f.next[0]=Math.min(f.stats.orders,ORDERS[0].length-1);
+    gainStars(f,q.stars);fillBoard(f);return;
+  }
+  if(q.role==='special')delete t.intro['later.special'];
+  // Keep the other cards exactly as they were shown, then replace this one.
+  // A new level may add the fourth card on the way.
+  const shown=boardCards(f);
+  for(const id of Object.keys(q.need))t.sent[id]=(t.sent[id]||0)+1;
+  t.cards=shown;
+  gainStars(f,q.stars);
+  t.cards[q.slot]=drawCard(f,q.slot,Object.keys(q.need),t.cards.filter((_,k)=>k!==q.slot));
+  t.rev++;
 }
 // Free inventory is the only spendable pool. Both sides of an unfinished
 // transformation have names, but its inputs and its future output never
@@ -84723,7 +85123,8 @@ function recipeTree(f,need){
 }
 function plantingPlan(f,goal=f.pinned){
   const feed=goal==='feed',bread=goal==='bread',product=productGoal(goal),selected=order(f,goal);
-  const orders=feed||product?[]:selected?[selected]:ORDERS.slice(0,openOrders(f)).map((_,slot)=>order(f,slot));
+  // A card that still waits for its station does not ask for seeds yet.
+  const orders=feed||product?[]:selected?[selected]:list(openOrders(f),slot=>order(f,slot)).filter(q=>q&&!q.lot);
   const project=projectGoal(goal),w=f.glass,trade=project&&w.stage==='offer'&&w.route==='trade';
   const shipment=goalBox(f.pier,goal);
   const need=kitGoal(goal)?kitNeed(f,goal):shipment?freightNeed(shipment):feed?{wheat:CFG.FEED}:product&&!project?{[goal]:portions(f,goal)*woodOutput(goal)}:{};
@@ -87159,7 +87560,7 @@ function advanceEvening(f,g,p,emit){
       const item=b.piece;
       if(b.paid){
         const coins=income(f,{[item.id]:1},CFG.GUEST_RATE);
-        f.stats.orders++;gainStars(f,orderStars(2));e.request=null;emit('clean',p,coins,item.id);
+        f.stats.orders++;gainStars(f,ESTATE.stars.guest);e.request=null;emit('clean',p,coins,item.id);
       }
       e.across={piece:item,mark:b.mark,paid:b.paid};e.parcel=null;e.sent++;
       break;
@@ -87379,7 +87780,8 @@ function act(f,a){
     case 'pin':{
       if(a.slot==='feed'){
         if(!f.upgrades.sheep||!f.sheep.until)return null;
-      }else if(!productGoal(a.slot)&&!order(f,a.slot))return null;
+      // A card shown ahead of its level is only a preview and takes no bookmark.
+      }else if(!productGoal(a.slot)&&(!order(f,a.slot)||order(f,a.slot).locked))return null;
       if(freight(a.slot)){
         const d=f.pier;
         const i=liveBox(d).id===a.slot?d.active:d.boxes.findIndex(b=>b.id===a.slot);
@@ -87501,16 +87903,6 @@ function act(f,a){
       if(f.bakery?.stage!=='baked')return null;
       f.bakery=null;break; // Transfer already happened on the peel.
     }
-    case 'firstOrder':{
-      const q=firstOrder(f);
-      if(!q?.ready||q.project!==a.id||a.token!==orderToken(f,q))return null;
-      moveStyle(f,q.id,q.n);takeIngredients(f,q.need);
-      result.goods=q.need;result.buyer=q.buyer;
-      result.earned=creditIncome(f,q.reward);f.stats.orders++;
-      (f.town.fulfilled??={})[q.project]=true;
-      if(f.pinned===q.id)f.pinned=null;
-      gainStars(f,q.stars);break;
-    }
     case 'order':{
       const q=order(f,a.slot);
       if(a.token&&(!q||a.token!==orderToken(f,q)))return null;
@@ -87518,8 +87910,8 @@ function act(f,a){
       for(const [k,n] of Object.entries(q.need))moveStyle(f,k,n);
       takeIngredients(f,q.need);
       result.earned=income(f,q.need,orderRate(f,q.slot));result.buyer=q.buyer;result.goods=q.need;f.stats.orders++;
-      gainStars(f,orderStars(q.slot));
       if(f.pinned===q.slot)f.pinned=null;
+      if(f.town){cardServed(f,q);break;}
       const variants=requests(f,q.slot);
       do{f.next[q.slot]=(f.next[q.slot]+1)%variants.length;}
       while(Object.keys(variants[f.next[q.slot]][2]).some(id=>id==='apple'&&!f.upgrades.tree||id==='wool'&&!f.upgrades.sheep));
@@ -87573,6 +87965,7 @@ function act(f,a){
   if(!freight(f.pinned))f.pier.pin=null;
   if(!f.stock.wheat&&!motorAt(f,'flour'))f.grind=0;
   f.begun=true;
+  fillBoard(f);
   // These two commands have already passed through the normal recipe start.
   if(a.type!=='apprentice'&&a.type!=='braidLesson')f.stats.actions++;
   return result;
@@ -88851,7 +89244,8 @@ function reloadFarm(raw){
   if(!f||f.version!==3||typeof f.begun!=='boolean'||typeof f.unlockAll!=='boolean'||!Number.isFinite(f.now)||f.now<0||!integer(f.coins)||!integer(f.spent)||!integer(f.earned)||
     f.coins!==(f.town?ESTATE.coins:CFG.START)+f.earned-f.spent||!f.stats||!f.stock||!f.upgrades||!Array.isArray(f.beds)||(f.town?f.beds.length<4||f.beds.length>ESTATE.extraBeds.length+2:f.beds.length!==4)||
     !Object.keys(GOODS).every(k=>integer(f.stock[k]))||!Array.isArray(f.next)||f.next.length!==3||
-    !f.next.every((v,k)=>integer(v)&&v<requests(f,k).length)||!Number.isFinite(f.turn)||!Number.isFinite(f.grind)||
+    // The homestead no longer rotates through these lists. Any earlier pointer is welcome.
+    !f.next.every((v,k)=>integer(v)&&v<(f.town?1000:requests(f,k).length))||!Number.isFinite(f.turn)||!Number.isFinite(f.grind)||
     !validMask(f.tree?.picked,APPLES.length)||!validMask(f.sheep?.trim,FLEECE.length))return null;
   if(f.wellAt!==undefined&&(!Number.isFinite(f.wellAt)||f.wellAt<0||f.wellAt>f.now))return null;
   if(f.pinned===undefined)f.pinned=null;
@@ -88880,6 +89274,8 @@ function reloadFarm(raw){
   if(f.pinned===null&&(f.goal==='feed'||productGoal(f.goal)))f.pinned=f.goal;
   delete f.goal;
   if(f.pier.pin!==null&&!goalBox(f.pier,f.pinned))return null;
+  // A bookmark from the earlier three lists points at a different card now.
+  if(f.town&&Number.isInteger(f.pinned)&&(f.town.sent===undefined||f.pinned>=openOrders(f)))f.pinned=null;
   if(f.pinned==='feed'){
     if(!f.upgrades.sheep||!f.sheep.until)f.pinned=null;
   }else if(f.pinned!==null&&!productGoal(f.pinned)&&!order(f,f.pinned))return null;
@@ -88890,6 +89286,12 @@ function reloadFarm(raw){
     if(productGoal(f.pinned)&&!discoverable(f,f.pinned)&&f.pier.pin===null)f.pinned=null;
     // Established farms start with their earlier first batches recognised.
     f.town.fulfilled??={oven:!!f.stats.bread,press:!!f.stats.juice};
+    // Playtest 18. A save from before the role board keeps its two first
+    // deliveries as a record of what was sent, and gets a board on arrival.
+    if(f.town.sent===undefined&&f.town.fulfilled&&typeof f.town.fulfilled==='object'){
+      f.town.sent={};
+      for(const [key,id] of Object.entries(FIRST_ORDERS))if(f.town.fulfilled[key]===true)f.town.sent[id]=1;
+    }
     if(f.town.project==='power'&&requirement(f,'power'))f.town.project=null;
     if(f.town.errand&&(!own(BUILDINGS,f.town.errand)||installed(f,f.town.errand)))f.town.errand=null;
     // Keep an already grafted or partially grafted tree when reopening playtest 8.
@@ -88900,6 +89302,7 @@ function reloadFarm(raw){
     if(earlyWoods(f)&&!f.wood.log.until&&!sum(f.wood.log.taken))f.wood.log=freshLogs(f);
   }
   if(f.town&&(!validTown(f,integer)||f.beds.slice(0,fieldCount(f)).some(b=>!b)))return null;
+  fillBoard(f);
   for(let i=0;i<f.beds.length;i++){
     const b=f.beds[i];
     if(!b&&(i===3||i===2&&f.town))continue;
@@ -91539,11 +91942,14 @@ const TouchFX=(()=>{
     let clips=[],balls=[],target=[-.07,1.3],reach=1,lastAt=-1e6,startAt=0,ended=0,stir=0,turn=0,
       site,area,tool,prop,bag,key='',held=false,mirror=1,collection='',released=null,disabled=false,
       landed=-1e6,orderDrop=-1e6,nextSplash=0,baseScale=1;
+    // Playtest 17: the pile is a list, so the number beside the basket and
+    // the basket itself are the same thing. A full bed fits in two layers.
+    let load=[];
     const y=p=>area?.y?.(p[0],p[1])||0;
     function close(){
       if(held)up(performance.now());
       for(const c of clips)log('fx.end',c.fx,'leave');
-      clips=[];balls=[];air.clear();pile.clear();hand.clear();node.removeFromParent();
+      clips=[];balls=[];load=[];air.clear();pile.clear();hand.clear();node.removeFromParent();
       key='';bag=prop=null;site=null;area=null;collection='';water.clear();landed=orderDrop=-1e6;
       outgoing=lastClod=contact=null;wave.clear();wave.commit();
       for(const k in smooth)delete smooth[k];
@@ -91575,7 +91981,7 @@ const TouchFX=(()=>{
       }
       reach=canReach(f);
       if(t==='harvest'||t==='apple'){
-        pile.clear();collection=t==='apple'?'apple':crop;
+        pile.clear();load=[];collection=t==='apple'?'apple':crop;
         bag=Implements.artifact('basket',!!f.upgrades.basket);
         const scale=(f.upgrades.basket?1.09:1)*(t==='apple'?1.30:.636);
         const p=t==='apple'?[.59,.48,2.23]:[.022,.259,2.234];
@@ -91587,14 +91993,25 @@ const TouchFX=(()=>{
         baseScale=scale;landed=-1e6;
         if(t==='harvest')for(let k=0;k<Math.min(f.stock[crop],sum(f.beds[loc].picked));k++)deposit(crop,k);
         else for(let k=0;k<Math.min(f.stock.apple,sum(f.tree.picked));k++)deposit('apple',k);
-      }else if(!clips.length&&time-landed>400){bag=null;pile.clear();}
+      }else if(!clips.length&&time-landed>400){bag=null;load=[];pile.clear();}
       ended=time-CFG.LIFT_MS;lastAt=time-2000;turn=stir=0;
     }
-    function deposit(id,n,variant=n%3){
-      if(!bag||id!==collection||bag.children.length>9)return;
-      const item=Botany.make(id,variant,true,cutCrop(id)),a=n*2.4,R=.052+n*.017;
+    function deposit(id,index,variant=index%3){
+      if(!bag||id!==collection||load.length>=ROOTS.length)return;
+      const n=load.length,top=n>8,k=top?n-9:n;
+      const item=Botany.make(id,variant,true,cutCrop(id)),a=n*2.4,R=top?.045+k*.05:.052+n*.017;
       const scale=id==='apple'?.60:cutCrop(id)?.36:id==='potato'?.61:.79;
-      attach(bag,item,[R*Math.sin(a),cutCrop(id)?.093:.246+.018*(n%3),R*Math.cos(a)],[.52*Math.cos(a),a,.71*Math.sin(a)],scale);
+      attach(bag,item,[R*Math.sin(a),(cutCrop(id)?.093:.246+.018*(n%3))+(top?.058:0),R*Math.cos(a)],[.52*Math.cos(a),a,.71*Math.sin(a)],scale);
+      load.push(item);
+    }
+    // Follow the model: goods handed over or sold leave the basket, goods
+    // that came back return. Roots still in the air land by themselves.
+    function haul(n,time){
+      if(!bag||tool!=='harvest'||!collection)return;
+      let taken=false;
+      while(load.length>Math.max(0,n)){bag.remove(load.pop());taken=true;}
+      if(taken)orderDrop=time;
+      if(!clips.some(c=>!c.weed))while(load.length<Math.min(n,ROOTS.length))deposit(collection,load.length);
     }
     function down(g,time){
       if(outgoing){air.remove(outgoing.model);outgoing=null;}
@@ -91890,10 +92307,10 @@ const TouchFX=(()=>{
         // A little more weight when the last item of an order lands.
         const settle=disabled?0:Math.sin((time-orderDrop)*.017)*Math.exp(-(time-orderDrop)/181);
         bag.scale.set(baseScale*(1+.029*bounce+.034*settle),baseScale*(1-.055*bounce-.084*settle),baseScale);
-        if(!clips.length&&tool!=='harvest'&&tool!=='apple'&&(active||dt>400)){pile.clear();bag=null;}
+        if(!clips.length&&tool!=='harvest'&&tool!=='apple'&&(active||dt>400)){pile.clear();load=[];bag=null;}
       }
     }
-    return {node,choose,down,drag,event,up,tick,close,get busy(){return !!(held||outgoing||clips.length||balls.length||performance.now()-ended<CFG.LIFT_MS);}};
+    return {node,choose,down,drag,event,up,tick,close,haul,get basket(){return bag&&tool==='harvest'?[bag.position.x,bag.position.y+.19,bag.position.z]:null;},get busy(){return !!(held||outgoing||clips.length||balls.length||performance.now()-ended<CFG.LIFT_MS);}};
   }
   return {create};
 })();
@@ -107144,6 +107561,7 @@ const FarmView=(()=>{
       const area=areas[site];
       if(area&&!flight&&!assembly){
         if(!g)select(f,t,time);
+        if(typeof site==='number'&&farm.town)effects.haul(FarmClarity.basket(farm,site).n,time);
         effects.tick(time,g,cursor);
       }
       guide.set(area,flight||assembly?null:hint,time,rig,reduced);
@@ -107194,7 +107612,12 @@ const FarmView=(()=>{
       get travel(){return flight?duration:0;},get footings(){return footings;},set footings(value){footings=value;},
       pick,local,project,remember,readMap:()=>free?current.slice():null,restore,roam,slide,settle,stopPan,
       get row(){return current.slice();},get roaming(){return free;},get revision(){return revision;},
-      get site(){return site;},get busy(){return !!glide||construction.active||flight||effects.busy||guide.moving||!!areas[site]?.animating;},get flight(){return flight;},
+      get site(){return site;},
+      // Screen position of the harvest basket on the current bed, if it is out.
+      basketAt(){
+        const p=effects.basket,a=areas[site];
+        return p&&a&&!flight?rig.project(a.anchor,[p[0],p[2]],p[1]).slice(0,2):null;
+      },get busy(){return !!glide||construction.active||flight||effects.busy||guide.moving||!!areas[site]?.animating;},get flight(){return flight;},
       resize(){if(canvas.clientWidth&&canvas.clientHeight){rig.resize();apply(current);}}};
   }
   return {cameraRig,create};
@@ -107240,7 +107663,7 @@ const PantryUI=({pic,icon,face,btn,coins,line,action,names,cropTarget,progressDo
     let filters='',show=null;
     const free=Object.keys(bins).filter(id=>bins[id].free);
     if(f.town&&mode==='free'&&free.length>9){
-      const orders=[firstOrder(f),...list(openOrders(f),k=>order(f,k))].filter(Boolean);
+      const orders=list(openOrders(f),k=>order(f,k)).filter(q=>q&&!q.locked);
       const forOrders=new Set(orders.flatMap(q=>Object.keys(q.need)));
       const group=id=>{
         const site=CATALOG[id].site;
@@ -107306,7 +107729,7 @@ const PantryUI=({pic,icon,face,btn,coins,line,action,names,cropTarget,progressDo
       }
       const hint=mode==='growing'?(b.ripe?b.ripe+' ready':b.unfinished?'Finish planting':'Growing'):
         mode==='working'?b.jobs.map(j=>(j.site==='shelf'?'Shelf':names[j.site])+' ×'+j.n).join(' · '):
-        mode==='free'&&id==='bread'&&forLida(f)?'Saved for Lida · '+forLida(f)+'/'+FIRST_ORDERS.oven.n:
+        mode==='free'&&id==='bread'&&forLida(f)?'Saved for Lida · '+forLida(f)+'/'+breadOrder(f).n:
         wanted?'Goal · '+Math.min(count,wanted)+' of '+wanted:
         b.growing?b.growing+' growing':b.incoming?b.incoming+' in progress':
         b.packed?b.packed+' packed':b.working?b.working+' in work':GOODS[id]?coins(valueOfGoods(f,{[id]:1}))+' each':'Ready';
@@ -107317,9 +107740,20 @@ const PantryUI=({pic,icon,face,btn,coins,line,action,names,cropTarget,progressDo
         btn(to==='shelf'?'shelf':'site:'+to,'View','soft');
       rows.push('<div class="binRow" data-bin="'+id+'">'+body+(mode==='free'&&GOODS[id]?btn('sale:'+id,saleCount(f,id)?'Sell':'For Lida','soft'):visit)+'</div>');
     }
-    const tabs='<div class="paperTabs">'+Object.entries(fields).map(([k,title])=>
-      position('pantry:'+k,title+'<b>'+sum(Object.values(bins).map(b=>b[k]))+'</b>',mode===k)).join('')+'</div>';
-    const top=btn('market',pic('market',29)+'Market '+coins(f.coins)+icon('go',15),'linkrow');
+    // Playtest 17: "In stock" is always there. The other counters appear
+    // with their first non-zero value, so a new farm reads one number.
+    const totals=FarmClarity.binTotals(bins);
+    const shown=f.town?FarmClarity.binTabs(totals,f.town.intro):Object.keys(fields);
+    if(!shown.includes(mode))shown.push(mode);
+    const tabs='<div class="paperTabs'+(shown.length<3?' few':'')+'">'+shown.map(k=>
+      position('pantry:'+k,fields[k]+'<b>'+totals[k]+'</b>',mode===k)).join('')+'</div>';
+    // The market lives here now: the balance, the stand's bonus, ready
+    // orders and a Sell button on every row. The old mode keeps its link.
+    const waiting=f.town?readyOrders(f).length:0;
+    const till=f.town?'<div class="summary pantry-balance">Balance '+coins(f.coins)+
+      (f.upgrades.stall?'<small>Farm stand · +20% included</small>':'')+'</div>'+
+      (waiting?btn('orders',icon('order',21)+'Orders · '+waiting+' ready'+icon('go',16),'linkrow'):''):'';
+    const top=f.town?'':btn('market',pic('market',29)+'Market '+coins(f.coins)+icon('go',15),'linkrow');
     let jobs='';
     if(mode==='working'){
       if(f.town){
@@ -107364,12 +107798,12 @@ const PantryUI=({pic,icon,face,btn,coins,line,action,names,cropTarget,progressDo
       '<b>'+({free:'Nothing to sell yet',working:'No ingredients in use',growing:'No crops growing',packed:'The crate is empty'})[mode]+'</b></div>';
     const topButton=filters?btn('binTop',icon('up',22),'soft bin-top','aria-label="Categories"'):'';
     const foot=btn('library',bookIcon+'Book',f.town?'soft':'buy')+(f.town?topButton:btn('orders','Orders','soft'));
-    return [planned(f)+tabs+filters+jobs+(rows.join('')||empty)+top,foot];
+    return [planned(f)+till+tabs+filters+jobs+(rows.join('')||empty)+top,foot];
   }
   function saleSheet(f,{id,n}){
     const total=saleCount(f,id),saved=f.stock[id]-total;
     const reserved=saved?'<div class="loaf-hold">'+pic('bread',34)+
-      '<span>Saved for Lida · '+saved+'/'+FIRST_ORDERS.oven.n+'</span>'+btn('releaseBread','Release','soft')+'</div>':'';
+      '<span>Saved for Lida · '+saved+'/'+(breadOrder(f)?.n||saved)+'</span>'+btn('releaseBread','Release','soft')+'</div>':'';
     if(saved&&!total)return [reserved+'<p>These loaves are for the first bread order.</p>',
       btn(f.town?'backSheet':'pantry','Back','soft')+btn('orders','Orders','buy')];
     const value=clamp(n||1,1,total),p=plantingPlan(f);
@@ -109513,17 +109947,23 @@ const FarmMoments=(()=>{
     // its scroll position, even for an order that uses off-screen goods.
     let pendingOrder=null;
     function origins(f,a){
-      const q=a.type==='firstOrder'?firstOrder(f):order(f,a.slot);
+      const q=order(f,a.slot);
       if(!q?.ready||reduced)return {};
       const strip=frame.querySelector('.stock-scroll'),clip=strip?.getBoundingClientRect();
       const fold=frame.querySelector('.stock-fold'),points={};
-      const card=ui.open==='orders'&&frame.querySelector('#overlay [data-order="'+(q.project??q.slot)+'"]');
+      const card=ui.open==='orders'&&frame.querySelector('#overlay [data-order="'+q.slot+'"]');
       for(const id of Object.keys(q.need)){
         const slot=strip?.querySelector('[data-item="'+id+'"]'),r=slot?.getBoundingClientRect();
-        const button=card&&card.querySelector('[data-act^="find:'+id+':"],.special-item');
+        const button=card&&card.querySelector('[data-act^="find:'+id+':"]');
         const el=r?.width&&r.top+r.height/2>=clip.top&&r.bottom-r.height/2<=clip.bottom?slot:
           fold?.offsetWidth?fold:button?.offsetWidth?button:null;
         points[id]=el?center(el):[frame.clientWidth*.48,frame.clientHeight*.74];
+        // Playtest 17: what the bed's basket holds leaves from the basket.
+        const haul=typeof view.site==='number'&&FarmClarity.basket(f,view.site);
+        if(haul&&haul.crop===id&&haul.n&&ui.open!=='orders'&&view.basketAt){
+          const p=view.basketAt();
+          if(p)points[id]=p;
+        }
       }
       return {points,from:card?center(card.querySelector('[data-payout]')):null};
     }
@@ -109655,12 +110095,18 @@ const FarmMoments=(()=>{
       fill.style.width=(r.next?100*(r.marks-r.base)/(r.next-r.base):100)+'%';
       const text=hud.querySelector('.cash-pill b');if(text&&cash!=null)text.textContent=Homestead.balance(cash);
     }
-    function levelUp(r,independent){
-      if(ui.open)return;
-      if(badge.matches('.order-paid,.wash-sale,.build-progress'))hide();
-      rank.innerHTML='<span class="rank-medal">'+paint('star',68)+'<b>'+r.level+'</b></span><div><small>'+(independent?'Your farm':'Level '+r.level)+'</small><strong>'+chapterName(r.level)+'</strong></div>';
-      rank.hidden=false;rankUntil=performance.now()+1740;frame.classList.add('level-won');
-      burst(center(rank.querySelector('.rank-medal')),12);
+    // Playtest 17: a level is not a passing ribbon any more. The game
+    // loop opens a card that waits for an answer, once the finger is up,
+    // the camera has landed and no sheet is open. Only the medal sparkles here.
+    let newLevel=0;
+    function levelUp(r){
+      newLevel=r.level;
+      const medal=hud.querySelector('.rank-medal');
+      if(medal&&!ui.open)burst(center(medal),12);
+    }
+    function level(value){
+      if(value!==undefined)newLevel=value;
+      return newLevel;
     }
     // Snapshot once per real change, even if the HUD is redrawn during a camera move.
     function sync(f){
@@ -109672,7 +110118,7 @@ const FarmMoments=(()=>{
       const old=prev,r=reputation(f);
       prev={farm:f,r,xp:f.town.marks,cash:f.coins,income:f.earned};
       clearTimeout(rankTimer);clearTimeout(flightTimer);arrival=null;
-      if(old?.farm!==f){hide();pendingOrder=source=null;rank.hidden=true;frame.classList.remove('level-won');return;}
+      if(old?.farm!==f){hide();pendingOrder=source=null;newLevel=0;rank.hidden=true;frame.classList.remove('level-won');return;}
       const stars=Math.max(0,r.marks-old.r.marks),paid=Math.max(0,Math.min(f.coins-old.cash,f.earned-old.income));
       if(stars<=0&&paid<=0){meters(r,f.coins);return;}
       const list=pendingOrder?.list;
@@ -109701,7 +110147,7 @@ const FarmMoments=(()=>{
         if(leveled)rankTimer=setTimeout(()=>{meters(r,f.coins);levelUp(r,independent);SFX.rankUp();},reduced?270:345);
       },reduced?0:678+wait);
     }
-    return {hide,win,release,tick,cue,sync,sourceAt,burst,delivered,origins,handOver,built};
+    return {hide,win,release,tick,cue,sync,sourceAt,burst,delivered,origins,handOver,built,level};
   }
   return {create};
 })();
@@ -109911,16 +110357,19 @@ const CountryMap=(()=>{
   }
   // All twelve beds use the same sign. The crop itself remains a large tap
   // target, even on a short phone where neighbouring timers nearly touch.
-  function bedSign(f,i,{pic,icon,prefs,view}){
+  // Playtest 17: one pattern everywhere, "Carrots · ripe" or "Wheat · 0:50".
+  // The yard always spells it out. A crowded map keeps a clock or a tick
+  // and Labels turns the same captions on.
+  function bedSign(f,i,{pic,icon,prefs,view},full=false){
     const build=view?.construction?.current(f,i);
     if(build)return buildingSign(f,build);
-    const b=f.beds[i],job=hiredAt(f,i)?.list[0],ready=!job&&mature(f,b);
-    const until=job?.until||(f.begun&&ripeAt(f,b)),show=prefs.labels;
-    const label=job?'Busy':ready?'Harvest':b.phase==='grow'?CROPS[b.crop].name:FarmUI.action[tasks(f,i)[0]]?.[0]||'Bed '+(i+1);
-    const glyph=job?FieldArt.draw('helper',22):pic(b.crop||'hoe',21);
-    if(until)return {html:glyph+'<span class="bed-clock" data-until="'+until+'">'+clock(until-f.now)+'</span>',
-      title:label,cls:'bed-sign timed',half:until-f.now>599000?35:31};
-    if(show||reputation(f).level<4)return {html:glyph+label,title:label,cls:'bed-sign named'+(ready?' bright':''),half:Math.min(62,23+label.length*3.8)};
+    const b=f.beds[i],s=FarmClarity.bed(f,i),ready=!!s.ready;
+    const label=FarmClarity.bedText(s);
+    const glyph=s.busy?FieldArt.draw('helper',22):pic(b.crop||'hoe',21);
+    const timer=s.until?'<span class="bed-clock" data-until="'+s.until+'">'+clock(s.until-f.now)+'</span>':'';
+    if(full||prefs.labels)return {html:glyph+'<span class="bed-word">'+(timer?s.what+' · '+timer:label)+'</span>',title:label,
+      cls:'bed-sign named'+(timer?' timed':'')+(ready?' bright':''),half:Math.min(78,22+label.length*3.5)};
+    if(timer)return {html:glyph+timer,title:label,cls:'bed-sign timed',half:s.until-f.now>599000?35:31};
     if(!ready&&!b.crop&&!sum(b.soil))return null;
     return {html:glyph+(ready?'<i class="crop-check">'+icon('check',12)+'</i>':''),title:label,
       cls:'bed-sign small'+(ready?' bright':''),half:18};
@@ -109952,7 +110401,7 @@ const CountryMap=(()=>{
               job?'glove':b.crop||'hoe',FarmWorld.beds[i],'site:'+i,3,!!ready);
           });
           const lot=nextLand(f);
-          if(lot&&lot.level<=level&&(installed(f,'wash')||f.stats.orders>0||f.unlockAll)&&((lot.site<4)===(group==='farm')))send('land','+ '+lot.price,'coin',FarmWorld.beds[lot.site],'plot:land:'+lot.site,3,true);
+          if(lot&&lot.level<=level&&(installed(f,'wash')||f.stats.orders>0||f.unlockAll)&&((lot.site<4)===(group==='farm')))send('land','+ Bed '+lot.price,'coin',FarmWorld.beds[lot.site],'plot:land:'+lot.site,3,true);
         }
         const items=group==='farm'?[['wash','Wash','drop'],['mill','Mill','sack'],['wheel','Wheel','gears'],['gate','Theo','crate'],['mint','Mint','mint'],['sheep','Sheep','sheep']]:places[group]||[];
         for(const [id,title,art,p] of items){
@@ -110043,6 +110492,10 @@ const CountryMap=(()=>{
       const top=clamp(y-(map?4:16),96,rig.height-134);
       let place=seat?y:overview?top:0;
       if(sign||spot){left=x;place=y;}
+      // Playtest 17: a caption is wider than a clock. Near the bezel it leans
+      // inwards while its bed is in view, instead of vanishing.
+      const lean=free&&!!sign&&sign.cls.includes('named');
+      if(lean)left=clamp(x,Math.min(half+4,rig.width*.5),Math.max(rig.width-half-4,rig.width*.5));
       // Only a new arrival needs a free spot. Search close to its building,
       // never displacing a previously visible label to accommodate it.
       if(!place&&!sign&&!spot&&!seat){
@@ -110069,7 +110522,8 @@ const CountryMap=(()=>{
       if(free){
         // Move right up to the edge of the view instead of sticking to
         // the bezel. Fade only as a control goes under the header or dock.
-        fade=clamp(Math.min((place-77)/22,(rig.height-123-place)/22,(left-w-2)/13,(rig.width-w-left-2)/13));
+        const edge=lean?Math.min(x-10,rig.width-10-x):Math.min(left-w-2,rig.width-w-left-2);
+        fade=clamp(Math.min((place-77)/22,(rig.height-123-place)/22,edge/13));
         // Zoom controls have fixed thumb areas. A passing marker gives
         // way without sliding into the next row or capturing the tap.
         const side=Math.min(left,rig.width-left);
@@ -110109,7 +110563,7 @@ const CountryMap=(()=>{
       const content=sign?sign.html:spot?'<i class="build-plus">'+icon('plus',17)+'</i>':compact?FieldArt.draw('lock',21)+'<strong>'+DISTRICTS[id]+'</strong>':
         locked?'<span class="locked-area">'+FieldArt.draw('lock',22)+title+'</span><b>'+FieldArt.draw('star',17)+DISTRICTS[id]+'</b>':
         task?FieldArt.draw('helper',27)+'<span data-until="'+task.until+'">'+Homestead.time(task.until-f.now)+'</span>':
-        proposed?'<i class="build-plus">'+icon('plus',17)+'</i>'+(id==='land'?pic('coin',20):'')+title.replace(/^\+ /,''):image+title;
+        proposed?'<i class="build-plus">'+icon('plus',17)+'</i>'+(id==='land'?title.replace(/^\+ /,'').replace(/ (\d+)$/,(_,n)=>pic('coin',20)+n):title.replace(/^\+ /,'')):image+title;
       return btn(cmd,content,'marker atlas-pin '+(free?'projected ':'')+(seat?.yard?'from-yard ':'')+
         (sign?sign.cls:spot?'proposed lot-spot':(proposed?'proposed':mode)+(highlight&&!proposed?' bright':'')),
         href+(locked?' aria-label="'+title+', opens at level '+DISTRICTS[id]+'"':spot?' aria-label="Add bed · '+title.slice(2)+' coins"':sign?' aria-label="'+(typeof id==='number'?'Bed '+(id+1):title)+' · '+sign.title+'"':''));
@@ -110136,7 +110590,7 @@ const CountryMap=(()=>{
       const r=el.getBoundingClientRect();
       return {el,x:r.left-frame.left+r.width/2,y:r.top-frame.top+r.height/2,w:r.width/2,h:r.height/2};
     };
-    const fixed=Array.from(hud.querySelectorAll('.field-note,.route-note,.to-fields,.label-switch,.first-choice'),rect);
+    const fixed=Array.from(hud.querySelectorAll('.field-note,.route-note,.next-step.at-top,.star-goal,.to-fields,.label-switch,.first-choice'),rect);
     const strip=hud.parentElement.querySelector('.stock-rail:not([hidden])');
     if(strip?.offsetWidth)fixed.push(rect(strip));
     const atlas=hud.dataset.site!=='farm';
@@ -110348,6 +110802,231 @@ const FarmFootings=(()=>{
 </script>
 <script>
 'use strict';
+// Playtest 17. Plain answers to "what am I doing, what for and what is next".
+// No DOM here: every line is read from the same model as the solver and the
+// yard clocks, so a caption can never disagree with the farm.
+const FarmClarity=(()=>{
+  const clock=ms=>{
+    const s=Math.max(0,Math.ceil(ms/1000));
+    return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+  };
+  const are=name=>/[^s]s$/.test(name)?'are':'is';
+  const washPay=()=>Math.round(CFG.WASH*CROPS.carrot.price*CFG.WASH_PREMIUM);
+  const washWhy=()=>'Rinse '+CFG.WASH+' carrots for '+washPay()+' coins';
+
+  // One thin line under the level pill, in the yard and on the map.
+  function goal(f){
+    if(!f.town||f.unlockAll)return null;
+    const r=reputation(f);
+    if(!r.next)return null;
+    const need=r.next-r.marks,level=r.level+1,chapter=chapterName(level);
+    return {need,level,chapter,text:'★ '+need+' to Level '+level+' · '+chapter};
+  }
+
+  // Every bed reads "what · state". A clock uses the yard's own ripeAt.
+  function bed(f,i){
+    const b=f.beds[i];
+    if(!b)return null;
+    const job=hiredAt(f,i)?.list[0];
+    if(job)return {what:'Helper',state:clock(job.until-f.now),until:job.until,busy:true};
+    if(f.worker?.i===i)return {what:'Helper',state:'busy',busy:true};
+    const crop=b.crop&&CROPS[b.crop].name;
+    if(b.phase==='grow'){
+      if(mature(f,b))return {what:crop,state:'ripe',ready:true,crop:b.crop};
+      // The clock starts with the player's first touch, like the yard's.
+      const until=f.begun?ripeAt(f,b):null;
+      if(until)return {what:crop,state:clock(until-f.now),until,crop:b.crop};
+      return {what:crop,state:'growing',crop:b.crop};
+    }
+    if(b.phase==='till')return {what:'Empty',state:'till',empty:true};
+    if(b.phase==='furrow')return {what:'Tilled',state:'furrows'};
+    if(!b.crop)return {what:'Furrows ready',state:'sow'};
+    return {what:crop,state:'sow',crop:b.crop};
+  }
+  const bedText=s=>s?s.what+' · '+s.state:'';
+
+  // The bottom line of a bed speaks about the tool in hand and nothing else.
+  // `action` is the table of tool cues owned by the interface.
+  function work(f,i,tool,action){
+    const b=f.beds[i];
+    if(!b||!action[tool])return null;
+    const name=b.crop&&CROPS[b.crop].name;
+    if(tool==='rest'&&b.phase==='grow'){
+      const until=ripeAt(f,b);
+      return {text:name+' '+are(name)+' growing',until,resting:true};
+    }
+    if(tool==='harvest'){
+      const how=CROPS[b.crop].how;
+      // Anna's first bed keeps the plain gesture cue under the pointing hand.
+      const fresh=!sum(b.picked)&&(f.stats.harvest||f.stats.orders);
+      if(!fresh)return {text:how};
+      const ripe=name+' '+are(name)+' ripe';
+      return {text:ripe+' · '+how,ripe,how};
+    }
+    if(tool==='furrow'&&b.rows){
+      const left=!b.rows.slice(0,CFG.GROOVE).includes(0),right=!b.rows.slice(CFG.GROOVE).includes(0);
+      if(left||right)return {text:left?'Steer right · draw the second row':'Steer left · draw the second row'};
+    }
+    if(tool==='sow'&&!b.crop)return {text:'Choose seeds'};
+    return {text:action[tool][1]};
+  }
+  // After the last job on a bed, offer the nearest bed that has something to do.
+  function nextWork(f,i){
+    const open=k=>f.beds[k]&&!hiredAt(f,k)&&f.worker?.i!==k;
+    const n=f.beds.length;
+    for(const want of [k=>mature(f,f.beds[k])>0,k=>!['rest','worker'].includes(fieldTools(f,k)[0])])
+      for(let d=1;d<n;d++){
+        const k=(i+d)%n;
+        if(open(k)&&want(k))return k;
+      }
+    return -1;
+  }
+
+  // What a level opens. The single place that says why each thing matters.
+  // `why` falls back to the catalogue line of the building or the seed price.
+  const NEWS={
+    2:[['lot','wash',()=>'Washed roots sell for more: '+CFG.WASH+' carrots → '+washPay()+' coins'],
+       ['lot','mill',()=>'Grind wheat into flour for Lida'],['bed']],
+    3:[['seed','potato'],['seed','corn'],['seed','beet']],
+    4:[['lot','oven'],['place','woodland','Sawmill',()=>'Collect logs and saw boards for building'],['lot','kitchen']],
+    5:[['helper'],['seed','oats'],['lot','basket']],
+    6:[['lot','tree'],['lot','well'],['lot','sugarMould']],
+    7:[['place','fields','West gardens',()=>'Room for more beds'],['lot','press'],['lot','plumTree']],
+    8:[['place','meadow','Meadow',()=>'Wool, milk & eggs'],['lot','sheep'],['lot','stall']],
+    9:[['queue'],['place','pier','Pier',()=>'Send goods and trade for supplies'],['lot','loom']],
+    10:[['place','woodland','Woodland workshops',()=>'Make tools and furniture'],['lot','pantryRack'],['lot','barn']],
+    11:[['place','quarry','Stone bend',()=>'Clay → Bricks & pottery'],['helper'],['bed']],
+    12:[['lot','power'],['queue'],['bed']],
+    13:[['helper'],['bed']],
+    14:[['place','apiary','Apiary',()=>'Flowers → Honey & candles'],['lot','hive'],['lot','honeyOven']],
+    15:[['lot','candles'],['queue']],
+    16:[['place','springs','Warm springs',()=>'Grow lemons and lavender'],['helper']]
+  };
+  const ordinal=['First','Second','Third','Fourth','Fifth'];
+  function item(level,[kind,id,name,why]){
+    if(kind==='lot'){
+      const q=BUILDINGS[id];
+      return {kind,id,icon:q.icon,name:q.name,why:(name||(()=>q.why||q.desc))(),level:q.level,cmd:'plot:'+id,price:q.price};
+    }
+    if(kind==='seed'){
+      const c=CROPS[id];
+      return {kind,id,icon:id,name:c.name,why:'New seeds · sell for '+c.price+' coins each',level:ESTATE.packets[id],cmd:'sowNew'};
+    }
+    if(kind==='place')return {kind,id,icon:'map',name,why:why(),level:id==='woodland'&&level===ESTATE.woodsLevel?level:DISTRICTS[id],cmd:'site:'+id};
+    if(kind==='helper'){
+      const n=ESTATE.benches.indexOf(level);
+      return {kind,id:'helper',icon:'helper',name:ordinal[n]+' helper',level:ESTATE.benches[n],cmd:'recruit',price:ESTATE.hires[n],
+        why:'Hire for '+ESTATE.hires[n]+' coins · works a bed or a bench while you do something else'};
+    }
+    if(kind==='queue'){
+      const q=ESTATE.queues.find(([at])=>at===level);
+      return {kind,id:'queue',icon:'helper',name:q?.[1]+' jobs per station',level:q?.[0],cmd:'helpers',
+        why:'A helper takes '+q?.[1]+' jobs in a row at one place'};
+    }
+    const land=ESTATE.extraBeds.find(b=>b.level===level);
+    return {kind:'bed',id:'land',icon:'shovel',name:'New bed',level:land?.level,cmd:'plot:land',price:land?.price,
+      why:'Grow another crop at the same time'};
+  }
+  function news(level){
+    return (NEWS[level]||[]).slice(0,3).map(entry=>item(level,entry));
+  }
+  function levelCard(level){
+    const items=news(level);
+    return {level,title:'Level '+level,chapter:chapterName(level),items,target:items[0]?.cmd||''};
+  }
+  // "Your path": where stars come from and the three nearest levels.
+  function path(f){
+    const r=reputation(f),s=ESTATE.stars;
+    const cards=Object.values(ESTATE.orders.roles).map(role=>role.stars);
+    const earn=[['Orders','+'+Math.min(...cards)+' to +'+Math.max(...cards)],['First of each product','+'+s.first],
+      ['Bed harvested','+'+s.cycle],['New building or bed','+'+s.land]];
+    const ahead=[];
+    for(let level=r.level+1;level<=ESTATE.levels.length&&ahead.length<3;level++)
+      ahead.push({level,need:Math.max(0,ESTATE.levels[level-1]-r.marks),chapter:chapterName(level),items:news(level)});
+    return {level:r.level,marks:r.marks,base:r.base,next:r.next,earn,ahead};
+  }
+
+  // Playtest 18. What a card on the order board is, why it pays what it
+  // pays and what stands between the farm and the delivery.
+  const ROLES={plain:'Plain',craft:'Product',special:'Special',set:'Set'};
+  function card(f,q){
+    if(!q||!ROLES[q.role])return null;
+    const bonus=Math.round((q.rate-1)*100),over='+'+bonus+'% over market';
+    const station=q.lot?BUILDINGS[q.lot]:null,single=Object.keys(q.need).length===1;
+    const why=q.role==='plain'?'No processing needed':q.role==='craft'?'One step in a workshop':
+      // A one-step product on the special card is the first of its station, built or not.
+      q.role==='set'?'Two products at once':station||q.depth<2?'First product of a new workshop':
+      single&&q.depth>=2?'Chain of '+q.depth+' steps':'The longest job on the farm';
+    // A bare plot is shown, never bought from here. A later level is only named.
+    const gate=q.locked?{kind:'level',lot:q.lot,level:q.locked,cmd:'',
+        text:(station?station.name+' opens':'Opens')+' at Level '+q.locked}:
+      station?{kind:'build',lot:q.lot,cmd:'showLot:'+q.lot,text:'Needs: '+station.name,label:'Show '+station.name}:null;
+    return {key:q.role,role:ROLES[q.role],star:q.role==='special',why,over,bonus,stars:q.stars,gate};
+  }
+  // The board in the order of its roles: one line for a level card or a test.
+  function board(f){
+    return list(openOrders(f),slot=>order(f,slot)).map(q=>({q,...(card(f,q)||{key:q.role})}));
+  }
+
+  // Pantry tabs. "In stock" is always there. The others appear with the
+  // first non-zero value and stay. `seen` is the farm's own intro record.
+  const BINS=['free','growing','working','packed'];
+  function binTotals(bins){
+    const totals={free:0,growing:0,working:0,packed:0};
+    for(const b of Object.values(bins))for(const k of BINS)totals[k]+=b[k]||0;
+    return totals;
+  }
+  function binTabs(totals,seen={}){
+    return BINS.filter(k=>k==='free'||totals[k]>0||!!seen['bin.'+k]);
+  }
+  function noteBins(f,totals=binTotals(pantry(f))){
+    if(!f.town)return false;
+    let changed=false;
+    for(const k of BINS)if(k!=='free'&&totals[k]>0&&!f.town.intro['bin.'+k]){f.town.intro['bin.'+k]=true;changed=true;}
+    return changed;
+  }
+
+  // The basket beside a bed holds what this bed gave and the pantry still has.
+  // The model and the number are both made from this one value.
+  function basket(f,site){
+    const b=f.beds[site];
+    if(!b)return {crop:null,n:0};
+    // A bed cleared a moment ago still has its whole harvest in the basket.
+    const cleared=b.phase==='till'&&b.last?.crop&&!sum(b.soil);
+    if(cleared)return {crop:b.last.crop,n:Math.min(f.stock[b.last.crop],ROOTS.length)};
+    if(b.phase!=='grow'||!b.crop)return {crop:null,n:0};
+    return {crop:b.crop,n:Math.min(f.stock[b.crop],sum(b.picked))};
+  }
+
+  // One recommended way to get a missing material, in words.
+  const units={brick:['brick','bricks'],plank:['board','boards'],clasp:['bracket','brackets'],log:['log','logs'],
+    bread:['loaf','loaves'],coin:['coin','coins']};
+  const count=(n,id)=>n+' '+(units[id]?units[id][n===1?0:1]:CATALOG[id].name.toLowerCase());
+  function bestWay(ways){
+    return ways.find(w=>w.ready&&w.left>=0)||ways.find(w=>w.ready)||ways[0]||null;
+  }
+  function wayText(w){
+    if(w.kind==='getMaterial')return 'Buy '+count(w.qty,w.id)+' for '+w.price;
+    if(w.kind==='tradeMaterial')return 'Trade '+count(w.give,w.payment)+' for '+count(w.qty,w.id)+' at Theo’s cart';
+    return 'Trade '+count(w.give,w.payment)+' and pay '+w.price+' for '+count(w.qty,w.id);
+  }
+  function afterText(w){
+    if(w.after<0)return 'Need '+count(-w.after,w.payment)+' more';
+    if(w.left<0)return count(-w.left,'coin')+' short to build';
+    return 'After building you keep '+count(w.left,'coin')+(w.payment&&w.give?' and '+count(w.after,w.payment):'');
+  }
+  // Without a saved choice the phone decides. A saved choice always wins.
+  function language(saved,system){
+    if(saved==='ru'||saved==='en')return saved;
+    return /^ru\b/i.test(system||'')?'ru':'en';
+  }
+  return {clock,goal,bed,bedText,work,nextWork,news,levelCard,path,card,board,ROLES,binTotals,binTabs,noteBins,basket,bestWay,wayText,afterText,
+    washPay,washWhy,language,NEWS};
+})();
+
+</script>
+<script>
+'use strict';
 // A single read-only choice for the note, the highlighted button and the hand.
 // An errand, a pin, an ongoing stroke and a manually selected crop always win.
 const FarmSteps=(()=>{
@@ -110385,9 +111064,11 @@ const FarmSteps=(()=>{
     const carrot=ripe(f,'carrot'),wheat=ripe(f,'wheat');
     const missing=Math.max(0,CFG.WASH-carrots),price=BUILDINGS.mill.price;
     const market=!tub&&f.coins<BUILDINGS.wash.price;
-    const collect=()=>({cmd:visit(site,carrot),item:'carrot',
-      label:'Pick '+Math.min(mature(f,f.beds[carrot]),market?Infinity:missing)+' carrots',
-      sub:market?'For the mill':'For the wash tub',target:carrot,work:'harvest'});
+    const collect=()=>{
+      const n=Math.min(mature(f,f.beds[carrot]),market?Infinity:missing);
+      return {cmd:visit(site,carrot),item:'carrot',label:'Pick '+n+(n===1?' carrot':' carrots'),
+        sub:market?'For the mill':'For the wash tub',target:carrot,work:'harvest'};
+    };
     if(f.wash)return {item:'wash',label:'Finish washing',cmd:visit(site,'wash'),work:'scrub',target:'wash'};
     if(!mill&&f.coins<price){
       if(carrot>=0&&(market||missing&&(!tub||!f.stats.wash)))return collect();
@@ -110417,16 +111098,22 @@ const FarmSteps=(()=>{
   // committed until it is actually picked. Do not promise future customers.
   function second(f,site){
     if(!automatic(f)||f.stats.orders<2||reputation(f).level!==3||readyOrders(f).length)return null;
-    const orders=list(openOrders(f),k=>order(f,k));
+    // Playtest 18: the cards of the board that can be worked on today. One
+    // shown ahead of its level, or waiting for a station, asks for nothing yet.
+    const orders=list(openOrders(f),k=>order(f,k)).filter(q=>q&&!q.locked&&!q.lot);
     const byCrop=id=>orders.find(q=>q.need[id]&&q.need[id]>f.stock[id]);
+    const asked=[];
+    for(const q of orders)for(const id of Object.keys(q.need))if(own(CROPS,id)&&!asked.includes(id))asked.push(id);
+    // Flour on a card is wheat in the field first.
+    const perFlour=CATALOG.flour.inputs.wheat;
+    const grain=orders.find(q=>q.need.flour>f.stock.flour&&f.stock.wheat<perFlour*(q.need.flour-f.stock.flour))||null;
     const growing=id=>find(f,b=>b.crop===id);
     const freePlot=spare(f);
-    const busy=['potato','corn','beet','wheat'].find(id=>growing(id)>=0&&f.beds[growing(id)].phase==='grow');
-    const potato=growing('potato'),corn=growing('corn');
-    for(const id of ['potato','corn','wheat']){
+    const busy=Object.keys(CROPS).find(id=>growing(id)>=0&&f.beds[growing(id)].phase==='grow');
+    for(const id of [...asked.filter(id=>id!=='wheat'),'wheat']){
       const i=ripe(f,id);
-      if(i>=0&&(byCrop(id)||id==='wheat'&&(f.stats.orders===2||potato>=0&&corn<0)))
-        return {item:id,target:i,cmd:visit(site,i),work:'harvest',label:id==='wheat'?'Cut wheat':'Harvest',order:byCrop(id)};
+      if(i>=0&&(byCrop(id)||id==='wheat'&&(f.stats.orders===2||grain)))
+        return {item:id,target:i,cmd:visit(site,i),work:'harvest',label:id==='wheat'?'Cut wheat':'Harvest',order:byCrop(id)||(id==='wheat'?grain:null)||undefined};
     }
     // Water the active planting before suggesting a trip. Hill and weed
     // are optional. Both affect the harvest displayed on the bed itself.
@@ -110437,7 +111124,7 @@ const FarmSteps=(()=>{
       return {item:current.crop,target:site,cmd:'guideTool:water',work:'water',label:'Water',order:byCrop(current.crop)};
     const sow=(id,i,q)=>({item:id,target:i,cmd:visit(site,i),order:q,plant:true,cost:CROPS[id].seed,
       label:CROPS[id].name,work:fieldTools(f,i)[0],along:busy,at:busy&&growing(busy)});
-    for(const id of ['potato','corn']){
+    for(const id of asked){
       const q=byCrop(id);
       if(!q||!seedAvailable(f,id)||f.coins<CROPS[id].seed)continue;
       const index=growing(id);
@@ -110447,10 +111134,17 @@ const FarmSteps=(()=>{
       }
       if(freePlot>=0)return sow(id,freePlot,q);
     }
-    // A second grain harvest prepares the brick trade. It fits in the
-    // potato plot after Matt, so buying a third bed stays optional.
-    if(corn>=0&&potato<0&&!byCrop('potato')&&growing('wheat')<0&&freePlot>=0&&
-        f.stock.wheat+f.stock.flour<12)return sow('wheat',freePlot,null);
+    // Grain for the flour card, or a second harvest that prepares the brick
+    // trade. It fits in a plot the cards have left, so a third bed stays optional.
+    if(growing('wheat')<0&&freePlot>=0&&f.coins>=CROPS.wheat.seed&&
+        (grain||f.stock.wheat+f.stock.flour<12&&asked.every(id=>!byCrop(id)||growing(id)>=0)))
+      return sow('wheat',freePlot,grain);
+    // With the beds busy, the grain in the pantry becomes flour for its card,
+    // once there is enough of it to finish the card in one visit to the mill.
+    const meal=orders.find(q=>q.need.flour>f.stock.flour);
+    if(meal&&!grain&&installed(f,'mill')&&!hiredAt(f,'mill')&&!f.wash)
+      return {cmd:visit(site,'mill'),item:'flour',order:meal,work:'grind',target:'mill',
+        label:'Mill '+(meal.need.flour-f.stock.flour)+' flour'};
     // Both plots can be occupied. Show care only where the tool is
     // actually available. A clock on its own has no active hand or arrow.
     const crops=f.beds.map((b,i)=>b?.phase==='grow'&&free(f,i)&&!mature(f,b)?i:-1)
@@ -110485,7 +111179,7 @@ const FarmSteps=(()=>{
       label:['take','baked'].includes(f.bakery.stage)?'Ready':f.bakery.stage==='baking'?'Baking':'Continue',
       until:f.bakery.stage==='baking'?f.bakery.until:null};
     if(last==='mill'&&installed(f,'mill')&&f.stock.wheat&&free(f,'mill'))
-      return {site:'mill',item:'wheat',label:'Millstones'};
+      return {site:'mill',item:'wheat',label:'Mill'};
     if(typeof last==='number')return field(last);
     if(!automatic(f))return null;
     if(f.wash)return {site:'wash',item:f.wash.id,label:'Finish washing'};
@@ -110510,7 +111204,7 @@ const FarmSteps=(()=>{
     return -1;
   }
   function shortfall(f,q,other){
-    if((other.project??other.slot)===(q.project??q.slot))return [];
+    if(other.slot===q.slot)return [];
     return Object.entries(other.need).map(([id,n])=>[id,n+(q.need[id]||0)-f.stock[id]]).filter(([,n])=>n>0);
   }
   function conflict(f,q,all=readyOrders(f)){
@@ -110555,7 +111249,7 @@ const FarmSteps=(()=>{
 // Labels and prices are made from the same inventory and tickets as the solver.
 const Homestead=(()=>{
   const sheets={tradeQuote:'Theo’s cart',cart:'Theo’s cart',shop:'Build',plot:'Build',helpers:'Farm helpers',delegate:'Give a job',sources:'Find supplies',
-    cellar:'Cool cellar',batchFields:'Garden tools',reputation:'Farm level',territory:'Explore the valley',
+    cellar:'Cool cellar',batchFields:'Garden tools',reputation:'Your path',levelUp:'New level',territory:'Explore the valley',
     fields:'West gardens',cancelWork:'Take over?',newSupplies:'Buy supplies?',timetable:'My farm'};
   const time=ms=>{
     const secs=Math.max(0,Math.ceil(ms/1000)),minutes=Math.floor(secs/60);
@@ -110594,7 +111288,7 @@ const Homestead=(()=>{
     const button=(cmd,title,cls='soft',ok=true)=>btn(cmd,title,cls,off(ok));
     const keyline=(cmd,head,body,aside='',cls='')=>btn(cmd,head+'<span class="copy">'+body+'</span>'+aside,'homeline '+cls);
     const title=k=>place(k,names);
-    const ask=(id,n,what='Find')=>btn('find:'+id+':'+n,magnify+what,'source-link','aria-label="Find '+CATALOG[id].name+'"');
+    const ask=(id,n,what='Where to get it')=>btn('find:'+id+':'+n,magnify+what,'source-link','aria-label="Where to get '+CATALOG[id].name+'"');
     const costs=(f,cost)=>Object.entries(cost||{}).map(([id,n])=>row(art(id,34),
       line(CATALOG[id].name,Math.min(f.stock[id]||0,n)+' of '+n+' in pantry'),
       (f.stock[id]||0)<n?ask(id,n):tick,'quiet')).join('');
@@ -110643,42 +111337,42 @@ const Homestead=(()=>{
         const content=art(id,35)+'<strong>'+CATALOG[id].name+'</strong>'+
           '<b class="supply-count">'+Math.min(have,n)+' / '+n+'</b>';
         if(done)return '<div class="supply-item stocked">'+content+tick+'</div>';
-        const ways=projectOptions(f,q,id,n);
         return '<details name="build-material" class="supply-path" data-item="'+id+'"'+(id===need?' open':'')+'>'+
           '<summary class="supply-item">'+content+arrow+'</summary>'+
-          '<div class="supply-ways">'+ways+btn('find:'+id+':'+n,magnify+'All sources','supply-other')+'</div></details>';
+          '<div class="supply-ways">'+projectOptions(f,q,id,n)+'</div></details>';
       }).join('');
       const left=f.coins-q.price;
       return '<div class="supply-cost">'+art('coin',28)+'<span>'+line('Build cost','You have '+f.coins)+'</span>'+coins(q.price)+'</div>'+
-        (need?'':'<div class="bill-left'+(left<0?' caution':'')+'">'+
-          (left<0?(-left)+' short to build':'After build '+coins(left))+'</div>')+
+        (need?'':'<div class="bill-left'+(left<0?' caution':'')+'">'+FarmClarity.afterText({left,after:0})+'</div>')+
         '<div class="supply-list">'+rows+'</div>';
     }
+    // Playtest 17: one recommended way, spelled out, with what is left after
+    // the whole build. Every other way waits behind "All ways".
     function projectOptions(f,q,id,n){
       const ways=FarmSteps.materials(f,q.id,id);
       const missing=n-f.stock[id],logs=Math.ceil(missing/woodOutput(id));
-      let rows='';
+      const way=(w,lead)=>{
+        const {after,left,payment,give,ready}=w;
+        const cmd=after<0?'find:'+payment+':'+give:!ready?'orders':w.cmd;
+        const label=after<0?'Where to get it':!ready?'Orders':give?'Swap':'Buy';
+        const note=lead?'':'<small>'+FarmClarity.afterText(w)+'</small>';
+        return '<div class="material-way'+(left<0||after<0?' caution':'')+(lead?' lead':'')+'" data-left="'+left+'">'+
+          '<div><strong>'+FarmClarity.wayText(w)+'</strong>'+note+'</div>'+
+          btn(cmd,label,lead&&ready&&left>=0?'buy':'soft',ready?'data-quote="'+w.key+'"':'')+'</div>'+
+          (lead?'<div class="bill-left way-total'+(left<0||after<0?' caution':'')+'">'+FarmClarity.afterText(w)+'</div>':'');
+      };
+      let first='',best=null;
       if(id==='plank'&&discoverable(f,'plank')&&installed(f,AT_SITE.sawmill)){
         const take=logs>f.stock.log;
-        rows=keyline(take?'openWood:log':'openWood:plank',art('log',36),
+        first=keyline(take?'openWood:log':'openWood:plank',art('log',36),
           line(take?'Gather a log':'Saw boards',take?'Forest edge · free':'Ready at the sawmill'),arrow,'source-choice can-trade');
+      }else{
+        best=FarmClarity.bestWay(ways);
+        if(best)first=way(best,true);
       }
-      const preferred=rows?'':ways.find(w=>w.ready&&w.left>=0)?.cmd;
-      for(const w of ways){
-        const {after,left,price,payment,give,qty,ready}=w;
-        const action=w.give?'Swap':'Buy';
-        const priceTag=(give?art(payment,22)+give:'')+(price?(give?' + ':'')+coins(price):'');
-        const text='<strong>'+priceTag+icon('next',16)+art(id,23)+qty+'</strong>';
-        const remaining=payment&&after>=0?art(payment,18)+after:'';
-        const short=after<0?'Need '+(-after)+' '+jobName(payment).toLowerCase():
-          left<0?(-left)+' short to build':'<span>After build</span>'+coins(left);
-        const description='<small>'+short+(remaining?' · '+remaining:'')+'</small>';
-        const cmd=after<0?'find:'+payment+':'+give:!ready?'orders':w.cmd;
-        const label=after<0?'Find':!ready?'Orders':action;
-        rows+='<div class="material-way'+(left<0?' caution':'')+'" data-left="'+left+'">'+
-          '<div>'+text+description+'</div>'+btn(cmd,label,cmd===preferred?'buy':'soft',ready?'data-quote="'+w.key+'"':'')+'</div>';
-      }
-      return rows;
+      const rest=ways.filter(w=>w!==best).map(w=>way(w,false)).join('');
+      return first+'<details class="more-ways"><summary class="supply-other">'+magnify+'All ways</summary>'+rest+
+        btn('find:'+id+':'+n,magnify+'Where to get '+CATALOG[id].name.toLowerCase(),'supply-other')+'</details>';
     }
     function mixed(f,{id,n,project}){
       const quote=mixedOffer(f,project,id,n),q=lot(f,project);
@@ -110730,7 +111424,7 @@ const Homestead=(()=>{
         options&&need?'<span class="build-wait">'+icon('lock',18)+'Build '+coins(q.price)+'</span>':
         need?button('find:'+need[0]+':'+need[1],magnify+' Find '+CATALOG[need[0]].name,'buy'):
         poor?button('orders','Earn '+coins(q.price-f.coins),'buy'):button('construct:'+key,verb+coins(q.price),'buy');
-      const recipe={wash:['carrot',6,'coin',31],mill:['wheat',1,'flour',1],oven:['flour',3,'bread',1],
+      const recipe={wash:['carrot',CFG.WASH,'coin',FarmClarity.washPay()],mill:['wheat',1,'flour',1],oven:['flour',3,'bread',1],
         kitchen:['beet',3,'sugar',1],power:['wheat',1,'flour',1]}[key];
       const result=recipe?'<div class="exchange">'+amount(recipe[0],recipe[1])+icon('next',25)+
         (recipe[2]==='coin'?coins(recipe[3]):amount(recipe[2],recipe[3]))+'</div>':'';
@@ -110755,7 +111449,7 @@ const Homestead=(()=>{
         return '<section class="barter-row">'+
           '<div class="exchange">'+amount(give,n)+icon('next',25)+amount(id,deal.qty)+'</div>'+
           '<div class="trade-action"><span>'+jobName(give)+' · '+f.stock[give]+' / '+n+'</span>'+
-          (ok?button('barter:'+id,'Trade','buy'):button('find:'+give+':'+n,magnify+' Find','soft'))+'</div></section>';
+          (ok?button('barter:'+id,'Trade','buy'):button('find:'+give+':'+n,magnify+' Where to get it','soft'))+'</div></section>';
       }).join('');
       const glass=discoverable(f,'glass')&&installed(f,'oven')&&f.glass.stage==='offer';
       return [offers+(glass?keyline('site:gate',art('glass'),line('Mint frame','One pane for two loaves'),arrow):''),
@@ -110823,18 +111517,29 @@ const Homestead=(()=>{
       };
       return [keyline('reputation',paint('lock',38),line(label+' · Level '+levels,routes[key]||chapterName(levels)),arrow,'place-peek'),''];
     }
+    // "Your path": the level, where stars come from and what the next three
+    // levels open. Read from the same tables as the level card.
+    const thing=x=>(x.kind==='lot'||x.kind==='bed'?projectArt({id:x.id,icon:x.icon},30):x.kind==='seed'?art(x.id,30):paint(x.icon,30));
     function rank(f,key){
-      const r=reputation(f),lvl=key&&siteLevel(key);
-      const examples=['carrot','can','potato','bread','hand','apple','plum','sheep','ferry','log','jug','gears','hand','honey','candle','lemon'];
+      const r=reputation(f),lvl=key&&siteLevel(key),p=FarmClarity.path(f);
       const focus=lvl&&r.level<lvl?'<div class="locked-place">'+paint('lock',43)+'<div>'+line(CountryMap.short[key]||title(key),'Opens at level '+lvl)+'</div></div>':'';
-      const route=ESTATE.levels.map((at,i)=>{
-        if(i+1<r.level)return '';
-        const known=i+1===r.level,first=i===r.level;
-        return '<div class="level-stop '+(known?'passed':first?'target':'')+'">'+newLevel(i+1,19)+art(examples[i],34)+
-          '<strong>'+chapterName(i+1)+'</strong>'+(known?tick:paint('lock',19))+'</div>';
-      }).join('');
-      return [focus+stat(f)+'<div class="earns"><span>'+paint('star',21)+'Orders</span><span>First goods</span><span>Building</span><span>Harvests</span></div>'+route,
+      const earn='<h3>How to earn stars</h3><div class="earn-list">'+p.earn.map(([what,n])=>
+        '<div class="earn-row"><span>'+what+'</span><b>'+paint('star',19)+n+'</b></div>').join('')+'</div>';
+      const ahead=p.ahead.map((a,j)=>'<section class="level-next'+(j?'':' target')+'"><div class="level-top">'+newLevel(a.level,21)+
+        '<strong>'+a.chapter+'</strong><b class="stars-left">'+paint('star',17)+a.need+' to go</b></div>'+
+        '<div class="level-opens">'+a.items.map(x=>'<span class="open-item">'+thing(x)+x.name+'</span>').join('')+'</div></section>').join('');
+      const later=ESTATE.levels.map((at,i)=>i+1<=r.level+3?'':'<div class="level-stop">'+newLevel(i+1,19)+
+        '<strong>'+chapterName(i+1)+'</strong>'+paint('lock',19)+'</div>').join('');
+      return [focus+stat(f)+earn+(ahead?'<h3>Next levels</h3>'+ahead:'<p>Top level reached.</p>')+(later?'<h3>Later</h3>'+later:''),
         button('orders','Earn stars','buy')];
+    }
+    // Playtest 17: a new level stays on screen until the player answers.
+    function levelCard(f,level){
+      const c=FarmClarity.levelCard(+level);
+      if(!c.items.length)return null;
+      const rows=c.items.map(x=>'<div class="new-thing">'+thing(x)+'<div>'+line(x.name,x.why)+'</div></div>').join('');
+      const head='<div class="proposal level-head"><span class="rank-medal">'+paint('star',58)+'<b>'+c.level+'</b></span><div>'+line(c.title,c.chapter)+'</div></div>';
+      return ['<div class="new-things">'+rows+'</div>',button('close','Later')+button('showNew:'+c.level,'Show me','buy'),head];
     }
     function helpers(f){
       const t=f.town,h=helperCost(f),free=t.helpers-t.work.length,r=reputation(f),eligible=h&&r.level>=h.level;
@@ -110912,6 +111617,7 @@ const Homestead=(()=>{
         case 'batchFields':return fieldBatch(f);
         case 'territory':return focus?territory(f,focus):rank(f);
         case 'reputation':return rank(f,focus);
+        case 'levelUp':return levelCard(f,focus);
       }
     }
     function orderRisk(f,need){
@@ -110934,26 +111640,25 @@ const Homestead=(()=>{
     }
     function orders(f,tab,waiting=[]){
       const trade=cartOpen(f),pier=districtOpen(f,'pier');
-      const list=ORDERS.slice(0,openOrders(f)).map((_,slot)=>order(f,slot)),first=firstOrder(f);
+      const list=Array.from({length:openOrders(f)},(_,slot)=>order(f,slot));
       const exchange=(trade||pier)&&tab==='trades';
       const tabs=trade||pier?'<div class="paper-tabs request-tabs">'+
-        btn('requests:orders','<span>Neighbors</span> · '+(list.length+Number(!!first)),'paper-tab'+(exchange?'':' chosen'),'aria-pressed="'+!exchange+'"')+
+        btn('requests:orders','<span>Neighbors</span> · '+list.length,'paper-tab'+(exchange?'':' chosen'),'aria-pressed="'+!exchange+'"')+
         btn('requests:trades',art('crate',25)+'Trades','paper-tab'+(exchange?' chosen':''),'aria-pressed="'+exchange+'"')+'</div>':'';
       if(exchange)return [
         (trade?keyline('cart',art('crate',44),line('Theo’s cart',canBarter(f,'plank')?'Flour for bricks · Bread for boards':'Flour for bricks'),arrow):'')+
         (pier?keyline('fares',art('ferry',43),line('Ferry trades','Goods for building materials'),arrow):''),tabs];
       // Requote every request, including the ones that shared the last
       // delivery's ingredients. A replacement joins the end of the ready queue.
-      if(first)list.unshift(first);
       const position=q=>{
-        const index=q.ready?waiting.indexOf(String(q.project??q.slot)):-1;
+        const index=q.ready?waiting.indexOf(String(q.slot)):-1;
         return index<0?waiting.length:index;
       };
+      // Among equals the most rewarding card is on top: the special one is never below the fold.
       list.sort((a,b)=>Number(b.ready)-Number(a.ready)||Number(b.slot===f.pinned)-Number(a.slot===f.pinned)||
-        position(a)-position(b));
+        position(a)-position(b)||b.stars-a.stars);
       const ready=list.filter(q=>q.ready);
       const cards=list.map(q=>{
-        if(q.project)return offerCard(f,q);
         const slot=q.slot,watch=f.pinned===slot;
         const pin=btn('pin:'+slot,icon('bookmark',20),'order-pin'+(watch?' marked':''),'aria-label="'+(watch?'Unpin':'Pin')+' order for '+q.buyer.name+'" aria-pressed="'+watch+'"');
         const costs=Object.entries(q.need);
@@ -110964,13 +111669,30 @@ const Homestead=(()=>{
             Math.min(f.stock[id],n)+'/'+n+(met?tick:magnify)+'</b></span>','request'+(met?' enough':''),
             'aria-label="'+(met?'View ':'Find ')+name+' · '+Math.min(f.stock[id],n)+' of '+n+'"');
         }).join('');
-        const go=q.ready?orderConsequences(f,q,ready)+sendOrder(f,q):'';
-        return '<section data-order="'+slot+'" class="request-slip short-order'+(watch?' watching':'')+(q.ready?' filled':'')+'">'+
+        const go=q.ready?orderConsequences(f,q,ready)+sendOrder(f,q):orderGate(f,q);
+        return '<section data-order="'+slot+'" data-role="'+q.role+'" class="request-slip short-order role-'+q.role+(watch?' watching':'')+(q.ready?' filled':'')+(q.locked?' ahead':'')+'">'+
           '<div class="client">'+face(q.buyer,43)+'<strong>'+q.buyer.name+'</strong>'+
-          '<span data-payout>'+coins(q.pay)+stars(orderStars(slot))+'</span>'+pin+'</div>'+
-          '<div class="request-items" style="--needs:'+costs.length+'">'+needs+'</div>'+go+'</section>';
+          '<span data-payout>'+coins(q.pay)+stars(q.stars)+'</span>'+(q.locked?'':pin)+'</div>'+
+          orderRole(f,q)+'<div class="request-items" style="--needs:'+costs.length+'">'+needs+'</div>'+go+'</section>';
       });
       return [cards.join(''),tabs];
+    }
+    // Playtest 18. The role of a card and why it pays more than the market.
+    function orderRole(f,q){
+      const info=FarmClarity.card(f,q);
+      if(!info)return '';
+      return '<div class="order-role" data-role="'+info.key+'"><b>'+(info.star?paint('star',15):'')+info.role+'</b>'+
+        '<span>'+info.why+'</span><em>'+info.over+'</em></div>';
+    }
+    // What stands between the farm and this card. A plot is shown, its sheet
+    // takes the coins. The special card can also be followed from here.
+    function orderGate(f,q){
+      const gate=FarmClarity.card(f,q)?.gate,later=f.town.intro['later.special'];
+      if(gate)return '<div class="order-gate '+gate.kind+'">'+(gate.lot?projectArt(BUILDINGS[gate.lot],30):paint('star',26))+
+        '<span>'+gate.text+'</span>'+(gate.cmd?btn(gate.cmd,'Show','order-show','aria-label="'+gate.label+'"'):'')+'</div>';
+      if(q.role!=='special')return '';
+      const [,step]=specialStep(f,q,'farm','');
+      return btn('focusFirst:special',(later?'Track order':step)+' '+arrow,'buy to-first');
     }
     function sendOrder(f,q){
       return btn('handIn:'+orderToken(f,q),'Deliver '+arrow,'buy deliver-order','aria-label="Deliver to '+q.buyer.name+'"');
@@ -110986,7 +111708,8 @@ const Homestead=(()=>{
         const when=ripeAt(f,b);
         return [current?'yard':'site:'+i,CROPS[id].name+(when?' · '+timeTag(f,when):' growing')];
       }
-      if(ready)text=(cutCrop(id)?'Cut ':'Pick ')+qty+' '+name;
+      // One root is "1 carrot". Grain and corn read the same in any number.
+      if(ready)text=(cutCrop(id)?'Cut ':'Pick ')+qty+' '+(qty===1&&{carrots:'carrot',potatoes:'potato',beets:'beet',onions:'onion'}[name]||name);
       else if(job==='till')text='Till for '+name;
       else if(job==='furrow')text='Make two rows';
       else if(job==='sow')text=b.crop?'Sow '+name:'Choose '+name;
@@ -111035,19 +111758,24 @@ const Homestead=(()=>{
     }
     function requestStep(f,q,site){
       if(q.ready)return ['orders','Order ready'];
+      // A card that names a station to build shows that plot first.
+      if(q.lot)return ['showLot:'+q.lot,'Build '+BUILDINGS[q.lot].name.toLowerCase()];
       const [id,n]=nextFrom(f,q.need);
       return ingredientRoute(f,site,id,n);
     }
+    // The special card walks through the whole job: the plot of its station,
+    // then the benches. Bread and juice keep their own careful steps.
     function specialStep(f,q,site,tool){
-      const bill=BUILDINGS[q.project],shop=bill.site,here=site===shop;
       if(q.ready)return ['orders','Order ready'];
-      if(!q.built){
+      if(q.lot){
         const trip=buildReminder(f,site,true);
-        if(trip?.id===q.project&&trip.action!=='orders')return [trip.action,trip.label];
+        if(trip?.id===q.lot&&trip.action!=='orders')return [trip.action,trip.label];
         const sub=fundingOrder(f,q);
         if(sub)return requestStep(f,sub,site);
-        return ['plot:'+q.project,q.project==='oven'?'Build the oven':'Build the press'];
+        return ['showLot:'+q.lot,'Build '+BUILDINGS[q.lot].name.toLowerCase()];
       }
+      const single=Object.keys(q.need).length===1,shop=CATALOG[q.id].site,here=site===shop;
+      if(!single||q.id!=='bread'&&q.id!=='juice')return requestStep(f,q,site);
       if(hiredAt(f,shop))return ['helpers','Check progress'];
       if(q.id==='bread'){
         const b=f.bakery;
@@ -111079,7 +111807,7 @@ const Homestead=(()=>{
       if(!a)return null;
       const q=a.order;
       if(q){
-        const [cmd,label]=q.project?specialStep(f,q,site,tool):requestStep(f,q,site);
+        const [cmd,label]=q.role==='special'?specialStep(f,q,site,tool):requestStep(f,q,site);
         return [cmd,q.name,label,q];
       }
       if(a.kind==='build'){
@@ -111128,7 +111856,7 @@ const Homestead=(()=>{
       }
       const target=request.need[crop],count=Math.min(f.stock[crop],target);
       const details=face(request.buyer,43)+'<span><b>'+request.buyer.name+'</b>'+
-        (request.ready?'':'<small>'+coins(request.pay)+stars(orderStars(request.slot))+'</small>')+'</span>'+
+        (request.ready?'':'<small>'+coins(request.pay)+stars(request.stars)+'</small>')+'</span>'+
         '<span class="order-count">'+art(crop,26)+'<b data-picked="'+target+'">'+count+'</b> / '+target+'</span>';
       return btn('orders',details+(request.ready?tick:arrow),'field-note invitation pick-note'+(request.ready?' met':''),
         'aria-label="'+request.buyer.name+' · '+count+' of '+target+' '+jobName(crop)+' · Orders"');
@@ -111136,8 +111864,8 @@ const Homestead=(()=>{
     function handoff({request,n,pay}){
       if(!request)return btn('site:wash','Wash '+n+' <span data-payout>'+coins(pay)+arrow+'</span>',
         'harvest-deliver','aria-label="Go to wash tub · wash '+n+' carrots for '+pay+' coins"');
-      return btn('deliver:'+request.slot,'Deliver <span data-payout>'+coins(request.pay)+stars(orderStars(request.slot))+'</span>',
-        'harvest-deliver','aria-label="Deliver to '+request.buyer.name+' · '+request.pay+' coins, '+orderStars(request.slot)+' stars"');
+      return btn('deliver:'+request.slot,'Deliver <span data-payout>'+coins(request.pay)+stars(request.stars)+'</span>',
+        'harvest-deliver','aria-label="Deliver to '+request.buyer.name+' · '+request.pay+' coins, '+request.stars+' stars"');
     }
     // A compact waypoint remains visible from the yard to the workbench.
     // The title opens the bill, while the arrow leads to its next action.
@@ -111149,7 +111877,7 @@ const Homestead=(()=>{
       return '<div class="route-note" role="group" aria-label="Next task">'+start+link+
         (canDrop?btn('dropBill',icon('close',17),'route-x','aria-label="Dismiss reminder"'):collapse())+'</div>';
     }
-    const payout=q=>coins(q.pay)+stars(q.stars??orderStars(q.slot));
+    const payout=q=>coins(q.pay)+stars(q.stars);
     const goodsLine=q=>Object.entries(q.need).map(([id,n])=>'<span class="target-item">'+art(id,23)+'×'+n+'</span>').join('');
     function readyChip(f,skip){
       if(typeof view.site==='number'&&f.stats.orders)return ''; // Already counted in the bed header.
@@ -111159,16 +111887,18 @@ const Homestead=(()=>{
         'aria-label="'+orders.length+' orders ready"');
     }
     function orderRibbon(f,q,cmd,label,show=true){
-      const ready=q.ready,special=!!q.project;
+      const ready=q.ready,special=q.role==='special',single=Object.keys(q.need).length===1;
       const direct=ready&&!projectRisk(f,q.need)&&!FarmSteps.conflict(f,q);
       const send=direct?'handIn:'+orderToken(f,q):'orders';
       const other=readyChip(f,q);
       const receipt='<span class="goal-reward" data-payout>'+payout(q)+'</span>';
       const who=btn('orders',face(q.buyer,39)+(special?'<i>★</i>':''),'order-avatar','aria-label="Orders · '+q.buyer.name+'"');
-      const budget=q.budget?(q.budget==='oven'?'Oven':'Press')+' '+f.coins+'/'+BUILDINGS[q.budget].price:'';
-      const text=ready?goodsLine(q):special?art(q.id,24)+' '+(q.id==='bread'?'Bread':'Juice')+' '+Math.min(f.stock[q.id],q.n)+'/'+q.n:budget||q.buyer.name;
+      // The name gives way on a narrow screen; the count and the reward never do.
+      const named=(name,count='')=>'<span class="goal-name">'+name+'</span>'+(count?'<span class="goal-count">'+count+'</span>':'');
+      const budget=q.budget?named(BUILDINGS[q.budget].name,f.coins+'/'+BUILDINGS[q.budget].price):'';
+      const text=ready?goodsLine(q):special&&single?art(q.id,24)+named(jobName(q.id),Math.min(f.stock[q.id],q.n)+'/'+q.n):budget||named(q.buyer.name);
       const pack=ready&&Object.keys(q.need).length>1;
-      const line='<span class="goal-line">'+(pack?q.buyer.name:text)+receipt+'</span>';
+      const line='<span class="goal-line">'+(pack?named(q.buyer.name):text)+receipt+'</span>';
       const next=pack?'<strong class="action-line bundle-line">'+text+'</strong>':'<strong class="action-line">'+(ready?'Order ready':label)+'</strong>';
       const copy='<span class="goal-copy">'+line+next+'</span>';
       const review='aria-label="Review order for '+q.buyer.name+'"';
@@ -111177,36 +111907,25 @@ const Homestead=(()=>{
         btn(send,direct?'Deliver':'Review','order-step go-deliver',direct?'aria-label="Deliver to '+q.buyer.name+'"':review):
         btn(cmd,copy+arrow,'route-step order-step','aria-label="'+label.replace(/<[^>]*>/g,'')+'"');
       const later=(special||q.budget)&&!ready&&show&&!other&&!(f.town.project||f.pinned!==null)?
-        btn('later:'+(q.project||q.budget),icon('close',17),'route-x','aria-label="Later"'):'';
+        btn('later:special',icon('close',17),'route-x','aria-label="Later"'):'';
       return '<div class="route-note order-ribbon'+(special?' special':'')+(ready?' ready':'')+'" role="group" aria-label="Next task">'+
         who+target+other+(later||(!other?collapse():''))+'</div>';
-    }
-    function offerCard(f,q){
-      if(!q)return '';
-      const [,step]=specialStep(f,q,'farm',''),later=f.town.intro['later.'+q.project]||f.town.intro['dismissed.'+q.project];
-      const title=q.id==='bread'?'First bread order':'First juice order';
-      const label=fundingOrder(f,q)?'Earn '+(BUILDINGS[q.project].price-f.coins)+' more':step;
-      const next=q.ready?sendOrder(f,q):
-        btn('focusFirst:'+q.project,(later?'Track order':label)+' '+arrow,'buy to-first');
-      const item=btn('card:'+q.id,art(q.id,40)+'<b>'+jobName(q.id)+'</b><strong>'+Math.min(q.n,f.stock[q.id])+' / '+q.n+'</strong>','special-item');
-      return '<section class="request-slip short-order special-slip" data-order="'+q.project+'"><div class="client">'+
-        face(q.buyer,41)+'<strong>'+title+'<small>'+q.buyer.name+' · +50%</small></strong><span data-payout>'+payout(q)+'</span></div>'+
-        item+orderConsequences(f,q)+next+'</section>';
     }
     // The title can open a review. Only the separate yellow button can spend.
     const collapse=()=>btn('foldAdvice',icon('close',15),'route-x','aria-label="Hide advice"');
     const tuck=()=>btn('foldAdvice',icon('close',15),'fold-step','aria-label="Hide advice"');
     const strip=(content,cls='',attrs='')=>'<div class="next-step '+cls+'" '+attrs+'>'+content+'</div>';
     const caption=(title,sub='')=>'<span class="step-copy"><strong>'+title+'</strong>'+(sub?'<small>'+sub+'</small>':'')+'</span>';
-    function booking(f,key,site){
+    // Playtest 17: advice names the thing and its price and leads to its
+    // sheet. Coins for a building are spent on that one screen only.
+    function booking(f,key){
       const q=lot(f,key),cash=f.coins-q.price;
-      const inspect=btn('plot:'+key,projectArt(q,31)+caption(q.name,coins(cash)+'<span>left</span>'),'step-main');
-      const here=typeof site==='number'&&(key==='wash'?site===0||f.beds[site]?.last?.crop==='carrot':site===1||f.beds[site]?.last?.crop==='wheat');
-      if(!here)return strip(inspect+btn('plot:'+key,'Build '+coins(q.price),'step-go')+tuck(),'at-top');
-      return strip(inspect+btn('buildHere:'+key,'Build '+coins(q.price),'step-go')+tuck(),'at-foot','data-guide="buy"');
+      const keep=cash>=0?'<span class="keep-coins">You keep'+coins(cash)+'</span>':'';
+      return strip(btn('showLot:'+key,projectArt(q,31)+caption(q.name,coins(q.price)+keep),'step-main')+
+        btn('showLot:'+key,'Show','step-go','aria-label="Show '+q.name+'"')+tuck(),'at-top booking','data-guide="buy"');
     }
     function direction(f,site,tool,d){
-      if(d.build)return booking(f,d.build,site);
+      if(d.build)return booking(f,d.build);
       if(d.wait)return strip('<div class="step-main clock-line">'+d.wait.map(r=>art(r.item,25)+timeTag(f,r.until)).join('')+
         '</div>'+tuck(),'at-top','data-guide="timer"');
       const job=view.construction.current(f,d.target);
@@ -111242,7 +111961,7 @@ const Homestead=(()=>{
       }else if(d.short)sub=d.short+' short for mill';
       else if(d.pay)sub=coins(d.pay);
       else if(d.order)sub=d.order.buyer.name;
-      if(here&&d.work==='grind'&&tool==='grind')return orderRibbon(f,order(f,0),cmd,label);
+      if(here&&d.work==='grind'&&tool==='grind')return orderRibbon(f,d.order||order(f,0),cmd,label);
       const cls=d.sale&&typeof site==='number'?'at-foot':'at-top';
       const loc=here?'local':d.work?'other':d.sale?'sale':'';
       return strip(btn(cmd,graphic+caption(label,sub)+(here?'':arrow),'step-main route-step')+tuck(),cls,'data-guide="'+loc+'"');
@@ -111275,82 +111994,127 @@ const Homestead=(()=>{
       return strip(btn('orders',icon('order',21)+'Orders'+(count?' · '+count:''),'step-main')+
         btn('foldAdvice',icon('go',16),'fold-step','aria-label="Show advice"'),'at-top folded-step');
     }
+    // Playtest 17. advice() returns the card and whether it belongs to the
+    // work in hand. On a bed or at a bench only that kind stays in view: the
+    // order this crop feeds, a way back to a bill, the next bed. Anything
+    // else (a purchase, somebody else's ready order, a building reminder)
+    // waits behind one small button and opens over the work on request.
+    const acts=cmd=>/^(showGesture|guideTool:|pointAt:|boardsFor:)/.test(cmd||'');
+    const makes=(f,site,id)=>typeof site==='number'?[f.beds[site]?.crop,f.beds[site]?.last?.crop].includes(id):CATALOG[id]?.site===site;
+    const feeds=(f,site,q)=>!!q&&Object.keys(q.need).some(id=>makes(f,site,id));
     function stepLine(f,site,tool,prefs){
       if(!f.town||f.unlockAll)return null;
       const bed=typeof site==='number',now=f.beds[site];
       if(bed&&tool==='till'&&!sum(now.soil)){
         const next=chain(f,site);
-        if(next)return next;
+        if(next)return [next,true];
       }
       const userGoal=f.pinned!==null||f.town.project;
       const ready=readyOrders(f),first=ready[0];
-      if(site==='mill'&&f.stats.orders===1&&first?.need.flour===6)return quickOrder(f,first,ready,true);
+      if(site==='mill'&&f.stats.orders===1&&first?.need.flour===6)return [quickOrder(f,first,ready,true),true];
       if(bed&&first&&f.stats.orders>=2){
         // Keep a live crop and its counter in focus until the bed is
         // clear. Orders remains immediately accessible from the header.
-        if(tool==='harvest')return userGoal?null:'';
-        if(tool==='till'&&now.last&&!sum(now.soil))return quickOrder(f,first,ready,true);
-        if(userGoal||FarmSteps.conflict(f,first,ready))return quickOrder(f,first,ready,false);
+        if(tool==='harvest')return userGoal?null:['',true];
+        // On a bed just cleared, the order this crop feeds comes first and stays in view.
+        if(tool==='till'&&now.last&&!sum(now.soil)){
+          const own=ready.find(q=>feeds(f,site,q))||first;
+          return [quickOrder(f,own,ready,true),feeds(f,site,own)];
+        }
+        if(userGoal||FarmSteps.conflict(f,first,ready))return [quickOrder(f,first,ready,false),feeds(f,site,first)];
       }
-      if(first&&!userGoal&&FarmSteps.conflict(f,first,ready))return quickOrder(f,first,ready,false);
+      if(first&&!userGoal&&FarmSteps.conflict(f,first,ready))return [quickOrder(f,first,ready,false),feeds(f,site,first)];
       if(!prefs.hints||userGoal)return null;
       const d=FarmSteps.start(f,site)||FarmSteps.second(f,site);
-      if(d)return direction(f,site,tool,d);
+      // Selling what this very bed has just given is still the work in hand.
+      if(d)return [direction(f,site,tool,d),!d.build&&!d.wait&&(d.target===site||!!d.sale&&makes(f,site,d.item))];
       return null;
     }
-    function status(f,site,tool,prefs){
+    function advice(f,site,tool,prefs){
       const t=f.town,pin=f.pinned,goal=picking(f,site,tool,prefs.hints),offer=firstOrder(f);
       const extra=(html,skip=null)=>html.replace(/<\/div>$/,()=>readyChip(f,skip)+'</div>');
       const destination=view.pages?.destination(f);
       if(destination){
         const bill=destination==='orders'?null:lot(f,destination);
-        return strip(btn('returnTask',icon('back',19)+(bill?projectArt(bill,29)+bill.name:
+        return [strip(btn('returnTask',icon('back',19)+(bill?projectArt(bill,29)+bill.name:
             icon('order',22)+'Back to order'),'step-main')+
-          btn('leaveTask',icon('close',16),'fold-step','aria-label="Close"'),'at-top return-task');
+          btn('leaveTask',icon('close',16),'fold-step','aria-label="Close"'),'at-top return-task'),true];
       }
-      if(t.intro.quietAdvice)return folded(f,site);
+      if(t.intro.quietAdvice)return [folded(f,site),true];
       const resume=view.resume&&FarmSteps.resume(f,view.resume.site);
       if(resume){
         const {item,site:dest,until,label}=resume;
-        return strip(btn('resumeWork',art(item,30)+caption(title(dest),until?timeTag(f,until):label)+arrow,'step-main')+
-          btn('skipReturn',icon('close',17),'fold-step','aria-label="Later"'),'at-top return-task','data-guide="resume"');
+        return [strip(btn('resumeWork',art(item,30)+caption(title(dest),until?timeTag(f,until):label)+arrow,'step-main')+
+          btn('skipReturn',icon('close',17),'fold-step','aria-label="Later"'),'at-top return-task','data-guide="resume"'),dest===site];
       }
       if(prefs.hints&&coaching(f)&&typeof site==='number'&&!crewConflict(f,site)){
-        return '<div class="route-note helper-intro" role="group">'+
+        return ['<div class="route-note helper-intro" role="group">'+
           btn('delegate:'+site,paint('helper',35)+'<span>'+line('First assignment · '+time(ESTATE.lessonMs),'Tap Helper on this bed')+'</span>','route-step')+
-          btn('skipCoach',icon('close',17),'route-x','aria-label="Later"')+'</div>';
+          btn('skipCoach',icon('close',17),'route-x','aria-label="Later"')+'</div>',true];
       }
       const step=stepLine(f,site,tool,prefs);
       if(step!==null)return step;
       const trip=buildReminder(f,site,true);
       if(trip){
-        if(!t.project&&offer?.project===trip.id){
+        if(!t.project&&offer?.lot===trip.id){
           const sub=fundingOrder(f,offer);
-          if(sub)return orderRibbon(f,sub,...requestStep(f,sub,site));
-          return orderRibbon(f,offer,...specialStep(f,offer,site,tool));
+          if(sub){
+            const way=requestStep(f,sub,site);
+            return [orderRibbon(f,sub,...way),feeds(f,site,sub)||acts(way[0])];
+          }
+          const way=specialStep(f,offer,site,tool);
+          return [orderRibbon(f,offer,...way),feeds(f,site,offer)||acts(way[0])];
         }
         const bill=lot(f,trip.id);
-        return extra(waypoint(trip.action,projectArt(bill,32),bill.name,trip.label,trip.id,!t.project));
+        return [extra(waypoint(trip.action,projectArt(bill,32),bill.name,trip.label,trip.id,!t.project)),acts(trip.action)];
       }
       if(goal){
         // The large, labelled hand-off remains below the bed.
         const row=harvestNote(f,goal),chip=readyChip(f,goal.request);
-        return chip?'<div class="route-note pick-line">'+row+chip+'</div>':row;
+        return [chip?'<div class="route-note pick-line">'+row+chip+'</div>':row,true];
       }
       if(pin!==null){
         if(Number.isInteger(pin)){
-          const q=order(f,pin);
-          return orderRibbon(f,q,...requestStep(f,q,site));
+          const q=order(f,pin),way=requestStep(f,q,site);
+          return [orderRibbon(f,q,...way),feeds(f,site,q)||acts(way[0])];
         }
-        if(pin==='feed')return extra(waypoint('site:sheep',art('sheep',32),'Sheep','Feed'));
-        return extra(waypoint('card:'+pin,art(pin,32),CATALOG[pin].name,goalStep(f)[1]));
+        if(pin==='feed')return [extra(waypoint('site:sheep',art('sheep',32),'Sheep','Feed')),site==='sheep'];
+        const to=goalStep(f);
+        return [extra(waypoint('card:'+pin,art(pin,32),CATALOG[pin].name,to[1])),to[0]===site];
       }
       const choice=suggestion(f,site,tool);
-      if(!choice)return '';
+      if(!choice)return ['',true];
       const [cmd,id,label,detail]=choice;
-      if(detail?.need)return orderRibbon(f,detail,cmd,label);
+      if(detail?.need)return [orderRibbon(f,detail,cmd,label),feeds(f,site,detail)||acts(cmd)];
       const graphic=id==='tub'||id==='mill'?paint(id,34):art(id,34);
-      return extra(waypoint(cmd,graphic,detail||'Next',label));
+      return [extra(waypoint(cmd,graphic,detail||'Next',label)),acts(cmd)];
+    }
+    let tipOpen=false;
+    const surface=site=>!CountryMap.accepts(site);
+    const quietHead=(f,site)=>view.flight||desk||pause(f,site)||sampling(f,site)||view.construction.current(f,site)||view.areas[site]?.viewOnly;
+    // The card that waits behind the button, or '' when nothing is hidden.
+    function aside(f,site,tool,prefs){
+      if(!surface(site)||quietHead(f,site))return '';
+      const [html,mine]=advice(f,site,tool,prefs);
+      return mine?'':html;
+    }
+    const lamp='<svg aria-hidden="true" width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">'+
+      '<path d="M9 17.5h6M10 20.5h4M12 3.2a6 6 0 0 0-3.7 10.7c.6.5.9 1.1 1 1.8h5.4c.1-.7.4-1.3 1-1.8A6 6 0 0 0 12 3.2z"/></svg>';
+    function tipButton(f,site,tool,prefs){
+      const hidden=!tipOpen&&aside(f,site,tool,prefs);
+      if(!hidden)return '';
+      // The hint hand reads what kind of step waits here, so it never
+      // points at a local shortcut that contradicts the hidden card.
+      const kind=(hidden.match(/data-guide="(\w+)"/)||[])[1]||'';
+      return btn('adviceTip',lamp+'<i></i>','advice-tip','aria-label="Advice" aria-expanded="false" data-waits="'+kind+'"');
+    }
+    function status(f,site,tool,prefs){
+      const [html,mine]=advice(f,site,tool,prefs);
+      if(!surface(site)||mine||!html){tipOpen=false;return html;}
+      if(!tipOpen)return '';
+      // The same card, over the work. A tap beside it or any action closes it.
+      const card=html.replace(/class="/,'class="tip-card ').replace(/\bat-foot\b/,'at-top').replace(/data-act="foldAdvice"/g,'data-act="tipClose"');
+      return btn('tipClose','','tip-shade','aria-label="Close advice"')+card;
     }
     function assembling(f,site,job){
       const to=districtOf(site);
@@ -111365,12 +112129,16 @@ const Homestead=(()=>{
     }
     function heading(f,site,tool,prefs){
       const home=site==='farm',map=CountryMap.accepts(site),t=f.town,r=reputation(f);
-      const wallet=btn('market',pic('coin',29)+'<b>'+Homestead.balance(f.coins)+'</b>','cash-pill','aria-label="Market, '+f.coins+' coins"');
+      const wallet=btn('pantry',pic('coin',29)+'<b>'+Homestead.balance(f.coins)+'</b>','cash-pill','aria-label="Pantry, '+f.coins+' coins"');
       const progress=r.next?(r.marks-r.base)/(r.next-r.base):1;
       const label=r.next?(r.marks-r.base)+'/'+(r.next-r.base):'Max';
       const badge=btn('reputation','<span class="rank-medal">'+paint('star',48)+'<b>'+r.level+'</b></span>'+
         '<span class="rank-info"><strong>'+label+'</strong><span><i style="width:'+100*progress+'%"></i></span></span>',
-        'xp-badge','aria-label="Level '+r.level+', '+label+' stars"');
+        'xp-badge','aria-label="Your path · Level '+r.level+', '+label+' stars"');
+      // One thin line says what the stars are for. Yard and map only.
+      const aim=(home||site==='valley')&&!view.flight&&!desk?FarmClarity.goal(f):null;
+      const goalLine=aim?btn('reputation',paint('star',17)+'<span>'+aim.need+' to Level '+aim.level+'</span><i>·</i><em>'+aim.chapter+'</em>',
+        'star-goal','aria-label="Your path · '+aim.need+' stars to level '+aim.level+'"'):'';
       const invite=prefs.hints&&!f.unlockAll&&!t.helpers&&!t.intro.hiring&&f.coins>=ESTATE.hires[0];
       const manager=r.level>=ESTATE.benches[0]?btn(t.helpers?'helpers':'recruit',paint('helper',35)+'<b>'+(t.helpers?(t.helpers-t.work.length)+'/'+t.helpers:'+')+'</b>',
         'staff-meter'+(invite?' meeting':''),'aria-label="Helpers, '+(t.helpers-t.work.length)+' free of '+t.helpers+'"'):'';
@@ -111385,7 +112153,8 @@ const Homestead=(()=>{
       const list=bed&&f.stats.orders?btn('orders',icon('order',23)+(count?'<b>'+count+'</b>':''),'work-orders','aria-label="Orders"'):'';
       const main=bed?go+badge+wallet+list:home||site==='valley'?badge+wallet+'<div class="grow"></div>'+manager+menu:
         go+'<div class="grow"></div>'+badge+wallet;
-      return '<header class="farm-head '+(home||site==='valley'?'home-head':'away-head')+'">'+main+'</header>'+(view.flight||desk||pause(f,site)||sampling(f,site)?'':status(f,site,tool,prefs));
+      return '<header class="farm-head '+(home||site==='valley'?'home-head':'away-head')+'">'+main+'</header>'+goalLine+
+        (view.flight||desk||pause(f,site)||sampling(f,site)?'':status(f,site,tool,prefs)+tipButton(f,site,tool,prefs));
     }
     function firstBed(){
       const w=CFG.W/2+.065,d=CFG.D/2+.045;
@@ -111415,7 +112184,7 @@ const Homestead=(()=>{
         if(!b)return;
         const active=hiredAt(f,i),ready=mature(f,b),fresh=!t.project&&f.pinned===null&&!f.stats.orders&&!f.stats.harvest&&i===0&&prefs.hints&&!f.unlockAll&&!t.intro.firstBed&&ready&&!active;
         if(fresh)out.push(firstBed());
-        const sign=CountryMap.bedSign(f,i,kit);
+        const sign=CountryMap.bedSign(f,i,kit,true);
         if(!sign)return;
         const [x,y]=v.screen(...FarmWorld.beds[i]);
         out.push(btn('site:'+i,sign.html,'marker yard-pin '+sign.cls+(fresh?' nudge':''),
@@ -111423,7 +112192,7 @@ const Homestead=(()=>{
       });
       const next=nextLand(f);
       if(next&&next.site<4&&!requirement(f,'land')&&(r.level<4||all||t.project==='land'))
-        add(next.site,coins(next.price),'plus','plot:land:'+next.site,'proposed');
+        add(next.site,'Bed '+coins(next.price),'plus','plot:land:'+next.site,'proposed');
       for(const [id,word,symbol] of [['wash','Wash','can'],['mill','Mill','flour'],['sheep','','sheep'],['bakery','Oven','bread'],
         ['wheel','','gears'],['gate','','crate'],['mint','','mint']]){
         if(!canVisitStation(f,id))continue;
@@ -111557,7 +112326,8 @@ const Homestead=(()=>{
       const bag=btn('pantry',paint('pantry',30),'station-bag','aria-label="Pantry"');
       return '<div class="station-tools">'+options+bag+'</div>';
     }
-    return {heading,dock,sheet,orders,projectArt,picking,handoff,localHelp,ask,station,toolsRow,setSection,get section(){return section;},setDesk,suggestion,specialStep,movePins:(f,site,hud)=>CountryMap.labels(f,site,kit,hud),get planning(){return !!desk;}};
+    return {heading,dock,sheet,orders,projectArt,picking,handoff,localHelp,ask,station,toolsRow,setSection,get section(){return section;},setDesk,suggestion,specialStep,
+      advice,aside,setTip(open){tipOpen=!!open;},get tipOpen(){return tipOpen;},movePins:(f,site,hud)=>CountryMap.labels(f,site,kit,hud),get planning(){return !!desk;}};
   }
   const balance=n=>n<10000?n.toLocaleString('en-US'):n<1000000?Math.floor(n/100)/10+'k':Math.floor(n/100000)/10+'m';
   return {create,magnify,coaching,jobStage,sheets:{...sheets,hireOffer:'Hire a helper'},pause,time,balance};
@@ -111571,8 +112341,8 @@ const Homestead=(()=>{
 const StockStrip=(()=>{
   function resources(f){
     const t=f.town,request=Number.isInteger(f.pinned)?order(f,f.pinned):null;
-    const guide=farmAdvice(f),goal=firstOrder(f);
-    const plan=t.project||t.errand||guide?.order?.project||guide?.id;
+    const guide=farmAdvice(f),goal=guide?.kind==='special'?guide.order:null;
+    const plan=t.project||t.errand||goal?.lot||guide?.id;
     const bill=plan&&!installed(f,plan)&&lot(f,plan);
     const wanted=new Map(),counts={...f.stock};
     // These have their own working surfaces. Use the same free amounts as
@@ -111594,10 +112364,11 @@ const StockStrip=(()=>{
     else if(productGoal(f.pinned)){
       add(f.pinned,1);need(ingredients(f.pinned,1,f));
     }else if(guide?.order)need(guide.order.need);
-    if(goal&&guide?.order?.project===goal.project&&goal.built)need(ingredients(goal.id,1,f));
+    // One batch of the special card's product, so its ingredients are in view.
+    if(goal&&!goal.lot&&Object.keys(goal.need).length===1&&Object.keys(CATALOG[goal.id].inputs).length)need(ingredients(goal.id,1,f));
     for(let i=0;i<openOrders(f);i++){
       const q=order(f,i);
-      if(q.ready)need(q.need);
+      if(q?.ready)need(q.need);
     }
     const focus=new Set(wanted.keys());
     for(const id of Object.keys(counts))add(id);
@@ -111644,6 +112415,8 @@ const StockStrip=(()=>{
       const index=anchor?ids.indexOf(anchor):-1;
       list.scrollTop=index>=0?index*rowHeight:before;
       indicators();
+      // A taller rail must not end up under a bed caption drawn a moment earlier.
+      if(page==='map'&&!view.roaming&&!view.flight&&hud.querySelector('.yard-pin,.atlas-pin'))CountryMap.spaceYard(hud);
     }
     function show(compact){
       folded=compact;rail.classList.toggle('folded',folded);
@@ -112477,7 +113250,7 @@ const FarmText=(()=>{
     "Slide into place":"Сдвинь на место",
     "Lift the gable":"Подними фронтон",
     "Brush":"Щётка",
-    "Drag anywhere to brush":"Води пальцем по экрану",
+    "Drag anywhere to brush":"Веди по экрану, чтобы чистить",
     "Draw down to the pail":"Тяни вниз к ведру",
     "Lift the eggs from the straw":"Достань яйца из соломы",
     "Card":"Расчеши",
@@ -112485,7 +113258,7 @@ const FarmText=(()=>{
     "Trace":"Нарисуй",
     "Draw your own swirl":"Нарисуй свой завиток",
     "Wet":"Смочи",
-    "Drag anywhere to dampen":"Води пальцем по экрану",
+    "Drag anywhere to dampen":"Веди по экрану, чтобы смочить",
     "Roll the mat away":"Скатай коврик от себя",
     "Pull back to unfold":"Разверни на себя",
     "Turn the spindle":"Крути веретено",
@@ -112548,7 +113321,7 @@ const FarmText=(()=>{
     "Peel":"Очисти",
     "Circle the apple":"Обведи яблоко по кругу",
     "Stir in the apple":"Вмешай яблоко",
-    "Drag anywhere to roll out":"Води пальцем по экрану",
+    "Drag anywhere to roll out":"Веди по экрану, чтобы раскатать",
     "Press the cutter into each round":"Вдави формочку в каждый кружок",
     "Slide the tray into the oven":"Задвинь противень в печь",
     "Choose a recipe":"Выбери рецепт",
@@ -112604,13 +113377,13 @@ const FarmText=(()=>{
     "Slide the tray up to serve":"Подай поднос вверх",
     "Tea is served":"Чай подан",
     "Till":"Взрыхли",
-    "Drag anywhere to till":"Води пальцем по экрану",
+    "Drag anywhere to till":"Веди по экрану, чтобы рыхлить",
     "Make rows":"Сделай борозды",
-    "Drag anywhere to steer the hoe":"Веди мотыгу из любой точки",
+    "Drag anywhere to steer the hoe":"Веди по экрану — проводи борозды",
     "Sow along both rows":"Засей оба ряда",
-    "Drag anywhere to water":"Води пальцем по экрану",
+    "Drag anywhere to water":"Веди по экрану, чтобы полить",
     "Mound":"Окучь",
-    "Drag anywhere · up and back":"Вверх и обратно от любой точки",
+    "Drag anywhere · up and back":"Окучить: вверх и обратно",
     "Weed":"Прополи",
     "Hook a weed, then pull back":"Подцепи сорняк и потяни обратно",
     "Helper at work":"Помощник занят",
@@ -112634,7 +113407,7 @@ const FarmText=(()=>{
     "Fresh bread":"Свежий хлеб",
     "Circle the dough to curl it":"Сверни тесто по кругу",
     "Sprinkle":"Посыпь",
-    "Drag anywhere to sprinkle":"Води пальцем по экрану",
+    "Drag anywhere to sprinkle":"Веди по экрану, чтобы посыпать",
     "Slide the handle sideways":"Сдвинь ручку вбок",
     "Choose three beets":"Возьми три свёклы",
     "Slide the beet up and down":"Води свёклой вверх и вниз",
@@ -112683,9 +113456,9 @@ const FarmText=(()=>{
     "Choose a smaller batch":"Уменьши партию",
     "One batch in progress":"Партия уже в работе",
     "Choose a crop":"Выбери культуру",
-    "Drag anywhere to scrub":"Води пальцем по экрану",
+    "Drag anywhere to scrub":"Веди по экрану, чтобы мыть",
     "Pull an apple":"Потяни яблоко",
-    "Drag anywhere to shear":"Води пальцем по экрану",
+    "Drag anywhere to shear":"Веди по экрану, чтобы стричь",
     "Feed":"Покормить",
     "Feed to shear sooner":"Покорми, чтобы шерсть отросла быстрее",
     "See upgrades":"Улучшения",
@@ -114011,7 +114784,57 @@ const FarmText=(()=>{
     'Sold':'Продано','Finish by hand':'Заверши вручную','Installing':'Устанавливаем','Installed':'Установлено',
     'Under construction':'Строим','Planting':'Сажаем','Planted':'Посажено','Built':'Построено','Delivered':'Доставлено',
   });
-  const crops={carrots:'морковь',wheat:'пшеницу',beets:'свёклу',potatoes:'картофель',oats:'овёс',flax:'лён',onions:'лук',corn:'кукурузу'};
+  // Playtest 17 · clarity. Complete runs first; forms that depend on a
+  // crop or a number are made in phrase() below.
+  Object.assign(words,{
+    "go: Yard":"Во двор","help: Build":"Строй","help: Harvest":"Сбор урожая","Next bed":"Следующая грядка","In basket":"В корзине","ripe in about":"созреет примерно через",
+    "Show":"Показать","Show me":"Показать","Advice":"Совет","Close advice":"Закрыть совет",
+    "Empty · till":"Пусто · вскопать","Tilled · furrows":"Вскопана · борозды","Furrows ready · sow":"Борозды готовы · посеять",
+    "Helper · busy":"Помощник · занят","ripe":"созрело","till":"вскопать","furrows":"борозды","sow":"посеять","busy":"занят",
+    "Your path":"Твой путь","New level":"Новый уровень","How to earn stars":"Как заработать звёзды",
+    "First of each product":"Первое изделие каждого вида","Bed harvested":"Собранная грядка",
+    "New building or bed":"Новая постройка или грядка","Next levels":"Ближайшие уровни","Top level reached.":"Достигнут высший уровень.",
+    "Sawmill":"Лесопилка","Woodland workshops":"Мастерские в лесу","New bed":"Новая грядка",
+    "First helper":"Первый помощник","Second helper":"Второй помощник","Third helper":"Третий помощник",
+    "Fourth helper":"Четвёртый помощник","Fifth helper":"Пятый помощник",
+    "Grind wheat into flour for Lida":"Смели пшеницу в муку для Лиды",
+    "Collect logs and saw boards for building":"Собирай брёвна и пили доски для стройки","Room for more beds":"Место для новых грядок",
+    "All ways":"Все способы","Where to get it":"Где взять",
+    "Work the bed with your hands: till, sow, water, harvest.":"Работай на грядке руками: вскопай, посей, полей, собери.",
+    "Sell or deliver":"Продай или отдай","Orders pay more than the pantry and give stars.":"Заказы платят больше, чем продажа из кладовой, и дают звёзды.",
+    "Level up":"Расти в уровне","Stars open buildings, crops and new places.":"Звёзды открывают постройки, культуры и новые места.",
+    "Workshops turn the harvest into goods that sell for more.":"Мастерские превращают урожай в товары подороже.",
+    "Good to know":"Полезно знать","No rush":"Без спешки","Nothing spoils and nothing has a deadline.":"Ничего не портится, сроков нет.",
+    "New places open on the map as your level grows.":"Новые места открываются на карте с ростом уровня.",
+    // Playtest 18 · order roles.
+    "Plain":"Простой","Product":"Изделие","Special":"Особый","Set":"Набор",
+    "No processing needed":"Без переработки","One step in a workshop":"Один шаг в мастерской",
+    "Two products at once":"Два изделия сразу","First product of a new workshop":"Первое изделие новой мастерской",
+    "The longest job on the farm":"Самая длинная работа на ферме","Opens":"Откроется"
+  });
+  const cropRu={Carrots:['Морковь','созрела'],Wheat:['Пшеница','созрела'],Potatoes:['Картофель','созрел'],Beets:['Свёкла','созрела'],
+    Onions:['Лук','созрел'],Oats:['Овёс','созрел'],Flax:['Лён','созрел'],Corn:['Кукуруза','созрела']};
+  const plural=(n,one,few,many)=>{
+    const a=Math.abs(n)%100,b=a%10;
+    return a>10&&a<20?many:b===1?one:b>1&&b<5?few:many;
+  };
+  // [accusative ×3, "is left" ×3] for the few things a bill is paid with.
+  const unitRu={
+    coin:[['монету','монеты','монет'],['монета','монеты','монет']],
+    brick:[['кирпич','кирпича','кирпичей'],['кирпич','кирпича','кирпичей']],
+    board:[['доску','доски','досок'],['доска','доски','досок']],
+    bracket:[['скобу','скобы','скоб'],['скоба','скобы','скоб']],
+    log:[['бревно','бревна','брёвен'],['бревно','бревна','брёвен']],
+    loaf:[['буханку','буханки','буханок'],['буханка','буханки','буханок']],
+    flour:[['муки','муки','муки'],['муки','муки','муки']]
+  };
+  const single={coins:'coin',bricks:'brick',boards:'board',brackets:'bracket',logs:'log',loaves:'loaf'};
+  const amount=(n,unit,left=false)=>{
+    const forms=unitRu[single[unit]||unit];
+    return n+' '+(forms?plural(+n,...forms[left?1:0]):(word(unit)||unit).toLowerCase());
+  };
+  const crops={carrots:'морковь',wheat:'пшеницу',beets:'свёклу',potatoes:'картофель',oats:'овёс',flax:'лён',onions:'лук',corn:'кукурузу',
+    carrot:'морковь',beet:'свёклу',potato:'картофель',onion:'лук'};
   const people={Anna:'Анне',Sam:'Сэму',Lida:'Лиде',Jon:'Джону',Nell:'Нелл',Theo:'Тео'};
   const actions={Pick:'Собери',Cut:'Срежь',Weed:'Прополи',Water:'Полей',Sow:'Посей',Mound:'Окучь',Choose:'Выбери','Till for':'Взрыхли под'};
   const names={Buy:'Купить',Pick:'Собери',Gather:'Собери',Need:'Нужно',Find:'Найти',Make:'Сделать',Get:'Найти',Trade:'Обмен',Earn:'Заработай',Sell:'Продать',Build:'Построить',Reserve:'Отложить',Take:'Взять',Grow:'Вырасти'};
@@ -114022,9 +114845,50 @@ const FarmText=(()=>{
   const suffix=s=>s.replace(/(\d)([hms])\b/g,(_,n,u)=>n+({h:'ч',m:'м',s:'с'})[u]);
   // Dynamic strings originate in the game model. Keep counts and tokens out
   // of the catalogue so changing language never changes a recipe or a save.
+  // Playtest 17. Sentences that agree with a crop or a number.
+  function clarity(s){
+    let m;
+    if((m=s.match(/^(\w+) (?:is|are) (growing|ripe)$/))&&cropRu[m[1]])return cropRu[m[1]][0]+' '+(m[2]==='ripe'?cropRu[m[1]][1]:'растёт');
+    if((m=s.match(/^(\w+) · (ripe|growing|sow)$/))&&cropRu[m[1]])
+      return cropRu[m[1]][0]+' · '+(m[2]==='ripe'?cropRu[m[1]][1]:m[2]==='sow'?'посеять':'растёт');
+    if((m=s.match(/^Bed (\d+) · (.+ · .+)$/)))return 'Грядка '+m[1]+' · '+phrase(m[2]);
+    if((m=s.match(/^(\d+) to Level (\d+)$/)))return m[1]+' до уровня '+m[2];
+    if((m=s.match(/^(\d+) stars to level (\d+)$/)))return m[1]+' '+plural(+m[1],'звезда','звезды','звёзд')+' до уровня '+m[2];
+    if((m=s.match(/^(\d+) to go$/)))return 'ещё '+m[1];
+    if((m=s.match(/^\+(\d+) to \+(\d+)$/)))return '+'+m[1]+'…+'+m[2];
+    if((m=s.match(/^Grows (\d+:\d\d)$/)))return 'Растёт '+m[1];
+    if((m=s.match(/^Show (.+)$/))&&word(m[1]))return 'Показать · '+word(m[1]);
+    // Playtest 18 · order cards.
+    if((m=s.match(/^\+(\d+)% over market$/)))return '+'+m[1]+'% к рынку';
+    if((m=s.match(/^Chain of (\d+) steps$/)))return 'Цепочка из '+m[1]+' шагов';
+    if((m=s.match(/^Needs: (.+)$/))&&word(m[1]))return 'Нужно построить: '+word(m[1]);
+    if((m=s.match(/^(.+) opens at Level (\d+)$/))&&word(m[1]))return word(m[1])+' · с '+m[2]+' уровня';
+    if((m=s.match(/^Opens at Level (\d+)$/)))return 'С '+m[1]+' уровня';
+    if((m=s.match(/^Build ([a-z][a-z ’-]+)$/))&&word(m[1]))return 'Построить · '+word(m[1]);
+    if((m=s.match(/^View (.+) costs$/))&&word(m[1]))return 'Смета · '+word(m[1]);
+    if((m=s.match(/^Where to get (.+)$/))&&word(m[1]))return 'Где взять · '+word(m[1]).toLowerCase();
+    if((m=s.match(/^Rinse (\d+) carrots for (\d+) coins$/)))return 'Вымой '+m[1]+' '+plural(+m[1],'морковку','морковки','морковок')+' за '+amount(m[2],'coin');
+    if((m=s.match(/^Washed roots sell for more: (\d+) carrots → (\d+) coins$/)))
+      return 'Мытые корнеплоды дороже: '+m[1]+' '+plural(+m[1],'морковка','морковки','морковок')+' → '+amount(m[2],'coin',true);
+    if((m=s.match(/^New seeds · sell for (\d+) coins each$/)))return 'Новые семена · продаются по '+m[1]+' '+plural(+m[1],'монете','монеты','монет');
+    if((m=s.match(/^Hire for (\d+) coins · works a bed or a bench while you do something else$/)))
+      return 'Наём за '+amount(m[1],'coin')+' · работает на грядке или в мастерской, пока ты занят другим';
+    if((m=s.match(/^A helper takes (\d+) jobs in a row at one place$/)))return 'Помощник берёт '+m[1]+' '+plural(+m[1],'задание','задания','заданий')+' подряд на одном месте';
+    if((m=s.match(/^(\d+) jobs per station$/)))return 'По '+m[1]+' '+plural(+m[1],'заданию','задания','заданий')+' на мастерскую';
+    if((m=s.match(/^From level (\d+) a helper works a bed or a bench for you\.$/)))return 'С '+m[1]+' уровня помощник работает на грядке или в мастерской за тебя.';
+    if((m=s.match(/^Buy (\d+) (\w+) for (\d+)$/))&&unitRu[single[m[2]]||m[2]])return 'Купи '+amount(m[1],m[2])+' за '+m[3];
+    if((m=s.match(/^Trade (\d+) (\w+) for (\d+) (\w+) at Theo’s cart$/)))return 'Обменяй '+amount(m[1],m[2])+' на '+amount(m[3],m[4])+' у тележки Тео';
+    if((m=s.match(/^Trade (\d+) (\w+) and pay (\d+) for (\d+) (\w+)$/)))return 'Обменяй '+amount(m[1],m[2])+' и доплати '+m[3]+' за '+amount(m[4],m[5]);
+    if((m=s.match(/^After building you keep (\d+) coins?(?: and (\d+) (\w+))?$/)))
+      return 'После стройки останется '+amount(m[1],'coin',true)+(m[2]?' и '+amount(m[2],m[3],true):'');
+    if((m=s.match(/^Need (\d+) (\w+) more$/))&&unitRu[single[m[2]]||m[2]])return 'Нужно ещё '+amount(m[1],m[2]);
+    if((m=s.match(/^(\d+) coins? short to build$/)))return 'Не хватает '+amount(m[1],'coin');
+    return '';
+  }
   function phrase(s){
     if(!/[a-z]/i.test(s))return s;
     const exact=word(s);if(exact)return exact;
+    const mine=clarity(s);if(mine)return mine;
     const funding=s.match(/^(?:· )?(\d+) short for mill$/);
     if(funding)return 'До мельницы −'+funding[1];
     let m;
@@ -114113,7 +114977,9 @@ const FarmText=(()=>{
     const record=originals.get(node),old=record?.[name];
     if(old?.target===value&&active)return;
     const source=old?.target===value?old.source:value;
-    const target=t(source);
+    const said=!name&&active&&node.parentNode?.dataset?.say;
+    const key=said&&said+': '+clean(source);
+    const target=key&&Object.hasOwn(words,key)?source.replace(/\S(?:[\s\S]*\S)?/,()=>words[key]):t(source);
     if(target===value)return;
     if(active){
       const data=record||{};data[name]={source,target};originals.set(node,data);
@@ -114567,7 +115433,7 @@ const FarmUI=(()=>{
     const n=buyer.portrait;
     return '<i class="face" role="img" aria-label="'+buyer.name+' · '+buyer.place+'" style="--s:'+size+'px;background-position:'+n%2*100+'% '+Math.floor(n/2)*100+'%"></i>';
   }
-  const faces=(f,size)=>'<span class="faces">'+ORDERS.slice(0,openOrders(f)).map((_,i)=>face(order(f,i).buyer,size)).join('')+'</span>';
+  const faces=(f,size)=>'<span class="faces">'+list(openOrders(f),i=>face(order(f,i).buyer,size)).join('')+'</span>';
   const coins=n=>'<span class="coins">'+pic('coin',20)+num(n)+'</span>';
   // Use the physical number of turns, including a half-turn, in the lesson.
   // Leave tracing a single decorative rim to its own prompt.
@@ -114581,7 +115447,7 @@ const FarmUI=(()=>{
   const line=(head,sub)=>'<strong>'+head+'</strong><small>'+sub+'</small>';
   const tags=arr=>arr.join('');
   const goodsKeys=Object.keys(GOODS),cropKeys=Object.keys(CROPS),roots=['carrot','potato','beet'];
-  const possible=f=>ORDERS.slice(0,openOrders(f)).filter((_,i)=>order(f,i).ready).length;
+  const possible=f=>list(openOrders(f),i=>order(f,i)).filter(q=>q.ready).length;
   function siteName(f,id){
     if(typeof id!=='number')return names[id]||'';
     const b=f.beds[id],c=b&&CROPS[b.crop];
@@ -114637,7 +115503,7 @@ const FarmUI=(()=>{
       // An ingredient can be needed through a finished dish alone. Keep
       // its quantity visible even when there is no direct buyer to picture.
       if(plan.goal===null&&buyers.length){
-        const all=buyers.length===ORDERS.length;
+        const all=buyers.length===openOrders(f);
         const who=buyers.length>1?icon('people',21)+(all?'All':buyers.length):face(buyers[0],24)+buyers[0].name;
         recipient='<span class="recipient">'+who+'</span>';
         title+=' for '+buyers.map(b=>b.name).join(', ');
@@ -114651,25 +115517,16 @@ const FarmUI=(()=>{
     const attrs=(afford?'':'disabled ')+'aria-pressed="'+selected+'" aria-label="'+title+'. '+stock+' in pantry · Packet, '+(!open?price:seed?seed+' coins':'free')+'"'+(open?' aria-description="'+length+'"':'');
     // The top strip is demand. A separate basket is today's usable stock,
     // including zero. Growing plants and assigned jobs are not in the basket.
-    const have='<span class="seed-stock" data-count="'+stock+'">'+pic('basket',21)+stock+'</span>';
-    return btn('seed:'+id,top+pic(id,55)+'<b>'+name+'</b>'+have+'<span class="price">'+price+(open?'<time>'+length+'</time>':'')+'</span>','seed',attrs);
+    // Playtest 17: every number on a packet says what it counts.
+    const have='<span class="seed-stock" data-count="'+stock+'">In pantry<i>'+stock+'</i></span>';
+    return btn('seed:'+id,top+pic(id,55)+'<b>'+name+'</b>'+have+'<span class="price">'+price+(open?'<time>Grows '+length+'</time>':'')+'</span>','seed',attrs);
   }
   // Keep the order stable when switching packets. Show every unlocked crop.
-  function seedTray(f,plan,site){
-    const goal=FarmSteps.second(f,site);
-    const suggested=goal?.plant&&goal.target===site?goal.item:null;
-    const choices=cropKeys.filter(id=>seedAvailable(f,id));
-    const requested=plan.orders.flatMap(q=>Object.keys(q.need).filter(k=>plan.crops[k]?.missing));
-    const rank=id=>{
-      if(!f.unlockAll&&f.coins<CROPS[id].seed)return 100;
-      if(id===suggested)return -2;
-      if(f.coins===0&&!CROPS[id].seed)return -1;
-      const i=requested.indexOf(id);
-      if(i>=0)return i;
-      const c=plan.crops[id];
-      return c.missing?30:c.required?40:50;
-    };
-    return choices.sort((a,b)=>rank(a)-rank(b));
+  // Playtest 18: a packet stays where it was last time, in the order the crops
+  // were unlocked. What an order needs is written on the packet, and a packet
+  // the wallet cannot pay for stays in its place, dimmed.
+  function seedTray(f){
+    return cropKeys.filter(id=>seedAvailable(f,id)).sort((a,b)=>ESTATE.packets[a]-ESTATE.packets[b]);
   }
   function packets(f,site){
     const plan=plantingPlan(f),pinned=plan.goal!==null;
@@ -114680,7 +115537,7 @@ const FarmUI=(()=>{
       focus=btn('unpin',stamp+'<span>'+line(subject(plan),nextJob(f,plan))+'</span>'+icon('close',17),
         'oneGoal','aria-label="Unpin '+subject(plan)+'"');
     }
-    const choices=seedTray(f,plan,site);
+    const choices=seedTray(f);
     const grain=pinned&&plan.crops.wheat.required?grainTag(plan):'';
     const tray='<div class="seedtray" role="group" aria-label="Choose seeds">'+
       tags(choices.map(id=>packet(f,site,plan,id)))+'</div>';
@@ -114809,7 +115666,13 @@ const FarmUI=(()=>{
       el.style.top=(id==='bakery'?Math.max(watch?watch.offsetTop+watch.offsetHeight+25:85,p[1]-.072*view.rig.height):p[1]-lift)+'px';
     }
   }
-  function harvestMeter(f,id){
+  // In the town the number beside the basket is the basket: what this bed
+  // gave and the pantry still holds. The 3D pile is built from the same value.
+  function harvestMeter(f,id,site){
+    if(f.town&&typeof site==='number'){
+      const n=FarmClarity.basket(f,site).n;
+      return pic(id,26)+'<span class="haul-word">In basket</span><b data-haul>'+n+'</b>';
+    }
     const wash=f.town&&f.stats.orders===1&&id==='carrot'&&installed(f,'wash')&&!f.stats.wash;
     const target=wash?CFG.WASH:f.town&&order(f,typeof f.pinned==='number'?f.pinned:0)?.need[id];
     const count=f.stock[id];
@@ -114841,6 +115704,17 @@ const FarmUI=(()=>{
       if(left||right)hint=left?'Steer right · draw the second row':'Steer left · draw the second row';
     }
     if(t==='rest'&&i==='tree')hint='Apples ripening';
+    // Playtest 17: the bottom line of a bed is the tool in hand. After the
+    // last job it says what grows and when, from the yard's own clock.
+    const work=f.town&&bed?FarmClarity.work(f,i,t,action):null;
+    if(work){
+      hint=work.text;
+      // A ripe bed says so first; the gesture cue sits under it and goes with hints off.
+      if(work.ripe)hint='<span class="grow-what">'+work.ripe+'</span>'+(hints?'<span class="ripe-how">'+work.how+'</span>':'');
+      // Two short lines, so neither language breaks mid-phrase on a narrow phone.
+      if(work.resting&&work.until)hint='<span class="grow-what">'+hint+'</span><span class="ripe-in">ripe in about <span class="bed-clock" data-ripe="'+i+'" data-until="'+work.until+'">'+
+        FarmClarity.clock(work.until-f.now)+'</span></span>';
+    }
     if(bed){
       if(changing||t==='sow'&&!bed.crop)return packets(f,i);
       if(t==='sow'||!f.town&&['till','furrow'].includes(t)){
@@ -114853,19 +115727,26 @@ const FarmUI=(()=>{
         if(!f.town)bar+=btn('orders',who+'Orders','chip paper');
         if(f.upgrades.hand&&!f.worker&&t!=='sow')bar+=btn('helping',pic('hand',21)+'Assign','chip');
       }else if(t==='worker')bar=home+btn('recall','Call back','chip');
-      else if(t==='rest')bar=home+(all.includes('weed')?btn('tool:weed',icon('leaf',17)+'Weed','tool'):'');
+      else if(t==='rest'){
+        const next=f.town?FarmClarity.nextWork(f,i):-1;
+        bar=(f.town?btn('yard',icon('barn',17)+'<span data-say="go">Yard</span>','chip'):home)+
+          (next>=0?btn('goBed:'+next,pic(f.beds[next].crop||'hoe',22)+'Next bed'+icon('go',15),'chip primary'):'')+
+          (all.includes('weed')?btn('tool:weed',icon('leaf',17)+'Weed','tool'):'');
+      }
       else if(all.length>1){
         bar+=tags(all.map(id=>btn('tool:'+id,icon(action[id][2],17)+action[id][0],'tool '+(t===id?'active':''),'aria-pressed="'+(t===id)+'"')));
       }
       const goal=f.town&&town.picking(f,i,t,hints);
+      if(t==='harvest'&&(f.town||!goal))badge=harvestMeter(f,bed.crop,i);
       if(goal?.ready){
         const actions=bar?'<div class="actions">'+bar+'</div>':'';
-        return '<div class="workdock request-dock">'+town.handoff(goal)+actions+'</div>';
+        // The order this crop feeds stays with the work, under its own cue.
+        const cue=f.town&&hint&&hints?'<div class="hint">'+(badge?'<span class="gain">'+badge+'</span>':'')+'<span class="guide">'+hint+'</span></div>':'';
+        return '<div class="workdock request-dock">'+cue+town.handoff(goal)+actions+'</div>';
       }
-      if(t==='harvest'&&!goal)badge=harvestMeter(f,bed.crop);
       if(t==='hill')badge='+'+CROPS[bed.crop].bonus+pic(bed.crop,21);
       if(t==='weed'){
-        if(bed.weedBonus)hint='';
+        if(bed.weedBonus){if(!f.town)hint='';}
         else badge='+1'+pic(bed.crop,21);
       }
     }else if(i==='wash'){
@@ -114901,7 +115782,7 @@ const FarmUI=(()=>{
         hint='Flour ready';
       }else if(!f.stock.wheat){
         bar=cropButton(f,'wheat');
-        if(f.stock.flour&&goal?.project!=='oven')bar+=btn('market','Sell flour','chip primary');
+        if(f.stock.flour&&!goal?.need?.bread)bar+=btn('market','Sell flour','chip primary');
       }
     }else if(i==='tree'){
       bar=btn('site:slope',pic('tree',26)+'Orchard'+icon('go',15),'chip paper');
@@ -114921,7 +115802,7 @@ const FarmUI=(()=>{
       bar+=town.localHelp(f,i,'flour',n);
     }
     // Keep status and purchase information when motion hints are off.
-    const status=['rest','worker','selectWash','feed','grain','build'].includes(t)||(t==='sow'&&!bed?.crop);
+    const status=['rest','worker','selectWash','feed','grain','build'].includes(t)||(t==='sow'&&!bed?.crop)||!!work?.ripe;
     const tip=hint&&(hints||status)?'<span class="guide">'+hint+'</span>':'';
     const gain=badge?'<span class="gain">'+badge+'</span>':'';
     const singleRow=t==='grain'||t==='feed';
@@ -115005,7 +115886,7 @@ const FarmUI=(()=>{
   function resultDock(f,job,bar,id){
     const n=job.n||1,qty=n*woodOutput(id),cost=ingredients(id,n,f);
     if(id==='bread'&&forLida(f)&&qty>saleCount(f,id)){
-      const q=firstOrder(f),flour=ingredients('bread',1,f).flour;
+      const q=breadOrder(f),flour=ingredients('bread',1,f).flour;
       const shortage=Math.max(0,flour-f.stock.flour);
       const sub=q.ready?'Ready to deliver':shortage?'Short of flour · '+shortage:'Flour for the second loaf';
       const next=q.ready?btn('handIn:'+orderToken(f,q),'Deliver '+coins(q.pay),'chip loaf-next'):
@@ -115362,18 +116243,37 @@ const FarmUI=(()=>{
       '<div class="dev">'+(f.unlockAll?btn('unlock','Back to my farm','cheat'):'')+
       btn('reset',window.FarmDev?.demo?'Reset temporary farm':window.FarmDev?'Reset DEV progress':'Reset progress','danger')+'</div>';
   }
-  function help(){
-    return [
+  // Playtest 17: the loop first, in four steps. Then gestures and the few
+  // rules that are true for this farm. Nothing here is a deadline.
+  function help(f){
+    // Titles carry a context, so "Build" and "Harvest" read as steps, not as buttons.
+    const say=(head,sub)=>'<strong data-say="help">'+head+'</strong><small>'+sub+'</small>';
+    const step=(n,art,title,text)=>'<div class="loop-step"><b>'+n+'</b>'+art+'<div>'+say(title,text)+'</div></div>';
+    const town=!!f?.town;
+    const star=FieldArt.draw('star',38);
+    const loop='<div class="loop-steps">'+
+      step(1,pic('carrot',38),'Grow','Work the bed with your hands: till, sow, water, harvest.')+
+      step(2,pic('crate',38),'Sell or deliver','Orders pay more than the pantry and give stars.')+
+      step(3,star,'Level up','Stars open buildings, crops and new places.')+
+      step(4,pic('flour',38),'Build','Workshops turn the harvest into goods that sell for more.')+
+      // Clockwise: 1 → 2 on top, 3 under 2, 4 under 1, and round again.
+      '<i class="loop-back" aria-hidden="true"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.6-5.9M20 3.6v5.2h-5.2"/></svg></i></div>';
+    const notes=[
       ['hoe','Tools','Drag anywhere to till, water, cut, scrub or shear. Lift to reposition.'],
       ['hoe','Rows','Drag anywhere to guide the hoe. Sow directly along the rows.'],
-      ['tree','Seeds','Pay once, when you plant the first seed.'],
       ['can','Care','Water speeds growth. Weeding and mounding boost yield.'],
       ['basket','Harvest','Pull up roots. Dig up potatoes. Cut across wheat.'],
-      ['crate','Trade','Wash to sell immediately. Mill wheat for flour. Orders pay more.'],
-      ['bread','Bakery','Cross the bridge to make bread or a sweet bun. Neither burns.'],
-      ['sugar','Sugar kitchen','Grate three beets, press, stir and gather the crystals.'],
-      ['gears','Festival','Earn '+num(CFG.FAIR)+' coins to decorate the gate.']
-    ].map(([k,title,text])=>row(pic(k,39),line(title,text))).join('');
+      ['crate','No rush','Nothing spoils and nothing has a deadline.'],
+      ...(town?[['hand','Helpers','From level '+ESTATE.benches[0]+' a helper works a bed or a bench for you.'],
+        ['tree','Map','New places open on the map as your level grows.'],
+        ['gears','Festival','Earn '+num(CFG.FAIR)+' coins to decorate the gate.']]:
+        [['tree','Seeds','Pay once, when you plant the first seed.'],
+         ['crate','Trade','Wash to sell immediately. Mill wheat for flour. Orders pay more.'],
+         ['bread','Bakery','Cross the bridge to make bread or a sweet bun. Neither burns.'],
+         ['sugar','Sugar kitchen','Grate three beets, press, stir and gather the crystals.'],
+         ['gears','Festival','Earn '+num(CFG.FAIR)+' coins to decorate the gate.']])
+    ].map(([k,title,text])=>row(pic(k,39),say(title,text))).join('');
+    return (town?loop+'<h3>Good to know</h3>':'')+notes;
   }
   function journal(f){
     const s=f.stats;
@@ -115464,7 +116364,7 @@ const FarmUI=(()=>{
       }
       case 'shop':body=shop(f,focus);break;
       case 'menu':body=menu(f,prefs);break;
-      case 'help':body=help();break;
+      case 'help':body=help(f);break;
       case 'journal':body=journal(f);break;
       case 'reset':body='<p>'+(window.FarmDev?.resetCopy||(f.unlockAll?'Reset the test farm? Your main farm stays safe.':'Erase your farm, upgrades and crops? This is permanent.'))+'</p>'+
         '<div class="quick">'+btn('menu','Cancel','soft')+btn('erase',window.FarmDev?'Start over':'Reset','buy red')+'</div>';break;
@@ -115523,29 +116423,6 @@ const FarmUI=(()=>{
     const flag=document.createElement('button');
     flag.className='marker previewFlag';flag.dataset.act='close';
     flag.innerHTML=icon('eye',17)+'Preview';overlay.prepend(flag);
-    function measure(f,site,t){
-      const b=f.beds[site];
-      if(t==='harvest'&&b)return sum(b.picked)/ROOTS.length;
-      if(t==='apple')return f.tree.until?1:sum(f.tree.picked)/APPLES.length;
-      if(t==='grind')return f.grind;
-      if(t==='scrub'&&f.wash)return clamp(sum(f.wash.spots)/f.wash.spots.length/CFG.WASH_DONE);
-      if(t==='shear')return clamp(sum(f.sheep.trim)/FLEECE.length/.92);
-      if(!b)return null;
-      if(t==='till')return clamp(sum(b.soil)/b.soil.length/CFG.TILLED);
-      if(t==='furrow')return sum(b.rows)/b.rows.length;
-      if(t==='sow'&&b.crop)return sum(b.seeds)/b.seeds.length;
-      if(t==='water')return clamp(Math.max(wetCount(b)/ROOTS.length,sum(b.wet)/b.wet.length/CFG.WATERED));
-      if(t==='hill')return (sum(b.ridge)+sum(b.firm))/(b.ridge.length*2);
-      return null;
-    }
-    function track(f,site,t,g){
-      const bar=hud.querySelector('.tool-track');
-      if(!bar)return;
-      const full=g?.done&&(g.output||!['harvest','apple'].includes(t));
-      const q=full?1:measure(f,site,t)||0;
-      bar.style.setProperty('--amount',Math.min(1,q));
-      bar.classList.toggle('filled',q>=.999);
-    }
     let gaugeTime=-1;
     let previousRow='',previousShelf='',changing=null,revealSeed=null;
     function chooseSeeds(bed=null,crop=null){
@@ -115564,6 +116441,12 @@ const FarmUI=(()=>{
         for(const bar of hud.querySelectorAll('[data-start][data-end]')){
           const a=+bar.dataset.start,b=+bar.dataset.end;
           bar.style.width=100*clamp((f.now-a)/(b-a))+'%';
+        }
+        // Watering changes the forecast. Keep the bed line on ripeAt.
+        const ripe=hud.querySelector('[data-ripe]');
+        if(ripe){
+          const when=ripeAt(f,f.beds[+ripe.dataset.ripe]);
+          if(when)ripe.dataset.until=when;
         }
         for(const el of document.querySelectorAll('[data-until]')){
           const value=el.classList.contains('bed-clock')?CountryMap.clock(+el.dataset.until-f.now):FarmText.t(Homestead.time(+el.dataset.until-f.now));
@@ -115658,18 +116541,24 @@ const FarmUI=(()=>{
           control.setAttribute('aria-label','Show gesture');
           help.replaceWith(control);control.append(help);
         }
+        // Playtest 18: the way back to the yard sits under the thumb, at the start of
+        // the bottom line. It is the header button again, so both always agree.
+        if(!map&&!busy&&!town.planning){
+          const back=hud.querySelector('.return-sign');
+          const box=hud.querySelector('.workdock .hint')||hud.querySelector('.seed-shelf .packetBar');
+          if(back&&box&&!box.querySelector('.dock-home')&&!hud.querySelector('.workdock [data-act="yard"]')){
+            const home=document.createElement('button');
+            home.type='button';home.className='dock-home';home.dataset.act=back.dataset.act;
+            home.setAttribute('aria-label',back.getAttribute('aria-label')||'Back');
+            home.innerHTML=icon('barn',21);
+            box.prepend(home);
+          }
+        }
         FarmText.paint(hud);
         if(map&&!view.flight){
           CountryMap.gauges(f,hud);gaugeTime=f.now;
           if(!pan)CountryMap.spaceYard(hud);
           if(pan){CountryMap.banner(view,hud);town.movePins(f,site,hud);}
-        }
-        if(!map&&!busy&&!town.planning&&measure(f,site,tool)!=null&&!hud.querySelector('.pick-note')){
-          const box=hud.querySelector('.workdock .hint');
-          if(box&&!box.querySelector('.doughTrack')){
-            box.insertAdjacentHTML('beforeend','<i class="tool-track" aria-hidden="true"><i></i></i>');
-            track(f,site,tool);
-          }
         }
         const chosen=hud.querySelector('.pick-job.chosen');
         if(chosen)chosen.parentNode.scrollLeft=Math.max(0,chosen.offsetLeft-(chosen.parentNode.clientWidth-chosen.offsetWidth)/2);
@@ -115687,7 +116576,6 @@ const FarmUI=(()=>{
     }
     // Keep the current controls under a held finger. Only update their live totals.
     function credit(f,g){
-      track(f,g.site,g.tool,g);
       if(g.batch){
         if(g.tool==='bendBranch'){
           const target=hud.querySelector('[data-caught]');
@@ -115711,7 +116599,7 @@ const FarmUI=(()=>{
           wallet.querySelector('b').textContent=total;
           wallet.setAttribute('aria-label','Basket, '+total+' items. Open market');
         }
-        badge.innerHTML=g.tool==='harvest'?harvestMeter(f,id):pic(id,24)+f.stock[id];
+        badge.innerHTML=g.tool==='harvest'?harvestMeter(f,id,g.site):pic(id,24)+f.stock[id];
       }else if(g.tool==='grind'){
         const value=f.stock.wheat+','+f.stock.flour;
         if(badge.dataset.measures!==value){
@@ -115745,6 +116633,8 @@ const FarmUI=(()=>{
       if(id!==old)parent=((id==='orders'||id==='grain')&&old==='preview')?{id:old,focus:who}:null;
       open=id;who=focus;
       overlay.hidden=!id;hud.inert=!!id;
+      // The stock rail returns as a sheet closes. Captions drawn while it was away make room.
+      if(!id&&old&&f.town&&CountryMap.accepts(site)&&!view.flight&&!view.roaming&&hud.querySelector('.yard-pin,.atlas-pin'))CountryMap.spaceYard(hud);
       overlay.dataset.sheet=id;
       overlay.dataset.project=id==='plot'?focus:'';
       overlay.dataset.place=id==='territory'&&focus?String(focus):'';
@@ -115795,7 +116685,7 @@ const FarmUI=(()=>{
       return '<span class="handoff">'+face(r.buyer,32)+'<b>'+r.buyer.name+'</b><span>'+goods+'</span>+'+coins(r.earned)+'</span>';
     }
     return {draw,credit,present,notice,tick,receipt,chooseSeeds,get changingSeeds(){return !!changing;},markerUpdate:()=>placeMarkers(hud,view),coins,pic,face,projectArt:town.projectArt,holdStock:stockStrip.send,
-      setDesk(...args){town.setDesk(...args);stamp='';},setSection:town.setSection,get section(){return town.section;},picking:town.picking,suggestion:town.suggestion,specialStep:town.specialStep,get planning(){return town.planning;},
+      setDesk(...args){town.setDesk(...args);stamp='';},setTip(open){if(town.tipOpen!==!!open){town.setTip(open);stamp='';}},get tipOpen(){return town.tipOpen;},aside:town.aside,setSection:town.setSection,get section(){return town.section;},picking:town.picking,suggestion:town.suggestion,specialStep:town.specialStep,get planning(){return town.planning;},
       clearNotice(){toast.hidden=true;},get focus(){return who;},get parent(){return parent;},get open(){return open;}};
   }
   return {create,names,action};
@@ -115880,14 +116770,15 @@ const FarmNotebook=(()=>{
       if(!row||!scroll)return;
       anchor={id:ui.open,...rowAt(row)};
     }
+    const cardKey=(f,slot)=>{const q=order(f,slot);return q?q.name+JSON.stringify(q.need):null;};
     function valid(f){
       if(!ticket||ticket.farm!==f)return false;
       const {id,focus,anchor}=ticket.page;
       if(id==='plot')return !!lot(f,focus)&&!installed(f,focus)&&
         (focus!=='land'||nextLand(f)?.site===ticket.bed);
       if(!anchor)return true;
-      if(!/^\d+$/.test(anchor))return firstOrder(f)?.project===anchor;
-      return ticket.slot===f.next[+anchor];
+      // The same card must still be on the board: a delivered one is replaced.
+      return /^\d+$/.test(anchor)&&ticket.slot===cardKey(f,+anchor);
     }
     // A single short trip can include several stops. Going from a bill
     // to the forest and then the sawmill keeps the same return address.
@@ -115899,7 +116790,7 @@ const FarmNotebook=(()=>{
       const page=history[i];
       if(page.id==='plot'&&installed(f,page.focus))return;
       ticket={farm:f,site,page,bedOrigin:view.bedOrigin,parents:history.slice(0,i),saved:new Map(saved),bed:nextLand(f)?.site,
-        slot:page.anchor!=null?f.next[+page.anchor]:null,pose:view.readMap?.()};
+        slot:page.anchor!=null?cardKey(f,+page.anchor):null,pose:view.readMap?.()};
     }
     function take(f){
       const savedTicket=valid(f)?ticket:null;
@@ -115946,8 +116837,10 @@ async function startFarm(){
   const storedPrefs=read(rootKey+'.prefs');
   // A shared language preference for DEV scenarios, isolated from the real farm.
   const languageKey=(dev?'dev.':'')+'hushberry.lang';
-  let lang='en';
-  try{if(localStorage.getItem(languageKey)==='ru')lang='ru';}catch{if(storedPrefs?.lang==='ru')lang='ru';}
+  // Without a saved choice the phone's language decides. A saved choice wins.
+  let chosen=null;
+  try{chosen=localStorage.getItem(languageKey);}catch{chosen=storedPrefs?.lang||null;}
+  const lang=FarmClarity.language(chosen,navigator.language);
   FarmText.init(frame,lang);
   const saved=Array.isArray(storedPrefs?.favorites)?storedPrefs.favorites:[];
   const prefs={lang,hideStock:!!storedPrefs?.hideStock,quality:['auto','eco','high'].includes(storedPrefs?.quality)?storedPrefs.quality:'auto',mute:!!storedPrefs?.mute,hints:storedPrefs?.hints!==false,labels:!!storedPrefs?.labels,
@@ -116041,7 +116934,7 @@ async function startFarm(){
     if(!f.begun){calibrate();f.begun=true;}
     clock();
   }
-  let replay=false;
+  let replay=false,arrival=null,binTick=-1;
   function showReturn(last){
     if(last&&prefs.hints&&FarmSteps.resume(f,last.site)){
       view.resume=last;staleUI=true;
@@ -116091,6 +116984,9 @@ async function startFarm(){
       ui.chooseSeeds(b,focus);resetHint();return true;
     }
     if(f.town){
+      // Playtest 17: one door for selling. Every old Market entry (the
+      // balance, the S key, goto('market'), "Earn more") opens the pantry.
+      if(id==='market'){id='pantry';focus=null;}
       if(id==='hireOffer')f.town.intro.hiring=true;
       if(id==='preview'){id='plot';focus=focus==='bed'?'land':focus;}
       if(id==='powerBuy'||id==='hiveShop'){focus=id==='powerBuy'?'power':'hive';id='plot';}
@@ -116148,7 +117044,7 @@ async function startFarm(){
     if(held)release();
     if(ui.open)modal();
     if(id!==site&&sampling(f,site))endSample(f,site);
-    ui.setDesk();
+    ui.setDesk();ui.setTip(false);
     if(id!=='farm')startClock();
     if(id==='bakery'&&site!==id&&!f.bakery&&f.pinned==='gardenKit'&&f.springs.route==='trade')f.recipe='bread';
     if(id==='bakery'&&site!==id&&!f.bakery&&pastry(f.pinned))f.recipe=f.pinned;
@@ -116179,6 +117075,8 @@ async function startFarm(){
     for(const k of Object.keys(data.stock))data.stock[k]=Math.max(data.stock[k],12);
     showEstate(data);
     dev?.furnish(data);
+    // The board is drawn for the finished farm, not for a half-furnished one.
+    data.town.cards=[];fillBoard(data);
     return data;
   }
   function practiceMode(enabled=!practice){
@@ -116222,11 +117120,11 @@ async function startFarm(){
       const work=target??(a.id&&CATALOG[a.id]?.site);
       // Group work already skips unprepared soil. Other finished beds
       // must remain usable while a different one is being framed.
-      if(!['order','firstOrder','sell','pin','bookmarkLot','buildLot','page','dockBuy','cartTrade','cartMix','hire','group'].includes(a.type)&&
+      if(!['order','sell','pin','bookmarkLot','buildLot','page','dockBuy','cartTrade','cartMix','hire','group'].includes(a.type)&&
           projects.current(f,work))return null;
     }
     const stopped=a.type==='halt'&&(a.id?drives(f).find(d=>d.run?.id===a.id):f.drive);
-    const origins=f.town&&(a.type==='order'||a.type==='firstOrder')?moments.origins(f,a):null;
+    const origins=f.town&&a.type==='order'?moments.origins(f,a):null;
     const r=act(f,a);
     if(!r)return null;
     if(origins)moments.handOver(r,origins);
@@ -116353,9 +117251,9 @@ async function startFarm(){
       case 'secondLoaf':{
         if(site!=='bakery'||f.bakery?.stage!=='baked'||f.bakery.id!=='bread'||forLida(f)!==1)break;
         if(!run({type:'keep'}))break;
-        const q=firstOrder(f);
+        const q=breadOrder(f);
         if(f.stock.flour>=ingredients('bread',1,f).flour)run({type:'bake',id:'bread',n:1});
-        else dispatch(ui.specialStep(f,q,site,tool)[0]);
+        else if(q)dispatch(ui.specialStep(f,q,site,tool)[0]);
         break;
       }
       case 'again':{
@@ -116433,6 +117331,37 @@ async function startFarm(){
       }
       case 'foldAdvice':
         t.intro.quietAdvice=!t.intro.quietAdvice;t.rev++;schedule();staleUI=true;break;
+      // Advice that is not about the work in hand opens on request only.
+      case 'adviceTip':
+        if(!ui.open&&!view.flight){ui.setTip(true);staleUI=true;}
+        break;
+      case 'tipClose':staleUI=true;break;
+      case 'goBed':
+        if(!ui.open&&typeof site==='number'&&+key>=0&&FarmClarity.nextWork(f,site)===+key)
+          visit(+key,false,false,view.bedOrigin||districtOf(site));
+        break;
+      // Lead to the thing first, then open its sheet. Nothing is paid here.
+      case 'showLot':{
+        const q=lot(f,key);
+        if(!q||installed(f,key)){modal('shop');break;}
+        if(ui.open)modal();
+        const home=key==='land'?(q.site<4?'farm':'fields'):districtOf(q.site);
+        if(site!==home&&districtOpen(f,home)&&visit(home))arrival='plot:'+key;
+        else modal('plot',key);
+        break;
+      }
+      case 'showNew':{
+        const card=FarmClarity.levelCard(+key);
+        modal();
+        const [kind,name]=card.target.split(':');
+        if(kind==='plot')dispatch('showLot:'+name);
+        else if(kind==='sowNew'){
+          const i=f.beds.findIndex((b,k)=>b&&b.phase!=='grow'&&!sum(b.seeds)&&!hiredAt(f,k));
+          visit(i>=0?i:'farm');
+        }else if(kind==='site'){if(!visit(name))visit('valley');}
+        else if(card.target)dispatch(card.target);
+        break;
+      }
       case 'nextBed':
         if(!ui.open&&typeof site==='number'&&!t.intro.quietAdvice&&FarmSteps.nextBed(f,site)===+key&&+key>=0)
           visit(+key,false,false,view.bedOrigin||districtOf(site));
@@ -116459,13 +117388,11 @@ async function startFarm(){
         log('event','materials',{project,id:key,payment:id,n:w.qty});
         break;
       }
-      case 'buildHere':case 'construct':{
+      // The only place a building is paid for is its own open sheet.
+      case 'construct':{
         const q=lot(f,key);
         if(!q)break;
-        if(id==='buildHere'){
-          if(ui.open||view.flight||typeof site!=='number'||!prefs.hints||t.intro.quietAdvice||
-              FarmSteps.start(f,site)?.build!==key||!frame.querySelector('#hud [data-act="buildHere:'+key+'"]'))break;
-        }else if(ui.open!=='plot'||ui.focus!==key)break;
+        if(ui.open!=='plot'||ui.focus!==key)break;
         if(!run({type:'buildLot',id:key})){notice('Check materials and balance');break;}
         modal();
         const to=FarmConstruction.location(key,q);
@@ -116674,27 +117601,26 @@ async function startFarm(){
       }
       case 'freePlay':t.intro.firstBed=true;staleUI=true;schedule();break;
       case 'replayHints':prefs.hints=true;t.intro={};tipErrors=0;save();modal();notice('Gesture hints on');break;
+      // The special card steps aside until it is delivered or followed again.
       case 'later':{
-        const q=firstOrder(f);
-        if(!q||q.project!==key||q.ready)break;
-        t.intro['later.'+key]=true;
-        if(t.errand===key)t.errand=null;
+        const q=specialCard(f);
+        if(!q||q.ready)break;
+        t.intro['later.special']=true;
+        if(q.lot&&t.errand===q.lot)t.errand=null;
         t.rev++;schedule();break;
       }
       case 'focusFirst':{
-        const q=firstOrder(f);
-        if(!q||q.project!==key||ui.open!=='orders')break;
-        delete t.intro['dismissed.'+key];delete t.intro['later.'+key];
+        const q=specialCard(f);
+        if(!q||q.locked||ui.open!=='orders')break;
+        delete t.intro['later.special'];
+        if(q.lot){delete t.intro['dismissed.'+q.lot];delete t.intro['later.'+q.lot];}
         t.rev++;modal();schedule();
-        if(!q.built&&f.coins>=BUILDINGS[key].price)modal('plot',key);
-        else{
-          // The selected card specifies the job even when another customer
-          // can already be served. Never remove the player's own bookmark.
-          if(!q.built)followBill(f,key);
-          const [cmd]=ui.specialStep(f,q,site,tool);
-          if(cmd==='orders'&&fundingOrder(f,q)?.ready)modal('orders');
-          else dispatch(cmd);
-        }
+        // The selected card specifies the job even when another customer
+        // can already be served. Never remove the player's own bookmark.
+        if(q.lot)followBill(f,q.lot);
+        const [cmd]=ui.specialStep(f,q,site,tool);
+        if(cmd==='orders'&&fundingOrder(f,q)?.ready)modal('orders');
+        else dispatch(cmd);
         break;
       }
       case 'handIn':case 'deliver':{
@@ -116708,7 +117634,7 @@ async function startFarm(){
         if(!q?.ready)break;
         if(!inList&&(projectRisk(f,q.need)||FarmSteps.conflict(f,q))){modal('orders');break;}
         const token=id==='deliver'?orderToken(f,q):key;
-        const delivered=run(q.project?{type:'firstOrder',id:q.project,token}:{type:'order',slot:q.slot,token});
+        const delivered=run({type:'order',slot:q.slot,token});
         // Both the list and the shortcut keep the current work surface.
         if(delivered){
           if(!f.unlockAll&&f.stats.orders===2&&q.need.flour===6)log('event','independent',reputation(f).level);
@@ -116724,6 +117650,7 @@ async function startFarm(){
     if(held?.g)return;
     const [id,key,arg,dest]=input.split(':');
     if(id!=='resumeWork')clearReturn();
+    if(ui.tipOpen&&id!=='adviceTip'){ui.setTip(false);staleUI=true;}
     clearTail();dirty=true;
     resetHint();
     if(id!=='mute')SFX.ui(['yard','close'].includes(id));
@@ -117603,8 +118530,11 @@ async function startFarm(){
       illuminate(null);buttonHint=null;return null;
     }
     const root=frame.querySelector('#hud');
-    if(ui.changingSeeds||tool==='sow'&&root.querySelector('.seedtray[data-browsed]')){
-      illuminate(null);buttonHint=null;return null;
+    // Playtest 18: seed packets get no hand and no glow. Which crop to grow is the
+    // player's call. Only a packet the player asked to be shown stays lit.
+    if(ui.changingSeeds||root.querySelector('.seedtray')){
+      if(!prompt?.isConnected||!prompt.matches('.seed'))illuminate(null);
+      buttonHint=null;return null;
     }
     if(typeof site==='number'&&Homestead.coaching(f)){
       const offer=root.querySelector('.hand-job');
@@ -117615,6 +118545,13 @@ async function startFarm(){
       illuminate(null);buttonHint=null;
       const link=step.dataset.guide==='other'&&step.querySelector('.route-step[data-act^="site:"]');
       return link&&time-lastUse>1800&&f.stats.orders<2?tapLesson(link,time):null;
+    }
+    // Playtest 17: the same step may wait behind the lamp on a bed or a bench.
+    // The hand then shows the lamp, not a local button that says otherwise.
+    const lamp=!step&&root.querySelector('.advice-tip[data-waits]');
+    if(lamp&&['other','buy','sale','next','deliver'].includes(lamp.dataset.waits)){
+      illuminate(null);buttonHint=null;
+      return lamp.dataset.waits==='other'&&time-lastUse>1800&&f.stats.orders<2?tapLesson(lamp,time):null;
     }
     if(CountryMap.accepts(site)){
       illuminate(null);
@@ -117636,20 +118573,16 @@ async function startFarm(){
     const ready=time-lastUse>(firstWash?120:handoff?535:f.town?.intro[lesson()]?CFG.HINT_MS:670);
     if(!ready||hint?.pixels?.length){illuminate(null);buttonHint=null;return null;}
     if(!prompt?.isConnected){
-      const orderId=typeof f.pinned==='number'?f.pinned:0;
-      const selection=FarmSteps.second(f,site);
-      const seed=(selection?.plant&&selection.target===site&&selection.item)||Object.keys(order(f,orderId)?.need||{}).find(id=>own(CROPS,id)&&seedAvailable(f,id)&&CROPS[id].seed<=f.coins);
       const el=handoff||
-        (tool==='sow'&&seed?root.querySelector('[data-act="seed:'+seed+'"]:enabled'):null)||
         root.querySelector('.workdock .actions :is(button.paper,button.primary,button.buy):enabled')||
-        root.querySelector('.workdock .actions button[data-act^="find:"]:enabled,.seedtray button:enabled');
+        root.querySelector('.workdock .actions button[data-act^="find:"]:enabled');
       illuminate(el);
     }
     if(!f.town||f.unlockAll||!prompt||prompt.disabled)return null;
     // The hand is for starting work, never for automatically selling, paying
     // or choosing between two equally valid outcomes.
     const action=prompt.dataset.act||'';
-    const guided=handoff||/^(seed|wash|mill|woodMake|bake|start|selectWash):/.test(action);
+    const guided=handoff||/^(wash|mill|woodMake|bake|start|selectWash):/.test(action);
     return guided&&time-lastUse>(firstWash?360:handoff?585:1480)?tapLesson(prompt,time):null;
   }
   function guide(time){
@@ -117711,6 +118644,16 @@ async function startFarm(){
     });
     syncTool();
     if(f.milestone&&!f.seenFair&&!ui.open&&!held&&!view.flight)modal('fair');
+    // Playtest 17: new interface never cuts a stroke or a camera move.
+    if(f.town&&!ui.open&&!held&&!tail&&!view.flight){
+      if(arrival){const next=arrival;arrival=null;dispatch(next);return;}
+      const level=moments.level();
+      if(level&&!f.unlockAll){moments.level(0);modal('levelUp',level);}
+    }
+    if(f.town&&Math.floor(time/1000)!==binTick){
+      binTick=Math.floor(time/1000);
+      if(FarmClarity.noteBins(f))schedule();
+    }
     const main=driveBy(f,site)?.run;
     const other=site==='wheel'&&f.wood.second?.run;
     SFX.tick(site,main||other,main&&other);
@@ -117844,7 +118787,7 @@ async function startFarm(){
   function state(){
     const s=clone(f);
     return {...s,site,screen:ui.open||site,tool,tools:projects.current(f,site)?[]:tasks(f,site),construction:projects.info(f),flight:view.flight,language:prefs.lang,hints:prefs.hints,muted:prefs.mute,
-      ready:f.beds.map(b=>mature(f,b)),pinnedOrder:pinnedOrder(f),offers:ORDERS.slice(0,openOrders(f)).map((_,n)=>order(f,n)),gesture:held?.g?.tool||null,
+      ready:f.beds.map(b=>mature(f,b)),pinnedOrder:pinnedOrder(f),offers:list(openOrders(f),n=>order(f,n)),gesture:held?.g?.tool||null,
       planting:plantingPlan(f),storage:pantry(f),destination:goalStep(f),preview:ui.open==='preview'?ui.focus:null,
       credited:!!held?.g?.done,
       aim:aim.current?{point:aim.current.p.slice(),screen:aim.screen(),gain:aim.current.gain}:null,
@@ -117930,7 +118873,7 @@ async function startFarm(){
   // A new price or customer may slide below a finger. A tap belongs only
   // to the button that received pointerdown. Debounce a second tap on the
   // same spot for one row-slide, including the final brick → Build change.
-  const pays=/^(handIn|deliver|buildHere|construct|getMaterial|tradeMaterial|splitMaterial|sell|barter|supplyBuy|tradeFor|mixFor|dockBuy):/;
+  const pays=/^(handIn|deliver|construct|getMaterial|tradeMaterial|splitMaterial|sell|barter|supplyBuy|tradeFor|mixFor|dockBuy):/;
   frame.addEventListener('pointerdown',e=>{
     if(!e.isPrimary)return;
     const button=e.target.closest('button[data-act]');
