@@ -84038,6 +84038,7 @@ const apiarySite=s=>s==='flowers'||Object.hasOwn(API_MENU,s);
 const apiRecipe=id=>typeof id==='string'&&Object.hasOwn(API_SITE,id);
 const rawApi=id=>['wax','honey','sunSeed'].includes(id);
 const apiDone=b=>b?.stage==='apiDone';
+const sunflowerYield=f=>woodOutput('sunSeed')*(f.apiary.yieldFactor||1);
 const apiHive=f=>f.apiary.build.progress===1;
 const apiHerb=id=>id==='infusion'||id==='herbOil';
 const apiLeafJob=f=>[f.apiary.jobs.honeyKitchen,f.apiary.jobs.oilpress].find(b=>batchActive(b)&&apiHerb(b.id));
@@ -85712,6 +85713,7 @@ function ripeningTarget(f,site){
       {site,plant:b,crop:b.crop,stamp:b.cycle}:null;
   }
   const fruit=GROVES[site],sun=site==='sunflowers';
+  if(sun&&f.apiary.jobs.sunflowers)return null;
   const plant=fruit?orchardRow(f,fruit):sun?f.apiary:['trellis','planter'].includes(site)?f.springs[site]:null;
   if(!plant||plant.yieldFactor)return null;
   const crop=fruit||(sun?'sunSeed':plant.trained&&plant.crop),stamp=sun?plant.sunAt:plant.until;
@@ -86071,7 +86073,7 @@ function pantry(f){
   if(f.wash)use(f.wash.id,f.wash.qty,'wash','wash');
   function job(id,n,site,fruit=null){
     for(const [k,v] of Object.entries(ingredients(id,n,fruit)))use(k,v,site,id);
-    bins[id].incoming+=n*woodOutput(id);
+    bins[id].incoming+=n*(id==='sunSeed'?sunflowerYield(f):woodOutput(id));
     if(hasCurl(id))bins.curl.incoming+=n;
   }
   for(const [site,b] of [['bakery',f.bakery],['shelf',f.shelf],['kitchen',f.kitchen],['candy',f.candy]]){
@@ -86095,7 +86097,7 @@ function pantry(f){
     }
   }
   if(!batchActive(f.apiary.jobs.sunflowers)){
-    bins.sunSeed.growing=woodOutput('sunSeed')*(f.apiary.yieldFactor||1);
+    bins.sunSeed.growing=sunflowerYield(f);
     if(!f.apiary.sunAt)bins.sunSeed.ripe=bins.sunSeed.growing;
   }
   if(f.apiary.buff)use('polish',1,'signboard','carvedSign');
@@ -88096,14 +88098,18 @@ function finishApi(f,g,p,emit){
       b.stage=next;b.progress=0;b.angle=0;b.p=[0,0];
       emit('finish',p,0,t);return;
     }
-    const id=b.id,qty=b.n*woodOutput(id)*(id==='sunSeed'&&!b.trial?w.yieldFactor||1:1);
+    const id=b.id,qty=id==='sunSeed'&&!b.trial?sunflowerYield(f):b.n*woodOutput(id);
     b.stage='apiDone';b.progress=1;
     if(!b.trial){
       if(id==='honey'){
         w.frames[b.slot]=f.now+CFG.COMB_MS;
         f.stock.wax++;f.stats.wax++;
       }
-      if(id==='sunSeed'){delete w.yieldFactor;w.sunAt=f.now+CFG.SUN_MS;}
+      if(id==='sunSeed'){
+        // The receipt belongs to this pick. The next cycle starts unboosted.
+        if(w.yieldFactor)b.harvestQty=qty;
+        delete w.yieldFactor;w.sunAt=f.now+CFG.SUN_MS;
+      }
       if(apiHerb(id)){takeNextLeaf(f);delete b.leaf;}
       if(id==='glazedBun'&&!f.stock.bun)f.glaze=null;
       f.stock[id]+=qty;f.stats[id]+=qty;
@@ -90014,8 +90020,10 @@ function validApiary(f,integer,validMask){
         b.stage==='fluteTart'&&b.progress!==sum(b.hits)/(TART_RIM-3)||
         !Array.isArray(b.trail)||b.trail.length>160||!b.trail.every(p=>point2(p,1))||
         s==='hive'&&!apiHive(f)&&(!b.trial||w.build.paid))return false;
+    if(b.harvestQty!==undefined&&(s!=='sunflowers'||b.trial||!apiDone(b)||
+       ![2,3,4].includes(b.harvestQty/woodOutput('sunSeed'))||!integer(b.harvestQty)))return false;
     if(apiDone(b)){
-      if(b.progress!==1||!b.trial&&(f.stock[b.id]<b.n*woodOutput(b.id)||s==='hive'&&!f.stock.wax))return false;
+      if(b.progress!==1||!b.trial&&(f.stock[b.id]<(b.harvestQty||b.n*woodOutput(b.id))||s==='hive'&&!f.stock.wax))return false;
     }else if(!API_STEPS[b.id].includes(b.stage)||!active(b.progress)||
         !b.trial&&(s==='hive'&&!apiReady(w,b.slot)||s==='sunflowers'&&w.sunAt))return false;
     if(b.twist!==undefined&&(b.id!=='glazedBun'||b.trial||!validGlaze(b.twist)))return false;
@@ -109527,7 +109535,7 @@ const PantryUI=({pic,icon,face,btn,coins,line,action,names,cropTarget,progressDo
       actionRow(id,'Unpack','Ready at the ferry','site:ferry'):'';
     if(springCrop(id))return actionRow('lemon','Greenhouse',roofReady(f)?springStep(f,id)[1]:'At Warm Springs',roofReady(f)?'site:'+SPRING_CROPS[id]:'site:glasshouse')+
       actionRow('gardenKit','Project',roofReady(f)?'Fittings':'2 frames + 2 panes',roofReady(f)?'springTools':'roofPlan');
-    if(id==='sunSeed')return actionRow('sunSeed','Sunflowers',f.apiary.sunAt?'Ripening':'Three measures per harvest','site:sunflowers');
+    if(id==='sunSeed')return actionRow('sunSeed','Sunflowers',f.apiary.sunAt?'Ripening':'Gather ×'+sunflowerYield(f),'site:sunflowers');
     if(id==='wax'||id==='honey')return actionRow('honey','Beehive',apiHive(f)?'One jar + one beeswax':'Try before building','site:hive')+
       actionRow('flowers','Flower beds',BLOOMS[f.apiary.row]+' honey','site:flowers');
     if(rawBend(id))return actionRow(id,'Shallows',recipeLimit(f,id)?'Gather ×'+n*woodOutput(id):'Refilling','openBend:'+id)+unpack+buy+rival;
@@ -109601,7 +109609,7 @@ const PantryUI=({pic,icon,face,btn,coins,line,action,names,cropTarget,progressDo
     const mark=btn('pin:'+id,icon('bookmark'),'markorder'+(f.pinned===id?' marked':''),'aria-label="'+
       (f.pinned===id?'Unpin ':'Pin ')+label(id)+'" aria-pressed="'+(f.pinned===id)+'"');
     const onBoard=pastry(id)&&!f.bakery&&site==='bakery',sugar=id==='sugar'&&!f.kitchen&&site==='kitchen'&&!motorAt(f,'sugar');
-    const price=GOODS[id]?coins(valueOfGoods(f,{[id]:n*woodOutput(id)})):'';
+    const price=GOODS[id]?coins(valueOfGoods(f,{[id]:n*(id==='sunSeed'?sunflowerYield(f):woodOutput(id))})):'';
     const starred=favorites.includes(id);
     const favorite=own(RECIPES,id)?btn('favorite:'+id,icon('favorite',20),'markorder starRecipe',
       'aria-label="'+(starred?'Remove from favorites':'Add to favorites')+'" aria-pressed="'+starred+'"'):'';
@@ -110642,7 +110650,7 @@ const ApiaryUI=(()=>{
           const honey=id==='honey',open=!honey||apiHive(f),ready=recipeLimit(f,id);
           const title=!open?'Build a hive':honey?ready?ready+' frames · '+BLOOMS[w.row]:'Filling combs':ready?'Tap the sunflowers':'Ripening';
           const buy=!open?chip('hiveShop','Build '+coins(CFG.HIVE_PRICE),true):
-            ready?chip('apiStart:'+id,honey?'Lift frame':'Gather ×3',true):chip(honey?'site:chandler':'site:oilpress',honey?'Candles':'Oil press',true);
+            ready?chip('apiStart:'+id,honey?'Lift frame':'Gather ×'+sunflowerYield(f),true):chip(honey?'site:chandler':'site:oilpress',honey?'Candles':'Oil press',true);
           const tops=honey?chip('site:flowers',pic('flowers',23)+'Flowers')+chip('site:chandler',pic('candle',22)+'Candles'):
             chip('site:oilpress',pic('oil',23)+'Oil press')+chip('openRecipe:seedLoaf',pic('seedLoaf',23)+'Loaf');
           return links(book(id)+tops)+progressDock(title,chip('apiStart:'+id+':trial','Try')+buy,null,false);
@@ -116354,6 +116362,9 @@ const FarmText=(()=>{
     "frames ·":"рамки ·",
     "Tap the sunflowers":"Нажимай на подсолнухи",
     "Gather ×3":"Собери ×3",
+    "Gather ×6":"Собери ×6",
+    "Gather ×9":"Собери ×9",
+    "Gather ×12":"Собери ×12",
     "Berries":"Ягоды",
     "Herbs":"Травы",
     "Rack":"Стеллаж",
@@ -117983,7 +117994,7 @@ const FarmUI=(()=>{
       '<div class="actions">'+main+helper+'</div>'+footer+'</div>';
   }
   function resultDock(f,job,bar,id){
-    const n=job.n||1,qty=n*woodOutput(id),cost=ingredients(id,n,f);
+    const n=job.n||1,qty=id==='sunSeed'&&job.harvestQty||n*woodOutput(id),cost=ingredients(id,n,f);
     if(id==='bread'&&forLida(f)&&qty>saleCount(f,id)){
       const q=breadOrder(f),flour=ingredients('bread',1,f).flour;
       const shortage=Math.max(0,flour-f.stock.flour);
