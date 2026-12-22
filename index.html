@@ -2622,14 +2622,21 @@ const FarmHost=(()=>{
     if(busy)return;
     busy=true;offer=null;
     const request=run;
+    let shown=false;
     try{
-      if(won&&sdk?.level?.next){await sdk.level.next();callbacks.adBreak?.();}
+      if(won&&sdk?.level?.next){
+        // next() is mandatory even when level ads are disabled. A void
+        // completion or a native pause alone says nothing about a showing.
+        const result=await sdk.level.next();
+        shown=result===true||result?.shown===true;
+      }
     }catch{} // An unavailable interstitial never cancels the navigation.
     // On some devices the ad promise settles before the resume event.
     // Hold the original button, including Back, until the UI can act on it.
     if(paused)await new Promise(resolve=>{afterResume=resolve;});
     busy=false;
     if(request!==run)return;
+    if(shown)callbacks.adBreak?.();
     if(won)start(level,tag);
     move();
   }
@@ -2676,9 +2683,16 @@ const FarmHost=(()=>{
     offer={level,amount,run,claimed:false};
     ads.offerShown('ad_rewarded_level_bonus');
   }
-  function grant(ticket){
-    if(!ticket||ticket.run!==run||ticket.claimed)return;
+  // Both the immediate SDK result and rewardLate use this same receipt.
+  // A failed request must not keep pushing back the next news story.
+  function confirmReward(ticket){
+    if(!ticket||ticket.run!==run||ticket.claimed)return false;
     ticket.claimed=true;
+    callbacks.adBreak?.();
+    return true;
+  }
+  function grant(ticket){
+    if(!confirmReward(ticket))return;
     if(late===ticket)late=null;
     callbacks.award?.(ticket.amount);
   }
@@ -2686,9 +2700,9 @@ const FarmHost=(()=>{
     if(!offer||busy)return;
     const ticket=offer;offer=null;late=ticket;busy=true;
     try{
-      if(await sdk.ads.rewarded('ad_rewarded_level_bonus'))grant(ticket);
+      if(await sdk.ads.rewarded('ad_rewarded_level_bonus')===true)grant(ticket);
     }catch{} // Only the SDK may confirm an award.
-    finally{busy=false;callbacks.adBreak?.();callbacks.offerClosed?.(ticket.claimed);}
+    finally{busy=false;callbacks.offerClosed?.(ticket.claimed);}
   }
   // Some wrappers deliver pause before the promise resolves, some do not.
   // Hold the farm clock in both cases. The native resume can arrive last.
@@ -2698,7 +2712,7 @@ const FarmHost=(()=>{
     callbacks.visibility?.();
     try{
       const ok=await play();
-      return ok&&request===run;
+      return ok===true&&request===run;
     }catch{return false;}
     finally{
       if(paused)await new Promise(resolve=>{afterResume=resolve;});
@@ -2731,8 +2745,7 @@ const FarmHost=(()=>{
       try{impression(sdk.ads);}catch{}
     }
     function award(ticket){
-      if(!ticket||ticket.run!==run||ticket.claimed)return;
-      ticket.claimed=true;
+      if(!confirmReward(ticket))return;
       if(pending===ticket)pending=null;
       grant(ticket.item);
     }
@@ -2742,7 +2755,6 @@ const FarmHost=(()=>{
       const ok=await duringAd(()=>play(sdk.ads));
       if(ok===true)award(ticket);
       if(ticket.run!==run)return;
-      callbacks.adBreak?.();
       callbacks.rewardClosed?.(ticket.claimed);
     }
     return {prepare,show,watch,late:()=>award(pending),get pending(){return !!pending;},
@@ -116872,7 +116884,9 @@ const FarmNews=(()=>{
       cancel();due=time+config.NEWS_INTERVAL_MS;
     }
     function otherAd(time){
-      cancel();due=Math.max(due,time+config.NEWS_GAP_MS);
+      // suspend() adds the entire time away on resume. A confirmation
+      // delivered while paused belongs to the last active instant.
+      cancel();due=Math.max(due,(sleepAt??time)+config.NEWS_GAP_MS);
     }
     return {cancel,released,take,suspend,returned,otherAd,get armed(){return quiet!==null;}};
   }
