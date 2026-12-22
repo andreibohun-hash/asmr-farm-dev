@@ -2354,9 +2354,35 @@ article.tracked{box-shadow:inset 0 0 0 2px #466e47,0 2px 5px #5a572620;backgroun
 #hud .harvest-video>span{display:grid;gap:2px;line-height:1.08;text-align:left}
 #hud .harvest-video strong{font-weight:990}
 #hud .harvest-video small{font-size:14px;color:#234536;font-weight:910}
-#hud .test-film{display:inline-flex;align-items:center;justify-content:center;flex:none;background:#184537;
+#hud .test-film,#card .test-film{display:inline-flex;align-items:center;justify-content:center;flex:none;background:#184537;
   color:#fff3c9;font-weight:990;font-size:12px;padding:5px;border-radius:8px}
 .watch-film{flex:none;filter:drop-shadow(0 1px 0 #fff6cf)}
+
+/* The regular delivery stays on the left. The movie icon and a separate
+   gold button keep the optional coin reward distinct from the star quote. */
+#scroll .order-buttons{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);gap:9px;margin:10px 0 2px}
+#frame #scroll .short-order .order-buttons .deliver-order{
+  margin:0;min-width:0;padding:5px 7px;gap:5px;line-height:1.04;font-size:16px;
+  color:#fffce4;background:linear-gradient(#459566,#268058 50%,#1d6b4c);border-color:#1e704f;
+  box-shadow:inset 0 1.5px 0 #f7ffca6b,0 2.5px 0 #14452f,0 4px 8px #3a462434}
+#frame #card .coin-video{
+  display:flex;align-items:center;justify-content:center;flex:none;gap:8px;
+  padding:6px 9px;min-width:0;min-height:48px;line-height:1.07;font-weight:960;
+  font-size:clamp(15px,4.35vw,18px);color:#4a3014;background:var(--brass);
+  border:1px solid #edb04f;box-shadow:var(--lip);border-radius:16px;white-space:normal}
+#card .coin-video>span{min-width:0;overflow-wrap:anywhere}
+#card .purchase-coins{margin:5px 15px 0}
+#frame #card .purchase-coins b{display:inline-flex;align-items:center;gap:2px;flex:none;
+  padding:5px 9px;background:#ffeeb8;border-radius:20px;box-shadow:inset 0 1px 3px #a46d1666;color:#604016;font-size:17px}
+#frame #card .purchase-coins .coins{font-size:inherit;gap:3px}
+#card .coin-video:disabled{opacity:.65}
+@media(max-width:355px){
+  #frame #card .coin-video{padding-inline:6px;gap:5px}
+  #card .coin-video .watch-film{width:24px}
+  #card .coin-video .test-film{font-size:11px;padding:4px}
+  #frame #scroll .short-order .order-buttons .deliver-order{font-size:15px;gap:3px}
+  #scroll .order-buttons .deliver-order>svg{display:none}
+}
 
 /* Local news. Brass trim and a deep green cabinet around the farm scene. */
 .news-layer{position:absolute;inset:0;z-index:40;background:#081f1caa;display:flex;
@@ -2584,7 +2610,7 @@ const FarmHost=(()=>{
   const safe=sdk?.gpu?.safe===true;
   let loaded=false,share=0,active=0,won=false,busy=false,paused=false,callbacks={};
   let balance,lesson=0,offer=null,late=null,run=0,afterResume=null,screenName;
-  let holding=false;
+  let holding=false,flags={};
   // A missing feature on an older shell must never prevent offline play.
   function progress(value){
     const next=Math.min(1,value);
@@ -2611,7 +2637,8 @@ const FarmHost=(()=>{
     }
   }
   function reset(level,tag){
-    run++;offer=late=null;build.reset();harvest.reset();balance=undefined;lesson=0;
+    run++;offer=late=null;balance=undefined;lesson=0;
+    for(const place of places.values())place.reset();
     screenName=undefined;
     if(loaded&&!won)sdk?.leave?.('reset');
     if(loaded)start(level,tag);
@@ -2676,12 +2703,13 @@ const FarmHost=(()=>{
     if(offer?.level===level)return;
     offer=null;
     const ads=sdk?.ads;
-    if(!ads?.rewarded||!ads.offerShown||!ads.isRewardedReady?.('ad_rewarded_level_bonus'))return;
+    if(flags.LEVEL_BONUS===false)return;
+    try{if(!ads?.rewarded||!ads.offerShown||!ads.isRewardedReady?.('ad_rewarded_level_bonus'))return;}catch{return;}
     let amount=6;
     if(sdk.config?.get)try{amount=sdk.config.get('coins_rewarded_level_bonus',6);}catch{return;}
     if(!Number.isSafeInteger(amount)||amount<1||amount>10000)return;
     offer={level,amount,run,claimed:false};
-    ads.offerShown('ad_rewarded_level_bonus');
+    try{ads.offerShown('ad_rewarded_level_bonus');}catch{offer=null;}
   }
   // Both the immediate SDK result and rewardLate use this same receipt.
   // A failed request must not keep pushing back the next news story.
@@ -2728,44 +2756,62 @@ const FarmHost=(()=>{
   // Query readiness on entry, then let the HUD repaint without polling.
   // Keep the ticket attached to the exact job, even if a different plot
   // or save is open when the SDK sends a delayed reward.
-  function placement(ready,impression,play,grant){
+  function placement(flag,ready,impression,play,grant){
     let target=null,offer=null,pending=null;
-    function prepare(item){
-      if(item===target)return !!offer;
-      target=item;offer=null;
-      if(!item||busy||paused)return false;
-      const ads=sdk?.ads;
-      try{if(!ads?.rewarded||!ads.offerShown||!ready(ads))return false;}catch{return false;}
-      offer={item,run,claimed:false,shown:false};
-      return true;
-    }
-    function show(item){
-      if(!offer||offer.item!==item||offer.shown)return;
-      offer.shown=true;
-      try{impression(sdk.ads);}catch{}
-    }
     function award(ticket){
       if(!confirmReward(ticket))return;
       if(pending===ticket)pending=null;
       grant(ticket.item);
     }
-    async function watch(item){
-      if(busy||paused||!offer?.shown||offer.item!==item)return;
-      const ticket=offer;offer=null;pending=ticket;
-      const ok=await duringAd(()=>play(sdk.ads));
-      if(ok===true)award(ticket);
-      if(ticket.run!==run)return;
-      callbacks.rewardClosed?.(ticket.claimed);
+    // A board can have several ready orders. Each visible button owns a
+    // separate receipt, while the native player accepts just one request.
+    function issue(item){
+      if(!item||flags[flag]===false||busy||paused)return null;
+      const ads=sdk?.ads;
+      try{if(!ads?.rewarded||!ads.offerShown||!ready(ads))return null;}catch{return null;}
+      const ticket={item,run,claimed:false,shown:false,used:false};
+      function show(){
+        if(ticket.run!==run||ticket.shown)return;
+        ticket.shown=true;
+        try{impression(ads);}catch{}
+      }
+      async function showRewarded(){
+        if(busy||paused||!ticket.shown||ticket.used||ticket.run!==run)return;
+        ticket.used=ticket.playing=true;pending=ticket;
+        const ok=await duringAd(()=>play(ads));
+        ticket.playing=false;
+        if(ok||ticket.confirmed)award(ticket);
+        if(ticket.run===run)callbacks.rewardClosed?.(ticket.claimed);
+      }
+      return {show,showRewarded,get used(){return ticket.used;}};
     }
-    return {prepare,show,watch,late:()=>award(pending),get pending(){return !!pending;},
+    // In the field there is a single active job or crop at a time.
+    function prepare(item){
+      if(item!==target){target=item;offer=issue(item);}
+      return !!offer&&!offer.used;
+    }
+    function late(){
+      if(pending?.playing)pending.confirmed=true;
+      else award(pending);
+    }
+    return {issue,prepare,show:item=>item===target&&offer?.show(),
+      watch:item=>item===target&&offer?.showRewarded(),late,get pending(){return !!pending;},
       reset(){target=offer=pending=null;}};
   }
-  const build=placement(ads=>ads.isRewardedReady?.('ad_rewarded_build_skip'),
+  const build=placement('BUILD_SKIP',ads=>ads.isRewardedReady?.('ad_rewarded_build_skip'),
     ads=>ads.offerShown('ad_rewarded_build_skip'),ads=>ads.rewarded('ad_rewarded_build_skip'),
     job=>callbacks.finishBuild?.(job));
-  const harvest=placement(ads=>ads.isRewardedReady?.('ad_rewarded_ripen'),
+  const harvest=placement('HARVEST_REWARD',ads=>ads.isRewardedReady?.('ad_rewarded_ripen'),
     ads=>ads.offerShown('ad_rewarded_ripen'),ads=>ads.rewarded('ad_rewarded_ripen'),
     ticket=>callbacks.ripen?.(ticket));
+  const orderVideo=placement('ORDER_DOUBLE',ads=>ads.isRewardedReady?.('ad_rewarded_order_double'),
+    ads=>ads.offerShown('ad_rewarded_order_double'),ads=>ads.rewarded('ad_rewarded_order_double'),
+    ticket=>callbacks.coinReward?.(ticket));
+  const purchaseVideo=placement('PURCHASE_COINS',ads=>ads.isRewardedReady?.('ad_rewarded_purchase_coins'),
+    ads=>ads.offerShown('ad_rewarded_purchase_coins'),ads=>ads.rewarded('ad_rewarded_purchase_coins'),
+    ticket=>callbacks.coinReward?.(ticket));
+  const places=new Map([['ad_rewarded_build_skip',build],['ad_rewarded_ripen',harvest],
+    ['ad_rewarded_order_double',orderVideo],['ad_rewarded_purchase_coins',purchaseVideo]]);
   function viewport(v=sdk?.viewport){
     if(!(v?.width>0&&v?.height>0))return;
     const frame=document.getElementById('frame');
@@ -2785,8 +2831,8 @@ const FarmHost=(()=>{
     frame.style.left=(left-right)/2+'px';
     callbacks.resize?.();
   }
-  function listen(actions){
-    callbacks=actions;
+  function listen(actions,config={}){
+    callbacks=actions;flags=config;
     if(!sdk?.on)return;
     viewport();
     sdk.on('viewport',viewport);
@@ -2801,10 +2847,13 @@ const FarmHost=(()=>{
     sdk.on('rewardLate',event=>{
       const id=typeof event==='string'?event:event?.id??event?.place??event?.placement;
       // An old bridge may omit the place. Never guess between pending rewards.
-      if(!id&&Number(!!late)+Number(build.pending)+Number(harvest.pending)!==1)return;
-      if(id==='ad_rewarded_build_skip'||!id&&build.pending)build.late();
-      else if(id==='ad_rewarded_ripen'||!id&&harvest.pending)harvest.late();
-      else if(id==='ad_rewarded_level_bonus'||!id)grant(late);
+      if(id==='ad_rewarded_level_bonus')grant(late);
+      else if(id)places.get(id)?.late();
+      else{
+        const pending=[...places.values()].filter(place=>place.pending);
+        if(pending.length+Number(!!late)!==1)return;
+        if(late)grant(late);else pending[0].late();
+      }
     });
   }
   function settings(prefs,stored){
@@ -2821,6 +2870,7 @@ const FarmHost=(()=>{
   }
   return {debug,devBuild,portable,safe,progress,ready,complete,leaveResult,reset,wallet,purchase,screen,click,tutorial,
     openBonus,watch,viewport,listen,settings,writeSettings,broadcast,
+    orderOffer:orderVideo.issue,purchaseOffer:purchaseVideo.issue,
     prepareSkip:build.prepare,showSkip:build.show,watchSkip:build.watch,
     prepareHarvest:harvest.prepare,showHarvest:harvest.show,watchHarvest:harvest.watch,
     get hasNews(){return typeof sdk?.ads?.interstitial==='function';},
@@ -82874,9 +82924,12 @@ window.FarmDev=(()=>{
   const COINS=1000,STOCK=20,SPEEDS=[.5,1,2,4],JUMPS=[1,6,60,480];
   // Optional shareable playtests. No reads, writes or reset actions reach
   // either persistent farm. Reloading the URL replays the same choice.
-  const scene=new URLSearchParams(location.search).get('try');
+  const requested=new URLSearchParams(location.search).get('try');
+  // Disposable web previews never edit a saved farm or call an ad SDK.
+  const rewardDemo=!FarmHost.portable&&['double','short'].includes(requested)?requested:null;
+  const scene=rewardDemo==='double'?'orders':rewardDemo==='short'?'build':requested;
   const demo=['first','news','plots','gardens','seeds','route','hearth','build','wash','mill','loaf','peel','helper','oven','woods','corn','pie','saw','orders','bread','juice','dinner','kettle','orchard'].includes(scene)?scene:null;
-  let offers=demo==='news'&&!FarmHost.portable;
+  let offers=!!rewardDemo||demo==='news'&&!FarmHost.portable;
   const memory=demo?new Map():null;
   const storage=memory?{getItem:key=>memory.get(key)??null,setItem:(key,value)=>memory.set(key,value)}:null;
   // The board of orders is written down at once, as it is after any action.
@@ -82930,7 +82983,13 @@ window.FarmDev=(()=>{
       f.stats.orders=f.next[0]=level===2?1:2;
       f.coins=f.earned=level===2?24:198;
       f.beds[0]=makeBed();f.stock.carrot=9;
-      if(demo==='build')return f;
+      if(demo==='build'){
+        if(rewardDemo==='short'){
+          f.town.seen.wheat=true;f.stock.carrot=0;
+          f.coins=f.earned=Math.max(0,BUILDINGS.mill.price-CFG.PURCHASE_AMOUNT);
+        }
+        return f;
+      }
       f.town.built.wash=true;
       if(demo==='wash'){act(f,{type:'wash',id:'carrot'});return f;}
       f.stats.wash=6;f.stock.carrot=3;f.firstCrop='wheat';
@@ -83168,7 +83227,8 @@ window.FarmDev=(()=>{
             <select id="dev-story" aria-label="Farm news"></select>
             ${button('news','Watch news','dev-go')}
           </div>
-          ${FarmHost.portable?'':'<div class="dev-row">'+button('offers','Test offers')+'</div>'}
+          ${FarmHost.portable?'':'<div class="dev-row">'+button('offers','Test offers')+'</div>'+
+            '<div class="dev-row" id="dev-coin-tests" hidden>'+button('double','Ready order')+button('short','Short on coins')+'</div>'}
         </section>
         <section>
           <h3>Supplies <span id="dev-balance"></span></h3>
@@ -83235,6 +83295,7 @@ window.FarmDev=(()=>{
       if(control('offers')){
         control('offers').textContent='Test offers · '+(offers?'On':'Off');
         control('offers').setAttribute('aria-pressed',String(offers));
+        find('coin-tests').hidden=!offers;
       }
       for(const n of SPEEDS)control('speed-'+n).setAttribute('aria-pressed',String(n===speed));
       result.textContent=message;
@@ -83283,7 +83344,13 @@ window.FarmDev=(()=>{
       }
       if(id==='offers'&&!FarmHost.portable){
         offers=!offers;commit();
-        update(offers?'DEV buttons on growing crops and active builds.':'Preview buttons hidden.');
+        update(offers?'Try these orders and purchases on a temporary farm.':'Preview buttons hidden.');
+        return;
+      }
+      if(!FarmHost.portable&&offers&&(id==='double'||id==='short')){
+        const url=new URL(location.href);
+        url.hash='';url.searchParams.set('try',id);
+        if(url.href===location.href)location.reload();else location.assign(url);
         return;
       }
       if(demo&&(id==='replay'||id==='leave')){
@@ -83357,7 +83424,8 @@ window.FarmDev=(()=>{
     if(demo==='wash'&&!location.hash)game.goto('wash',true);
     if(demo==='mill'&&!location.hash)game.goto('mill',true);
     if(demo==='seeds'&&!location.hash)game.goto(3,true);
-    if(demo==='build'&&!location.hash)game.click('plot:wash');
+    if(demo==='build'&&!location.hash)game.click(rewardDemo==='short'?'plot:mill':'plot:wash');
+    if(rewardDemo==='double'&&!location.hash)game.click('orders');
     if(['dinner','kettle','orchard'].includes(demo)&&!location.hash)game.click('orders');
     if(demo==='saw'&&!location.hash)game.goto('sawmill',true);
     if(demo==='news'&&!location.hash)game.goto(0,true);
@@ -83399,6 +83467,8 @@ const farmRC=(()=>{
 const ripeningRate=Math.min(20,farmRC.config.get('ripening_time_rate',1.0));
 const growingMs=ms=>Math.max(1,Math.round(ms*ripeningRate));
 // Local x,z coordinates in metres. Positive z points towards the player.
+// The master switch leaves news and the wrapper's level ads independent.
+const rewardedEnabled=farmRC.config.get('rewarded_enabled',1)===1;
 const CFG = Object.freeze({
   // The farm schedules opportunities. Launcher controls actual ad inventory and pacing.
   NEWS: farmRC.config.get('news_enabled',1)===1,
@@ -83412,8 +83482,13 @@ const CFG = Object.freeze({
   NEWS_CROPS:Math.min(6,farmRC.config.get('news_basket_extra',2)),
   NEWS_FLOUR:Math.min(4,farmRC.config.get('news_flour_extra',1)),
   NEWS_SPEED:Math.min(4,Math.max(1,farmRC.config.get('news_sun_growth_rate',2.0))),
-  BUILD_SKIP:farmRC.config.get('construction_skip_enabled',1)===1,
-  HARVEST_REWARD:farmRC.config.get('harvest_reward_enabled',1)===1,
+  // Read every placement even on a profile with all rewarded offers hidden.
+  BUILD_SKIP:farmRC.config.get('construction_skip_enabled',1)===1&&rewardedEnabled,
+  HARVEST_REWARD:farmRC.config.get('harvest_reward_enabled',1)===1&&rewardedEnabled,
+  LEVEL_BONUS:farmRC.config.get('level_bonus_enabled',1)===1&&rewardedEnabled,
+  ORDER_DOUBLE:farmRC.config.get('order_double_enabled',1)===1&&rewardedEnabled,
+  PURCHASE_COINS:farmRC.config.get('purchase_coins_enabled',1)===1&&rewardedEnabled,
+  PURCHASE_AMOUNT:farmRC.config.get('coins_rewarded_purchase',12), // Flat grant when a purchase is short.
   HARVEST_FACTOR:Math.min(4,Math.max(2,farmRC.config.get('rewarded_harvest_multiplier',2))),
   BUILD_SEC:Object.freeze({
     land:farmRC.config.get('construction_bed_sec',10),
@@ -88975,11 +89050,16 @@ function act(f,a){
     }
     case 'order':{
       const q=order(f,a.slot);
+      if(a.double&&(!CFG.ORDER_DOUBLE||!a.token||!f.town))return null;
       if(a.token&&(!q||a.token!==orderToken(f,q)))return null;
       if(!q||!q.ready||a.slot>=openOrders(f))return null;
       for(const [k,n] of Object.entries(q.need))moveStyle(f,k,n);
       takeIngredients(f,q.need);
-      result.earned=creditIncome(f,orderInvoice(f,q.need,q.rate??RATES[q.slot]));result.buyer=q.buyer;result.goods=q.need;f.stats.orders++;
+      // Double the displayed coins after rounding and any market bonus.
+      // Ingredients, the stall's carry and reputation change just once.
+      const bill=orderInvoice(f,q.need,q.rate??RATES[q.slot]);
+      if(a.double){result.reward=bill.amount;bill.amount+=result.reward;}
+      result.earned=creditIncome(f,bill);result.buyer=q.buyer;result.goods=q.need;f.stats.orders++;
       if(f.pinned===q.slot)f.pinned=null;
       if(f.town){cardServed(f,q);break;}
       const variants=requests(f,q.slot);
@@ -110281,7 +110361,7 @@ const PierUI=(()=>{
       const rival=(freight(id)?book(id,r.route,'Trade for '+r.qty,'manifest:'+id):'')+
         (bendRecipe(id)?book(id,label(id),rawBend(id)?'Gather by hand':'Make at Stone Bend','openBend:'+id):'')+
         (forestRecipe(id)||own(BUSHES,id)?book(id,label(id),'Make by hand','openWood:'+id):'');
-      return [piece+count+cost+prompt+rival,foot];
+      return [piece+count+cost+prompt+rival,foot,'',price];
     }
     function repair(f,site){
       if(!own(DOCK_WORKS,site))return storeSheet(f);
@@ -110291,7 +110371,7 @@ const PierUI=(()=>{
       if(blocked)return [body,buy('site:landing','Landing')];
       const foot=btn('restoreDock:'+site+':stock',counts(plan.need,22),'soft',available(f,plan.need)?'':'disabled')+
         buy('restoreDock:'+site+':coins','Pay '+coins(plan.price),affordable(f,plan.price));
-      return [body+btn('pierStore',pic('plank',28)+'Makers'+icon('go',17),'linkrow'),d[site].paid?buy('site:'+site,'Visit'):foot];
+      return [body+btn('pierStore',pic('plank',28)+'Makers'+icon('go',17),'linkrow'),d[site].paid?buy('site:'+site,'Visit'):foot,'',d[site].paid?0:plan.price];
     }
     function arrange(f){
       const d=f.pier,placed=Object.values(d.guest);
@@ -110442,7 +110522,7 @@ const TimberUI=(()=>{
       const buy=btn('benchBuy:coins',coins(CFG.BENCH_PRICE)+' Buy','buy',f.coins>=CFG.BENCH_PRICE||f.unlockAll?'':'disabled');
       const fee=bench&&w.jobs.joinery?btn('site:joinery','Clear bench','buy'):bench?buy+spend:
         w.fork||!f.upgrades.power?btn('site:wheel','Water drive','buy'):spend;
-      return [show+items+aux,fee];
+      return [show+items+aux,fee,'',bench&&!w.jobs.joinery?CFG.BENCH_PRICE:0];
     }
     function lanes(f,amount=''){
       if(!f.wood.second){
@@ -110592,8 +110672,9 @@ const BendUI=(()=>{
         line(label(k)+' ×'+n,f.stock[k]+' in pantry')+'</span>'+icon('go',15),'ingredient')).join('');
       const buy=btn('bendBuild:'+s+':coins',coins(plan.price)+' Build','buy',f.coins>=plan.price||f.unlockAll?'':'disabled');
       const parts=btn('bendBuild:'+s+':stock','Use parts','buy',available(f,plan.parts)?'':'disabled');
-      const foot=f.bend.jobs[s]||s==='pottery'&&f.bend.lesson?btn('site:'+s,'Continue','buy'):buy+parts;
-      return [intro+'<p>Pay once or use materials</p>'+items+btn('pierStore','Local makers'+icon('go',15),'linkrow'),foot];
+      const paid=f.bend.jobs[s]||s==='pottery'&&f.bend.lesson;
+      const foot=paid?btn('site:'+s,'Continue','buy'):buy+parts;
+      return [intro+'<p>Pay once or use materials</p>'+items+btn('pierStore','Local makers'+icon('go',15),'linkrow'),foot,'',paid?0:plan.price];
     }
     return {work,sheet};
   }
@@ -110710,7 +110791,7 @@ const ApiaryUI=(()=>{
         boards+btn('quoteParts:plank:'+Math.max(1,3-f.stock.plank),'Buy boards'+icon('go',14),'linkrow');
       const pay=btn('hiveBuild:coins',coins(CFG.HIVE_PRICE)+' Build','buy',f.coins>=CFG.HIVE_PRICE||f.unlockAll?'':'disabled');
       const use=btn('hiveBuild:stock','Use boards','buy',available(f,HIVE_PARTS)?'':'disabled');
-      return [body,pay+use];
+      return [body,pay+use,'',CFG.HIVE_PRICE];
     }
     return {work,sheet};
   }
@@ -110866,7 +110947,7 @@ const SpringsUI=(()=>{
         const cargo=release===null?'':f.pier.boxes[release].cargo.map(v=>pic(v.id,29)).join('');
         const value='<div class="summary">'+pic(k,42)+names[k]+' ×'+n+coins(price)+'</div>';
         return [value+(cargo?'<div class="summary">Back to pantry '+cargo+'</div>':''),
-          btn('roofPlan','Back','soft')+btn('roofBuy:'+k,(cargo?'Buy & return ':'Buy ')+coins(price),'buy',f.coins>=price||f.unlockAll?'':'disabled')];
+          btn('roofPlan','Back','soft')+btn('roofBuy:'+k,(cargo?'Buy & return ':'Buy ')+coins(price),'buy',f.coins>=price||f.unlockAll?'':'disabled'),'',price];
       }
     }
     return {watch,work,sheet};
@@ -111005,7 +111086,7 @@ const EveningUI=(()=>{
       const cmd='tryRoom:'+p.mode+':'+(p.tool||'table');
       const options=row(pic(item?.icon||'pie',36),line(ROOMS[p.mode].name,title),same?'':btn(cmd+(p.flip?'':':flip'),'Flip','soft'));
       const commit=price?'Buy '+coins(price):'Place here';
-      return [options,btn('roomPlan:'+p.mode,'Change','soft')+buy('layout:'+p.rev,commit,!can)];
+      return [options,btn('roomPlan:'+p.mode,'Change','soft')+buy('layout:'+p.rev,commit,!can),'',price];
     }
     function menu(f){
       const r=currentRoom(f),e=f.evening;
@@ -113074,7 +113155,7 @@ const Homestead=(()=>{
         row(art('coin'),line('Coins after purchase','Build cost · '+q.price),coins(f.coins-quote.price),'quiet')+'</div>'+
         '<div class="quote-balance'+(after<0?' caution':'')+'">'+note+'</div>',
         button('supplyBack','Back')+(quote.ready?button('mixFor:'+id+':'+n,'Get '+total+' '+item,'buy trade-go'):
-          button('orders','Orders','buy'))];
+          button('orders','Orders','buy')),'',quote.price];
     }
     function offer(f,{id,n,project}){
       const quote=cartOffer(f,id,n),q=lot(f,project);
@@ -113112,7 +113193,7 @@ const Homestead=(()=>{
         plan&&need?ovenCost(f,q):
         options&&need?'<span class="build-wait">'+icon('lock',18)+'Build '+coins(q.price)+'</span>':
         need?button('find:'+need[0]+':'+need[1],magnify+' Find '+CATALOG[need[0]].name,'buy'):
-        poor?button('orders','Earn '+coins(q.price-f.coins),'buy'):button('construct:'+key,verb+coins(q.price),'buy');
+        poor?button('orders','Go to orders'+arrow,'buy'):button('construct:'+key,verb+coins(q.price),'buy');
       const recipe={wash:['carrot',CFG.WASH,'coin',FarmClarity.washPay()],mill:['wheat',1,'flour',1],oven:['flour',3,'bread',1],
         kitchen:['beet',3,'sugar',1],power:['wheat',1,'flour',1]}[key];
       const result=recipe?'<div class="exchange">'+amount(recipe[0],recipe[1])+icon('next',25)+
@@ -113136,7 +113217,7 @@ const Homestead=(()=>{
       const timed=FarmConstruction.location(key,q)!=null;
       const length=timed&&!locked?'<div class="build-duration">'+paint('timer',21)+'<span>Build time</span><b>'+
         time(FarmConstruction.duration(key))+'</b></div>':'';
-      return [body+length+practice,pin+primary,options?headline:''];
+      return [body+length+practice,pin+primary,options?headline:'',why?0:q.price];
     }
     function cart(f){
       const offers=Object.entries(ESTATE.cart).filter(([id])=>canBarter(f,id)).map(([id,deal])=>{
@@ -113203,11 +113284,11 @@ const Homestead=(()=>{
           row(art('coin',34),line('Coins after purchase','Build cost · '+q.price),coins(after),'quiet')+
           '<div class="quote-balance'+(short>0?' caution':'')+'">'+(after<0?'Need '+(-after)+' more coins':
           short>0?short+' short to build':'Enough coins to build')+'</div>',
-          button('supplyBack','Back')+other+(after<0?button('orders','Orders','buy'):button('supplyBuy:'+id+':'+n,'Pay '+price,'buy'))];
+          button('supplyBack','Back')+other+(after<0?button('orders','Orders','buy'):button('supplyBuy:'+id+':'+n,'Pay '+price,'buy')),'',price];
       }
       return [row(art(id,52),line(CATALOG[id].name+' × '+n,'Into your pantry'),coins(price))+
         '<div class="quick amount-line">Balance '+coins(f.coins)+'</div>',button('supplyBack','Back')+
-        (price>f.coins?button('orders','Orders','buy'):button('supplyBuy:'+id+':'+n,'Pay '+coins(price),'buy'))];
+        (price>f.coins?button('orders','Orders','buy'):button('supplyBuy:'+id+':'+n,'Pay '+coins(price),'buy')),'',price];
     }
     function territory(f,key){
       const levels=siteLevel(key),label=CountryMap.short[key]||title(key);
@@ -113264,12 +113345,15 @@ const Homestead=(()=>{
       if(!h)return helpers(f);
       const can=reputation(f).level>=h.level;
       const first=!f.town.helpers;
+      const short=can&&f.coins<h.price;
+      const balance=short?'<div class="plan-money">Cost '+coins(h.price)+'<span></span>You have '+coins(f.coins)+'</div>':'';
       const intro=first?'<div class="hire-trial">'+paint('timer',26)+line('First assignment',time(ESTATE.lessonMs)+' · Fast practice')+'</div>':'';
       const example='<div class="job-examples">'+art('bed',31)+'<span>Full bed</span>'+arrow+
         art('wheat',31)+'×'+ROOTS.length+paint('timer',23)+'<b>'+time(ESTATE.minutes.field*60000).replace(' 00s','')+'</b></div>';
       return ['<div class="proposal">'+paint('helper',71)+'<div>'+line(first?'Helper':'Another helper','Pay once · no wages')+'</div></div>'+
-        intro+example+'<p>Choose a bed or workshop. Finished goods go straight to your pantry, even while you’re away.</p>',
-        !can?button('reputation',lock(h.level)+' See levels','buy'):f.coins<h.price?button('orders','Earn '+coins(h.price-f.coins),'buy'):button('hire','Hire '+coins(h.price),'buy')];
+        intro+example+'<p>Choose a bed or workshop. Finished goods go straight to your pantry, even while you’re away.</p>'+balance,
+        !can?button('reputation',lock(h.level)+' See levels','buy'):short?button('orders','Go to orders'+arrow,'buy'):
+          button('hire','Hire '+coins(h.price),'buy'),'',can?h.price:0];
     }
     function cancel(f,{site,index}){
       const t=hiredAt(f,site)?.list[index];if(!t)return helpers(f);
@@ -114285,7 +114369,11 @@ const FarmText=(()=>{
     "Farm news":"Новости фермы","Hushberry":"Хашберри",
     "Ad news":"Новости для рекламы","Watch news":"Смотреть","Close preview":"Закрыть просмотр",
     "Test offers":"Пробные награды","Test offers · On":"Пробные награды · вкл.","Test offers · Off":"Пробные награды · выкл.",
-    "DEV buttons on growing crops and active builds.":"Кнопки DEV на грядках и стройках включены.",
+    "Try these orders and purchases on a temporary farm.":"Проверка заказов и покупок откроет временную ферму.",
+    "Ready order":"Готовый заказ","Short on coins":"Мало монет",
+    "Coins ×2":"Монеты ×2","Watch for coins":"Монеты за просмотр",
+    "Watch a video and deliver for double coins":"Посмотреть видео и сдать заказ за двойные монеты",
+    "Watch a video to get coins":"Посмотреть видео и получить монеты",
     "Preview buttons hidden.":"Пробные кнопки скрыты.","Finish the current action first.":"Сначала закончи действие.",
     "Test broadcast":"Пробный эфир","Bonus after the ad":"Бонус после рекламы",
     "Continue to ad":"К рекламе","Try the bonus":"Испытать бонус",
@@ -117081,6 +117169,97 @@ const FarmNews=(()=>{
 
 ;
 
+// src/coin-offers.js
+'use strict';
+// A button is bound to the quote that was on screen at pointerdown.
+// Sheet redraws preserve the receipt. Closing a sheet ends the appearance.
+const FarmCoinOffers=(()=>{
+  function create(ui,news,grant){
+    let active=new Map(),trial=false,observer=null,dirty=false;
+    const visible=button=>{
+      if(!button.isConnected)return;
+      const deal=active.get(button.dataset.act);
+      if(deal?.button===button)deal.ad?.show();
+    };
+    function close(){
+      observer?.disconnect();active.clear();dirty=false;
+    }
+    function mount(f,screen,focus,card){
+      observer?.disconnect();
+      const last=active;active=new Map();dirty=false;
+      trial=!!news.testing();
+      if(f.unlockAll||!screen||!trial&&!FarmHost.portable)return;
+      function button(cmd,data,content,label,style){
+        let deal=last.get(cmd);
+        if(!deal||deal.ticket.farm!==f||deal.trial!==trial){
+          const ticket={...data,farm:f,screen};
+          const ad=trial?null:data.token?FarmHost.orderOffer(ticket):FarmHost.purchaseOffer(ticket);
+          deal={ticket,ad,trial};
+        }
+        active.set(cmd,deal);
+        if(deal.used||!deal.ad&&!trial)return null;
+        const el=document.createElement('button');
+        el.type='button';el.dataset.act=cmd;el.className='coin-video '+style;
+        el.innerHTML=news.film()+content;
+        if(!trial)el.setAttribute('aria-label',label);
+        deal.button=el;
+        return el;
+      }
+      if(screen==='orders'&&CFG.ORDER_DOUBLE&&focus!=='trades'){
+        const quotes=new Map(readyOrders(f).map(q=>[orderToken(f,q),q]));
+        for(const send of card.querySelectorAll('.deliver-order')){
+          const token=send.dataset.act.split(':')[1],q=quotes.get(token);
+          if(!q)continue;
+          const el=button('doubleOrder:'+token,{token,amount:q.pay},'<span>Coins ×2</span>',
+            'Watch a video and deliver for double coins','double-order');
+          if(!el)continue;
+          const row=document.createElement('div');row.className='order-buttons';
+          send.before(row);row.append(send,el);
+        }
+      }
+      const foot=CFG.PURCHASE_COINS&&card.querySelector('.sheetFoot[data-short-price]');
+      if(foot){
+        const price=Number(foot.dataset.shortPrice),amount=CFG.PURCHASE_AMOUNT;
+        const id=typeof focus==='string'?focus:focus?.id||focus?.tool||'';
+        const el=button('purchaseCoins:'+screen+':'+id+':'+price+':'+f.coins,{price,amount},
+          '<span>Watch for coins</span><b>+'+ui.coins(amount)+'</b>',
+          'Watch a video to get coins','purchase-coins');
+        if(el)foot.before(el);
+      }
+      // A scrolled-away order hasn't shown an offer yet. A quick tap can
+      // precede the observer, so watch() also crosses this gate once.
+      if(trial||!active.size)return;
+      if(!observer&&typeof IntersectionObserver==='function'){
+        observer=new IntersectionObserver(rows=>{
+          for(const row of rows)if(row.isIntersecting&&row.intersectionRatio>=.5)visible(row.target);
+        },{threshold:.5});
+      }
+      for(const {button} of active.values())if(button?.isConnected){
+        if(observer)observer.observe(button);else visible(button);
+      }
+    }
+    function watch(f,cmd){
+      const deal=active.get(cmd),ticket=deal?.ticket;
+      if(!ticket||deal.used||ticket.farm!==f||ui.open!==ticket.screen||!deal.button?.isConnected||
+          deal.trial!==!!news.testing()||FarmHost.busy||FarmHost.paused||f.unlockAll)return;
+      if(ticket.token){
+        if(!CFG.ORDER_DOUBLE||ui.focus==='trades'||!readyTicket(f,ticket.token))return;
+      }else if(!CFG.PURCHASE_COINS||f.coins>=ticket.price)return;
+      deal.used=dirty=true;
+      deal.button.disabled=true;
+      if(trial)grant(ticket);
+      else{
+        deal.ad.show();
+        void deal.ad.showRewarded();
+      }
+    }
+    return {mount,close,watch,get changed(){return dirty||trial!==!!news.testing();}};
+  }
+  return {create};
+})();
+
+;
+
 // src/ui.js
 'use strict';
 // Light HUD over the farm. All interactions map to named actions so a playtest
@@ -118417,23 +118596,26 @@ const FarmUI=(()=>{
         .map(([label,n])=>row('',label,'<b>'+n+'</b>','quiet')));
   }
   function sheet(id,f,site,prefs,focus,backTo,waiting,pages){
-    let body,foot='',heading='';
+    // The optional fourth value is the actual price of this purchase.
+    // Use the same quote for affordability, the reward and the Pay button.
+    let body,foot='',heading='',price;
     const special=f.town&&town.sheet(id,f,site,focus);
-    if(special)[body,foot,heading='']=special;
+    if(special)[body,foot,heading='',price]=special;
     else switch(id){
       case 'tryRoom':case 'roomPlan':case 'teaMenu':case 'parcel':case 'lampPlan':case 'album':case 'makerHelp':
-        [body,foot]=evening.sheet(id,f,focus);break;
+        [body,foot,,price]=evening.sheet(id,f,focus);break;
       case 'roofQuote':case 'roofPlan':case 'springTools':case 'springInstall':case 'lemonPreview':
-        [body,foot]=springs.sheet(id,f,focus);break;
-      case 'hiveShop':[body,foot]=apiary.sheet(f);break;
+        [body,foot,,price]=springs.sheet(id,f,focus);break;
+      case 'hiveShop':[body,foot,,price]=apiary.sheet(f);break;
       case 'bendShop':case 'rosePlan':
-        [body,foot]=bend.sheet(id,f,focus);break;
+        [body,foot,,price]=bend.sheet(id,f,focus);break;
       case 'woodGrain':case 'buyBench':case 'forkPlan':
-        [body,foot]=timber.sheet(id,f);break;
+        [body,foot,,price]=timber.sheet(id,f);break;
       case 'fares':case 'manifest':case 'pierStore':case 'quoteParts':case 'dockFix':case 'arrange':
-        [body,foot]=pier.sheet(id,f,focus);break;
+        [body,foot,,price]=pier.sheet(id,f,focus);break;
       case 'market':body=market(f);break;
       case 'glassBuy':{
+        price=CFG.PANE_PRICE;
         const n=f.glass.cargo.length;
         body=row(pic('glass',60),line('Theo · Glazier','For the mint frame'),coins(CFG.PANE_PRICE))+
           (n?row(pic('bread',46),line(n===1?'1 loaf':'2 loaves','Back to your basket on purchase')):'')+
@@ -118455,6 +118637,7 @@ const FarmUI=(()=>{
       case 'history':[body,foot]=ledger.history(f);break;
       case 'powerBuy':{
         const cost=SHOP.power.price,poor=f.coins<cost&&!f.unlockAll;
+        price=cost;
         body=row(pic('gears',57),line('One movable belt','Drive one station at a time'),coins(cost))+
           '<div class="summary">Balance '+coins(f.coins)+'</div>';
         foot=btn('close','Cancel','soft')+(poor?btn('market','Market','buy'):btn('buy:power','Buy '+coins(cost),'buy'));
@@ -118491,6 +118674,7 @@ const FarmUI=(()=>{
       case 'preview':{
         body=preview(f,focus);
         const cost=SHOP[focus].price,short=cost-f.coins;
+        price=cost;
         foot=short>0?'Need '+coins(short)+' more'+btn('orders','Orders '+icon('go',16),'buy'):
           btn('close','Back','soft')+btn('buy:'+focus,'Buy '+coins(cost),'buy');
         break;
@@ -118514,7 +118698,7 @@ const FarmUI=(()=>{
     }
     const caption=id==='sale'&&focus?.id==='bread'&&forLida(f)&&!saleCount(f,'bread')?'First bread order':names[id];
     return '<div class="sheethead">'+back+'<h2 id="modalTitle"'+(heading?' hidden':'')+'>'+caption+'</h2>'+heading+btn('close',icon('close'),'dismiss','aria-label="Close"')+'</div><div id="scroll">'+body+'</div>'+
-      (foot?'<div class="sheetFoot">'+foot+'</div>':'');
+      (foot?'<div class="sheetFoot"'+(price>f.coins&&!f.unlockAll?' data-short-price="'+price+'"':'')+'>'+foot+'</div>':'');
   }
   function create(view,prefs){
     for(const [id,g] of Object.entries({...MEADOW_GOODS,...freightGoods,...WOOD_GOODS,...BEND_GOODS,...SPRING_GOODS,...API_GOODS}))names[id]??=g.name;
@@ -118743,6 +118927,7 @@ const FarmUI=(()=>{
       if(id!==old)parent=((id==='orders'||id==='grain')&&old==='preview')?{id:old,focus:who}:null;
       open=id;who=focus;
       overlay.hidden=!id;hud.inert=!!id;
+      if(!id)view.coinOffers?.close();
       if(old&&!id)stamp='';
       // The stock rail returns as a sheet closes. Captions drawn while it was away make room.
       if(!id&&old&&f.town&&CountryMap.accepts(site)&&!view.flight&&!view.roaming&&hud.querySelector('.yard-pin,.atlas-pin'))CountryMap.spaceYard(hud);
@@ -118762,7 +118947,7 @@ const FarmUI=(()=>{
         // A live counter refresh must not reset an open material, the
         // horizontal filter rail or the active finger on these pages.
         const keep=list||same&&['plot','pantry','shop'].includes(id);
-        if(keep&&sheetBody===body&&prefs.lang===sheetLanguage)return;
+        if(keep&&sheetBody===body&&prefs.lang===sheetLanguage&&!view.coinOffers?.changed)return;
         sheetBody=body;sheetLanguage=prefs.lang;
         if(list){
           const template=document.createElement('template');template.innerHTML=body;
@@ -118774,6 +118959,7 @@ const FarmUI=(()=>{
           if(footer)card.append(footer);
           scroll.replaceChildren(...updated.childNodes);
         }else card.innerHTML=body;
+        view.coinOffers?.mount(f,id,focus,card);
         FarmText.paint(card);
         card.querySelector('#scroll').scrollTop=top;
         if(positions.size&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
@@ -119009,6 +119195,7 @@ async function startFarm(){
   const moments=FarmMoments.create(frame,ui,view);
   const preview=!!dev&&!FarmHost.portable;
   const news=view.news=FarmNews.create(frame,view,ui,preview&&dev.demo==='news',preview);
+  const coinOffers=view.coinOffers=FarmCoinOffers.create(ui,news,coinReward);
   const fingers=new Set();
   function showNews(manualId){
     if(!f.town||(!manualId&&f.news)||ui.open||held||view.flight||FarmHost.busy||FarmHost.paused||document.hidden)return false;
@@ -119293,7 +119480,8 @@ async function startFarm(){
     const origins=f.town&&a.type==='order'?moments.origins(f,a):null;
     const r=act(f,a);
     if(!r)return null;
-    FarmHost.wallet(f.coins,a.type);
+    FarmHost.wallet(f.coins-(r.reward||0),a.type);
+    if(r.reward)FarmHost.wallet(f.coins,'rewarded_order_double');
     if(!practice){
       if(a.type==='hire')FarmHost.purchase('helper',f.town.helpers-1);
       if(a.type==='buildLot'||a.type==='buy'){
@@ -119413,6 +119601,30 @@ async function startFarm(){
     if(ui.open)ui.present(ui.open,f,site,prefs,ui.focus,origins?(a.slot??a.id):null);
     if(render)loop(performance.now(),true);
     save();return r;
+  }
+  // A native receipt never chooses a different customer's order or buys
+  // an item for the player. A late confirmation can outlive its sheet.
+  function coinReward(ticket){
+    if(ticket.farm!==f||f.unlockAll)return;
+    const q=ticket.token&&ui.open==='orders'&&ui.focus!=='trades'&&readyTicket(f,ticket.token);
+    if(!q||!deliverOrder(q,ticket.token,true)){
+      // The order might already have been delivered normally while the
+      // SDK was resolving a late reward. Only its bonus is still owed.
+      creditIncome(f,{amount:ticket.amount,carry:f.carry});
+      FarmHost.wallet(f.coins,ticket.token?'rewarded_order_double':'rewarded_purchase_coins');
+      coins(ticket.amount);notice('+'+ui.coins(ticket.amount));
+      if(ui.open)ui.present(ui.open,f,site,prefs,ui.focus);
+      save();
+    }
+    dirty=staleUI=true;
+    if(!FarmHost.paused&&!document.hidden)loop(performance.now(),true);
+  }
+  function deliverOrder(q,token,double=false){
+    const delivered=command({type:'order',slot:q.slot,token,double},false);
+    if(!delivered)return false;
+    if(!f.unlockAll&&f.stats.orders===2&&q.need.flour===6)log('event','independent',reputation(f).level);
+    staleUI=true;
+    return true;
   }
   function handleEstate(id,key,arg,dest){
     const t=f.town;
@@ -119822,12 +120034,7 @@ async function startFarm(){
         if(!q?.ready)break;
         if(!inList&&(projectRisk(f,q.need)||FarmSteps.conflict(f,q)||betterRecipe(f,q))){modal('orders');break;}
         const token=id==='deliver'?orderToken(f,q):key;
-        const delivered=run({type:'order',slot:q.slot,token});
-        // Both the list and the shortcut keep the current work surface.
-        if(delivered){
-          if(!f.unlockAll&&f.stats.orders===2&&q.need.flour===6)log('event','independent',reputation(f).level);
-          staleUI=true;
-        }
+        deliverOrder(q,token);
         break;
       }
       default:return false;
@@ -119842,6 +120049,9 @@ async function startFarm(){
     }
     news.timer.cancel();
     if(input==='readNews'){news.read();return;}
+    if(input.startsWith('doubleOrder:')||input.startsWith('purchaseCoins:')){
+      coinOffers.watch(f,input);return;
+    }
     if(input==='testReward'&&news.testing()){window.ASMR_FARM.previewReward();return;}
     if(input==='ripen'){if(!view.flight)news.watch(f,site);return;}
     if(input==='finishBuild'){
@@ -121113,7 +121323,7 @@ async function startFarm(){
       if(!preview||held||ui.open||view.flight||news.visible)return false;
       const job=projects.current(f,site);
       if(!job)return ripen(ripeningTarget(f,site));
-      if(!projects.skip(f,job))return false;
+      if(!CFG.BUILD_SKIP||!projects.skip(f,job))return false;
       loop(performance.now(),true);save();return true;
     },
     state,play:(i=1)=>show(clamp(Math.trunc(i)-1,0,fieldCount(f)-1)),goto:show,drive:advanceTime,step:next,
@@ -121149,7 +121359,7 @@ async function startFarm(){
   // A new price or customer may slide below a finger. A tap belongs only
   // to the button that received pointerdown. Debounce a second tap on the
   // same spot for one row-slide, including the final brick → Build change.
-  const pays=/^(handIn|deliver|construct|getMaterial|tradeMaterial|splitMaterial|sell|barter|supplyBuy|tradeFor|mixFor|dockBuy):/;
+  const pays=/^(handIn|deliver|doubleOrder|purchaseCoins|construct|getMaterial|tradeMaterial|splitMaterial|sell|barter|supplyBuy|tradeFor|mixFor|dockBuy):/;
   frame.addEventListener('pointerdown',e=>{
     if(!e.isPrimary)return;
     const button=e.target.closest('button[data-act]');
@@ -121211,7 +121421,7 @@ async function startFarm(){
   canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();save();notice('Restoring view…');});
   canvas.addEventListener('webglcontextrestored',()=>location.reload());
   FarmHost.listen({resize,back,visibility,
-    ripen,
+    ripen,coinReward,
     adBreak:()=>news.timer.otherAd(performance.now()),
     finishBuild(job){
       if(!projects.skip(f,job))return;
@@ -121239,7 +121449,7 @@ async function startFarm(){
       if(ui.open==='levelUp')ui.present('levelUp',f,site,prefs,ui.focus);
       if(!ok)notice(FarmText.t('Video unavailable'));
     }
-  });
+  },CFG);
   SFX.nature(prefs.nature);
   if(prefs.mute)SFX.mute(true);else SFX.prepare();
   FarmHost.wallet(f.coins);FarmHost.tutorial(lessonStep(),true);
