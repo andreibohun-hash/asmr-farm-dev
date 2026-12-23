@@ -2419,7 +2419,7 @@ article.tracked{box-shadow:inset 0 0 0 2px #466e47,0 2px 5px #5a572620;backgroun
 /* Local news. Brass trim and a deep green cabinet around the farm scene. */
 .news-layer{position:absolute;inset:0;z-index:40;background:#081f1caa;display:flex;
   align-items:center;justify-content:center;padding:calc(var(--t) + 35px) 15px calc(var(--b) + 12px);
-  color:#fff9dc;touch-action:manipulation}
+  color:#fff9dc;touch-action:none}
 .news-set{position:relative;text-align:center;width:100%;max-width:355px;
   padding:14px 14px 16px;border:3px solid #62401f;border-radius:35px;
   background:linear-gradient(164deg,#487964,#255541 42%,#163f35 92%);
@@ -2470,6 +2470,15 @@ article.tracked{box-shadow:inset 0 0 0 2px #466e47,0 2px 5px #5a572620;backgroun
   background:#764421;transform:rotate(-25deg);transform-origin:50% 100%}
 .dials i+i::after{transform:rotate(45deg)}
 .news-layer:focus{outline:none}
+.news-layer.can-shorten{cursor:pointer}
+/* Keep the cabinet still when the shortcut is no longer available. */
+.news-faster{display:block;visibility:hidden;margin-top:3px;color:#ffe5a7;
+  font-size:14px;line-height:1.15;font-weight:800}
+.can-shorten .news-faster{visibility:visible}
+@media(prefers-reduced-motion:no-preference){
+  .news-faster{opacity:0;transition:opacity .16s,visibility .16s}
+  .can-shorten .news-faster{opacity:1}
+}
 .news-count{display:flex;align-items:center;justify-content:center;gap:10px;
   color:#fff9dd;min-height:44px;font-weight:900;font-size:19px;line-height:1.04}
 .news-count b{display:grid;place-items:center;flex:none;width:42px;height:42px;
@@ -83491,7 +83500,7 @@ const farmRC=(()=>{
     let v;
     try{v=sdk.config.get(key,base);}catch{return base;}
     if(typeof base==='string')return typeof v==='string'?v:base;
-    const zero=base===0||key==='news_first_sec'||key==='order_plain_cooldown_sec'||key.endsWith('_enabled');
+    const zero=base===0||key==='news_first_sec'||key==='news_after_tap_ms'||key==='order_plain_cooldown_sec'||key.endsWith('_enabled');
     if(!Number.isFinite(v)||v<(zero?0:.01)||v>Math.max(10000,base*100))return base;
     if(Number.isInteger(base)&&!key.endsWith('_rate')&&!Number.isSafeInteger(v))return base;
     return v;
@@ -83504,13 +83513,15 @@ const growingMs=ms=>Math.max(1,Math.round(ms*ripeningRate));
 // Local x,z coordinates in metres. Positive z points towards the player.
 // The master switch leaves news and the wrapper's level ads independent.
 const rewardedEnabled=farmRC.config.get('rewarded_enabled',1)===1;
+const newsAfterTap=farmRC.config.get('news_after_tap_ms',2400);
 const CFG = Object.freeze({
   // The farm schedules opportunities. Launcher controls actual ad inventory and pacing.
   NEWS: farmRC.config.get('news_enabled',1)===1,
   NEWS_FIRST_MS:1000*farmRC.config.get('news_first_sec',180),
   NEWS_INTERVAL_MS:1000*farmRC.config.get('news_interval_sec',180),
   NEWS_REST_MS:Math.min(5000,farmRC.config.get('news_after_gesture_ms',500)),
-  NEWS_TICK_MS:Math.min(3000,Math.max(400,farmRC.config.get('news_countdown_step_ms',800))), // One beat of the 3, 2, 1 announcement.
+  NEWS_TICK_MS:Math.min(3000,Math.max(400,farmRC.config.get('news_countdown_step_ms',2500))), // Keep three configured steps (7.5 s total).
+  NEWS_TAP_MS:newsAfterTap===0?0:Math.min(9000,Math.max(1200,newsAfterTap)), // Cap remaining time after a tap. Zero disables shortening.
   NEWS_DURATION_MS:1000*Math.min(3600,farmRC.config.get('news_duration_sec',120)),
   NEWS_GAP_MS:1000*farmRC.config.get('news_after_other_ad_sec',60),
   NEWS_COINS:Math.min(200,farmRC.config.get('news_order_coins_percent',25)),
@@ -114612,6 +114623,7 @@ const FarmText=(()=>{
     "Watch a video to get coins":"Посмотреть видео и получить монеты",
     "Preview buttons hidden.":"Пробные кнопки скрыты.","Finish the current action first.":"Сначала закончи действие.",
     "Test broadcast":"Пробный эфир","Bonus after the ad":"Бонус после рекламы",
+    "Tap to speed up":"Коснись, чтобы ускорить",
     "Ad in":"Реклама через","Preview ends in":"Конец просмотра через","Ad break":"Рекламная пауза",
     "Market day":"Базарный день","Coins for orders":"Монеты за заказы",
     "Visitors are lining up at the farm gate. Every order pays more.":"У ворот собралась очередь. За каждый заказ платят больше.",
@@ -117215,14 +117227,25 @@ const FarmNews=(()=>{
     return {cancel,released,take,suspend,returned,otherAd,get armed(){return quiet!==null;}};
   }
   // Use active time so a native overlay cannot consume the announcement.
-  function countdown(step,now){
+  function countdown(step,now,tapMs){
+    // Keep the existing Remote Config scale. Show real seconds even if a
+    // configured step takes longer than one second.
     let until=now+3*step,paused=null;
+    const remaining=t=>Math.max(0,until-(paused??t));
+    const canShorten=t=>tapMs>0&&remaining(t)>tapMs;
     return {
       suspend(on,t){
         if(on&&paused===null)paused=t;
         if(!on&&paused!==null){until+=Math.max(0,t-paused);paused=null;}
       },
-      read(t){return Math.max(0,Math.min(3,Math.ceil((until-(paused??t))/step)));}
+      canShorten,
+      shorten(t){
+        if(paused!==null||!canShorten(t))return false;
+        until=t+tapMs;
+        tapMs=0;
+        return true;
+      },
+      read(t){return Math.ceil(remaining(t)/1000);}
     };
   }
   const video='<svg class="watch-film" viewBox="0 0 32 26" width="28" height="23" aria-hidden="true">'+
@@ -117299,6 +117322,36 @@ const FarmNews=(()=>{
     const hud=frame.querySelector('#hud');
     frame.append(chip,layer);
     let issue=null,watching=false,tag='',lastSecond=-1,expandUntil=0,offer=null,focus=null;
+    // A tap must start and finish on this broadcast. Swiping, multi-touch
+    // and holding the screen to read leave the announcement alone.
+    let press=null;
+    function shorten(){
+      const time=performance.now();
+      if(!issue||watching||FarmHost.busy||FarmHost.paused||document.hidden)return;
+      if(issue.ticker.shorten(time))due(time);
+    }
+    layer.addEventListener('pointerdown',e=>{
+      press=null;
+      if(!e.isPrimary||e.button!==0||!issue||watching||FarmHost.busy||FarmHost.paused)return;
+      try{layer.setPointerCapture(e.pointerId);}catch{}
+      press={id:e.pointerId,x:e.clientX,y:e.clientY,at:performance.now()};
+    });
+    const moved=e=>Math.hypot(e.clientX-press.x,e.clientY-press.y)>10;
+    layer.addEventListener('pointermove',e=>{
+      if(press?.id===e.pointerId&&moved(e))press=null;
+    });
+    function endPress(e){
+      if(press?.id!==e.pointerId)return;
+      const tap=e.type==='pointerup'&&!moved(e)&&performance.now()-press.at<500;
+      press=null;
+      if(tap)shorten();
+    }
+    for(const name of ['pointerup','pointercancel','lostpointercapture'])layer.addEventListener(name,endPress);
+    layer.addEventListener('keydown',e=>{
+      if((e.key===' '||e.key==='Enter')&&!e.repeat&&!e.altKey&&!e.ctrlKey&&!e.metaKey){
+        e.preventDefault();shorten();
+      }
+    });
     function open(f,id,trial=false,manual=false){
       if(!id||issue||FarmHost.busy||FarmHost.paused||ui.open||!trial&&!FarmHost.hasNews)return false;
       const [headline,copy,amount,what,item]=story(id);
@@ -117306,8 +117359,9 @@ const FarmNews=(()=>{
       // DEV can browse every story, including locked ones. Keep any running
       // bonus and the native interstitial schedule intact during a preview.
       const closed=manual&&(!!f.news||!newsAvailable(f,id));
-      const ticker=countdown(CFG.NEWS_TICK_MS,performance.now());
-      issue={f,id,trial,manual,closed,ticker,digit:3};timer.cancel();
+      const now=performance.now(),ticker=countdown(CFG.NEWS_TICK_MS,now,CFG.NEWS_TAP_MS);
+      issue={f,id,trial,manual,closed,ticker,digit:ticker.read(now)};timer.cancel();
+      layer.classList.toggle('can-shorten',ticker.canShorten(now));
       focus=document.activeElement;
       frame.classList.add('on-air');chip.hidden=true;hud.inert=true;
       layer.innerHTML=`<div class="news-set">
@@ -117321,8 +117375,9 @@ const FarmNews=(()=>{
         </div>
         <footer><span class="speaker"></span><span class="news-label">${note}</span><span class="dials"><i></i><i></i></span></footer>
         <div class="news-count" role="timer" aria-live="polite">
-          <span>${closed?'Preview ends in':'Ad in'}</span><b>3</b>
+          <span>${closed?'Preview ends in':'Ad in'}</span><b>${issue.digit}</b>
         </div>
+        <small class="news-faster">Tap to speed up</small>
       </div>`;
       FarmText.paint(layer);
       layer.hidden=false;
@@ -117332,11 +117387,13 @@ const FarmNews=(()=>{
       return true;
     }
     function suspend(on,time){
+      if(on)press=null;
       timer.suspend(on,time);issue?.ticker.suspend(on,time);
     }
     function due(time){
       if(!issue||watching||FarmHost.busy||FarmHost.paused||document.hidden)return false;
       const n=issue.ticker.read(time);
+      if(layer.classList.contains('can-shorten')&&!issue.ticker.canShorten(time))layer.classList.remove('can-shorten');
       if(!n)return true;
       if(issue.digit!==n){
         issue.number.textContent=String(n);issue.digit=n;
@@ -117347,7 +117404,7 @@ const FarmNews=(()=>{
     }
     async function receive(){
       if(!issue||watching||FarmHost.busy||FarmHost.paused||document.hidden)return null;
-      watching=true;
+      watching=true;press=null;
       const story=issue;
       layer.querySelector('.news-count').textContent=FarmText.t('Ad break');
       const ok=story.trial||await FarmHost.broadcast();
@@ -121422,7 +121479,7 @@ async function startFarm(){
   }
   function loop(time=performance.now(),force=false){
     if(FarmHost.paused||document.hidden&&!force)return;
-    if(news.visible){if(news.due(time))void receiveNews();return;}
+    if(news.visible){if(news.due(time)&&!fingers.size)void receiveNews();return;}
     if(nextSave&&time>=nextSave)save();
     if(flashAt&&time>=flashAt){log('fx.end','sale');flashAt=0;}
     ui.tick(time);
