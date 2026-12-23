@@ -2275,20 +2275,22 @@ article.tracked{box-shadow:inset 0 0 0 2px #466e47,0 2px 5px #5a572620;backgroun
   bottom:auto;align-items:center;justify-content:center;flex-direction:row;
   pointer-events:none;transition:opacity .24s ease;z-index:3}
 #hud .workdock.top-guide .hint{
-  width:max-content;max-width:100%;margin:0;gap:8px;min-height:48px;
-  padding:4px 14px;line-height:1.12;text-wrap:balance;font-size:clamp(14px,4.2vw,17px);
-  font-weight:900;border-radius:22px;border-color:#fff1b67c;
-  box-shadow:inset 0 2px #fffed522,0 3px 0 #10382ed6,0 6px 12px #091c1638}
+  width:max-content;max-width:100%;margin:0;gap:7px;min-height:36px;
+  padding:3px 12px;line-height:1.11;text-wrap:balance;font-size:clamp(14px,4vw,16px);
+  font-weight:820;border-radius:19px;border-color:#fff4c34d;
+  background:linear-gradient(174deg,#234f41d9,#122f29da);
+  box-shadow:0 2px 4px #0f271836;text-shadow:0 1px 2px #0b231f}
+#hud .workdock.top-guide .hint .gain{
+  min-height:27px;background:#0d2f29a6;border-radius:13px;padding:3px 7px;box-shadow:none}
 #hud .workdock.top-guide .hint:has(.gain){padding-left:5px}
 #hud .workdock.top-guide .hint:has(.replay-motion){padding-block:1px}
 #hud .top-guide .oven-stage{max-width:100%;margin:0}
 #hud .top-guide .gain{font-size:15px}
-#hud .top-guide .gain:has(.haul-word){
-  display:grid;grid-template-columns:1fr 1fr;gap:0;justify-items:center;min-width:66px;padding:4px 7px}
-#hud .top-guide .gain .haul-word{grid-column:1/-1;grid-row:2;margin:0;font-size:11px}
+#hud .top-guide .gain:has(.haul-word){gap:4px}
+#hud .top-guide .gain .haul-word{display:none}
 #hud .top-guide .gain [data-haul]{font-size:16px}
-#hud .top-guide .gain .haul-word strong{font-weight:990;color:#ebff99}
-#hud .top-guide .hint .replay-motion{min-width:44px;width:44px;flex:none;margin:0 -11px 0 -7px;pointer-events:auto}
+#hud .top-guide .gain .haul-factor{font-weight:990;color:#ebff99}
+#hud .top-guide .hint .replay-motion{min-width:44px;width:44px;flex:none;margin:-6px -9px -6px -7px;pointer-events:auto}
 #hud .top-guide .replay-motion::after{width:20px;height:20px;font-size:14px;color:#ffe299}
 #hud .top-guide .guide{min-width:0;line-height:1.13}
 #hud.at-bed .workdock.has-cue .actions{margin-bottom:0}
@@ -2313,7 +2315,7 @@ article.tracked{box-shadow:inset 0 0 0 2px #466e47,0 2px 5px #5a572620;backgroun
 #hud.at-bed .work-row .pick-note.met+.harvest-deliver{flex-wrap:wrap;gap:2px 6px;padding:5px}
 #frame.work-won #hud .work-row .pick-note{visibility:visible;opacity:1;pointer-events:auto}
 @media(max-height:650px),(max-width:355px){
-  #hud .workdock.top-guide .hint{font-size:14px;padding-inline:8px;gap:5px;min-height:43px}
+  #hud .workdock.top-guide .hint{font-size:14px;padding-inline:8px;gap:5px;min-height:34px}
   #hud .top-guide .gain{padding:3px 5px;font-size:13px}
   #hud[data-site=mill] .top-guide .hint{gap:3px}
   #hud[data-site=mill] .top-guide .hint .gain{gap:2px;font-size:12px}
@@ -2384,6 +2386,36 @@ article.tracked{box-shadow:inset 0 0 0 2px #466e47,0 2px 5px #5a572620;backgroun
   #scroll .order-buttons .deliver-order>svg{display:none}
 }
 
+/* Recipe selectors share the same touch and desktop scroll behaviour. */
+#hud .recipe-rail{
+  pointer-events:auto;overflow:auto hidden;overscroll-behavior-x:contain;touch-action:pan-x;
+  scrollbar-width:none;flex-wrap:nowrap;justify-content:flex-start;max-width:calc(100% - 18px);
+  --fade-a:0px;--fade-b:0px}
+#hud .recipe-rail::-webkit-scrollbar{display:none}
+#hud .recipe-rail.more-left{--fade-a:17px}
+#hud .recipe-rail.more-right{--fade-b:22px}
+#hud .recipe-rail.more-left,#hud .recipe-rail.more-right{
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 var(--fade-a),#000 calc(100% - var(--fade-b)),transparent);
+  mask-image:linear-gradient(90deg,transparent,#000 var(--fade-a),#000 calc(100% - var(--fade-b)),transparent)}
+#hud .recipe-rail button{touch-action:pan-x}
+#hud .recipe-rail>button{flex-shrink:0}
+#hud .ovenChoices.recipe-rail>button{flex:1 0 auto;min-width:46px;padding-inline:10px}
+#hud .ovenChoices.pastries.recipe-rail>button{min-width:77px;gap:5px}
+#hud .ovenChoices.pastries.recipe-rail>button:last-child{min-width:44px;flex:0 0 44px}
+#hud .stationLinks.recipe-rail{width:max-content;padding:3px 2px}
+#hud[data-site=mill] .stationLinks.recipe-rail{max-width:calc(100% - 24px)}
+#hud .recipe-rail>button:focus-visible{outline-offset:-3px}
+#scroll .field-wait{display:flex;align-items:center;gap:9px;padding:14px 12px;
+  color:#32574a;border:1px dashed #b6b989;background:#f1efd9;box-shadow:none}
+.field-wait strong{flex:1;font-size:15px;line-height:1.12}
+.field-wait .farm-time{padding:5px 9px;border-radius:12px;background:#315648;color:#fff4ce;
+  font-size:16px;white-space:nowrap;font-variant-numeric:tabular-nums}
+#card .orders-more{align-self:center;flex:none;min-height:44px;padding:0 16px;
+  background:#255d47;color:#fff7d9;box-shadow:0 2px 0 #123f34,0 3px 7px #603c171c;
+  font-size:15px;font-weight:900;gap:8px;margin:5px auto max(8px,var(--b));border-radius:24px}
+#card .orders-more>.art,#card .orders-more>.art-timer{--s:26px!important;width:26px;height:26px}
+#card .orders-more>svg:last-child{color:#ffd573}
+
 /* Local news. Brass trim and a deep green cabinet around the farm scene. */
 .news-layer{position:absolute;inset:0;z-index:40;background:#081f1caa;display:flex;
   align-items:center;justify-content:center;padding:calc(var(--t) + 35px) 15px calc(var(--b) + 12px);
@@ -2437,10 +2469,12 @@ article.tracked{box-shadow:inset 0 0 0 2px #466e47,0 2px 5px #5a572620;backgroun
 .dials i::after{content:"";position:absolute;border-radius:4px;width:3px;height:10px;left:8px;top:1px;
   background:#764421;transform:rotate(-25deg);transform-origin:50% 100%}
 .dials i+i::after{transform:rotate(45deg)}
-.news-set .listen{background:var(--brass);border:1px solid #fff1b9;border-radius:19px;box-shadow:var(--lip);
-  color:#4b2e14;height:58px;width:calc(100% - 10px);margin:0 5px 5px;font-size:19px;font-weight:970}
-.news-set .listen svg{flex:none}
-.news-set .listen:disabled{opacity:.83}
+.news-layer:focus{outline:none}
+.news-count{display:flex;align-items:center;justify-content:center;gap:10px;
+  color:#fff9dd;min-height:44px;font-weight:900;font-size:19px;line-height:1.04}
+.news-count b{display:grid;place-items:center;flex:none;width:42px;height:42px;
+  border-radius:50%;border:2px solid #ffd68a;color:#ffdf91;background:#13382e;
+  font-size:29px;font-weight:1000;font-variant-numeric:tabular-nums}
 #frame.on-air #dev-open{visibility:hidden}
 
 .news-chip{position:absolute;z-index:3;display:flex;flex-direction:row-reverse;gap:0;line-height:1;
@@ -2465,7 +2499,8 @@ article.tracked{box-shadow:inset 0 0 0 2px #466e47,0 2px 5px #5a572620;backgroun
   .news-prize{gap:5px;margin:0 7px 8px;padding:7px}
   .news-prize b{font-size:14px}
   .news-prize time{font-size:14px}
-  .news-set .listen{height:50px}
+  .news-count{font-size:17px;min-height:39px}
+  .news-count b{height:37px;width:37px;font-size:25px}
 }
 @media(max-height:545px){
   .antenna{display:none}
@@ -2476,7 +2511,7 @@ article.tracked{box-shadow:inset 0 0 0 2px #466e47,0 2px 5px #5a572620;backgroun
 }
 @media(max-height:435px){
   .news-picture,.news-set footer{display:none}
-  .news-set .listen{margin-top:6px;height:45px}
+  .news-count{margin-top:6px}
 }
 @media(prefers-reduced-motion:no-preference){
   .news-layer{animation:news-fade .22s ease-out both}
@@ -83456,7 +83491,7 @@ const farmRC=(()=>{
     let v;
     try{v=sdk.config.get(key,base);}catch{return base;}
     if(typeof base==='string')return typeof v==='string'?v:base;
-    const zero=base===0||key==='news_first_sec'||key.endsWith('_enabled');
+    const zero=base===0||key==='news_first_sec'||key==='order_plain_cooldown_sec'||key.endsWith('_enabled');
     if(!Number.isFinite(v)||v<(zero?0:.01)||v>Math.max(10000,base*100))return base;
     if(Number.isInteger(base)&&!key.endsWith('_rate')&&!Number.isSafeInteger(v))return base;
     return v;
@@ -83475,6 +83510,7 @@ const CFG = Object.freeze({
   NEWS_FIRST_MS:1000*farmRC.config.get('news_first_sec',180),
   NEWS_INTERVAL_MS:1000*farmRC.config.get('news_interval_sec',180),
   NEWS_REST_MS:Math.min(5000,farmRC.config.get('news_after_gesture_ms',500)),
+  NEWS_TICK_MS:Math.min(3000,Math.max(400,farmRC.config.get('news_countdown_step_ms',800))), // One beat of the 3, 2, 1 announcement.
   NEWS_DURATION_MS:1000*Math.min(3600,farmRC.config.get('news_duration_sec',120)),
   NEWS_GAP_MS:1000*farmRC.config.get('news_after_other_ad_sec',60),
   NEWS_COINS:Math.min(200,farmRC.config.get('news_order_coins_percent',25)),
@@ -83488,6 +83524,7 @@ const CFG = Object.freeze({
   LEVEL_BONUS:farmRC.config.get('level_bonus_enabled',1)===1&&rewardedEnabled,
   ORDER_DOUBLE:farmRC.config.get('order_double_enabled',1)===1&&rewardedEnabled,
   PURCHASE_COINS:farmRC.config.get('purchase_coins_enabled',1)===1&&rewardedEnabled,
+  FIELD_ORDER_MS:1000*farmRC.config.get('order_plain_cooldown_sec',30), // Time between unprocessed crop orders. Zero disables the wait.
   PURCHASE_AMOUNT:farmRC.config.get('coins_rewarded_purchase',12), // Flat grant when a purchase is short.
   HARVEST_FACTOR:Math.min(4,Math.max(2,farmRC.config.get('rewarded_harvest_multiplier',2))),
   BUILD_SEC:Object.freeze({
@@ -83573,21 +83610,21 @@ const CFG = Object.freeze({
   CUT_LINES:6,                 // Optional extra cuts before loading
   PEEL:1.45,                   // One push to the hearth or one pull to the board
   TOAST_MS_OVEN:farmRC.config.get('oven_toast_ms',8400),          // Initial colour on pastries before a manual turn
-  SYRUP_TURNS:2.16,            // Liquid lightens into crystals around the paddle
+  SYRUP_TURNS:3.5,            // Liquid lightens into crystals around the paddle
   OVEN_EDGE:.56,               // Remaining crust develops with the last turn
   BAKE_MS:farmRC.config.get('bake_ms',15100),               // From raw dough to golden, never burns
-  GRATE:10.31,                  // Travel along the teeth, shared by three roots
+  GRATE:16.48,                  // Travel along the teeth, shared by three roots
   PRESS:1.68,                  // Downstroke of the juice press
-  SCRAPER:.338,                // Half-width of the sugar spatula
-  CRYSTAL_COVER:.89,           // Gather the last few crystals at the edge
-  COIL:1.48,                   // Hand turns to wind one bun
+  SCRAPER:.287,                // Half-width of the sugar spatula
+  CRYSTAL_COVER:.94,           // Gather the last few crystals at the edge
+  COIL:.856,                   // Hand turns to wind one bun
   SPRINKLE:7.84,               // Travel over the pastry with the sugar bowl
-  TURN_BUN:1.46,               // Horizontal travel of the peel by the fire
+  TURN_BUN:1.045,               // Horizontal travel of the peel by the fire
   PANE_PRICE:farmRC.config.get('fitted_pane_price',65),               // One window only, no stall premium on barter
   LOAVES:2,                    // Bread held in Theo's crate
   MINT_PAY:farmRC.config.get('coins_mint',46),                 // Anna pays for a finished mint drop
   MINT_WATER:farmRC.config.get('mint_watering_rate',4.85), // Mint grows under the watering stroke
-  SWEET_TURNS:2.28,            // Stir sugar into clear caramel
+  SWEET_TURNS:4,            // Stir sugar into clear caramel
   WOOD_MS:growingMs(farmRC.config.get('wood_ms',145000)),
   WILLOW_MS:growingMs(farmRC.config.get('willow_ms',145000)),
   BENCH_PRICE:farmRC.config.get('bench_price',74),
@@ -83613,8 +83650,8 @@ const CFG = Object.freeze({
   WATER_BUTTER_MS:farmRC.config.get('water_butter_ms',8700), WATER_THREAD_MS:farmRC.config.get('water_thread_ms',6800),
   WATER_PRESS_MS:farmRC.config.get('water_press_ms',14700),         // A four-fruit loading, one jar or jug
   GRAFT_YIELD:4,               // One basket per new branch
-  PRESS_TURNS:2.5,             // At the moving crank handle
-  MASH_TRAVEL:6.42,              // Sweep back through the bowl
+  PRESS_TURNS:3,             // At the moving crank handle
+  MASH_TRAVEL:18.08,              // Sweep back through the bowl
   PIE_LIMIT:.82,                 // Front and back of the pastry in board units
   PIE_BANDS:11,                  // Local thickness samples under the pin
   PIE_PASSES:farmRC.config.get('pie_passes',9),                  // Total travel measured in full passes
@@ -84026,7 +84063,7 @@ const needsTree=id=>own(FRUIT_STEPS,id)||['galette','fruitLoaf'].includes(id);
 const FRUIT_SURFACE={graft:1.75,spreadNet:.51,bendBranch:1.69,crush:1.46,sieve:.33,
   sliceFruit:.264,rack:.11,liftFruit:.19,smoothPulp:.162,rollLeather:.163,bundle:.24,tie:.33,
   stirJam:.516,jar:.471,dipApple:.575,glazeApple:.72,halve:.18,poach:.512,ladle:.581,
-  meltApple:.397,pourApple:.649,inlay:.377,popApple:.203,spreadJam:.187,pleat:.198,studded:.218,layTea:.246};
+  meltApple:.397,pourApple:.649,inlay:.167,popApple:.203,spreadJam:.187,pleat:.198,studded:.218,layTea:.246};
 const pressPivot=[0,-.483];
 // The orchard path leads to three permanent flower strips. A jar carries the
 // scent chosen when its comb leaves the hive, even after the water is moved.
@@ -84385,11 +84422,11 @@ const HAND_PASSES={
   paddleButter:5,cutCurd:3,pressCurd:3,crushOats:5,stretch:3,cutNoodles:3,fanPotato:3,
   strainDye:3,dipYarn:3,drawMilk:7,
   sieve:5,sliceFruit:3,halve:3,liftFruit:3,bendBranch:3,
-  stampRounds:3,sealDumplings:3,pressJuice:5,turnBun:3,
+  stampRounds:5,sealDumplings:5,pressJuice:7,
   rollSpice:7,crushBerry:5,buffSign:5,printSign:3,dockHaul:5,blowGlass:3
 };
-// A one-way piece only moves once. The second gesture is about the thing
-// in the hand: tipping a cup, tightening a knot, or pressing a joint home.
+// Keep the material family for sound and hints. Only an actual catch or
+// knot needs a return. A carried tool stays under the same finger.
 const HAND_FINISH={
   pour:['pour','jar','pourApple','ladle','tipOats','serveStew','fillJug','pourMetal',
     'fillJar','fillTart','pourFizz','drawOil','tinBalm','bottleOil','pourWax','pourTea','tipJug'],
@@ -84406,7 +84443,12 @@ const HAND_FINISH={
 };
 const HAND_END=Object.fromEntries(Object.entries(HAND_FINISH).flatMap(([kind,tools])=>tools.map(t=>[t,kind])));
 const HAND_STOP={pour:.405,taut:.683,pull:.557,press:.79};
-const handStop=t=>HAND_STOP[HAND_END[t]];
+const HAND_GLIDE=new Set([
+  ...HAND_FINISH.pour,'spreadNet','unwrap','peelLeaf','drawShade','openFelt',
+  'liftCandy','popApple','liftComb','peelMould','liftGlass','liftFruitBox','dockOpen','sluice','dipApple',
+  'inlay','stamp','rack','layTea','toast','broil','bakeTray','bakeTart','bakeSpice','offerTray','slidePane'
+]);
+const handStop=t=>HAND_GLIDE.has(t)?1:HAND_STOP[HAND_END[t]];
 const handReady=(t,q)=>q>=handStop(t)&&q<1;
 const handPasses=(b,t)=>t==='plane'&&b?.id==='plank'?CFG.PLANE_PASSES:HAND_PASSES[t];
 const handAt=(b,t,q=b?.progress||0)=>HAND_PASSES[t]&&b?.stroke?.tool===t&&Number.isFinite(b.stroke.pos)?clamp(b.stroke.pos):q;
@@ -84443,9 +84485,29 @@ function handStep(b,g,delta,q=b.progress){
       b.stroke={tool:t,pos,surface:m};
     }else b.stroke={tool:t,pos};
     g.strokeDir=Math.sign(pos-was);
-    // Forgive the last few millimetres of nine hand-drawn runs, as on the saw.
-    const finish=t==='plane'&&b.id==='plank'?.975:.994;
-    return q+travel/n>=finish?1:q+travel/n;
+    // Sampling between reversals rounds off the ends. Absorb that loss on
+    // the last pass instead of demanding a tiny extra stroke at the edge.
+    const planing=t==='plane'&&b.id==='plank';
+    const finish=planing?.975:.944;
+    if(!planing){
+      // A fingertip can reverse between samples. Count a full traverse of
+      // both end zones once, never a wobble within an end zone.
+      const edge=p=>p<=.104?0:p>=.896?1:null;
+      g.edge??=edge(was);
+      const next=edge(pos);
+      if(next!==null&&next!==g.edge){
+        if(g.edge!=null)g.traversals=(g.traversals||0)+1;
+        g.edge=next;
+      }
+    }
+    return q+travel/n>=finish||g.traversals>=n?1:q+travel/n;
+  }
+  if(stop===1){
+    // Retain the furthest point of the grip. A wobble or a reversal
+    // can't carry the spoon further, and a new grip resumes in place.
+    const reach=t==='spreadNet'?.82:t==='serveStew'?.81:t==='inlay'||t==='stamp'?.836:.907;
+    g.glide=(g.glide??q)+delta/reach;
+    return Math.max(q,clamp(g.glide));
   }
   if(stop){
     if(q<stop){
@@ -84470,6 +84532,7 @@ function handPath(t,b,line,q=b.progress){
     const legs=1+Math.ceil(Math.max(0,(1-q)*n-Math.abs(start-end)-.001));
     return [at(start),...list(legs,i=>at(i%2?1-end:end))];
   }
+  if(HAND_GLIDE.has(t))return [at(q),at(1)];
   if(!HAND_END[t])return [at(q),at(1.055)];
   if(handReady(t,q))return [at(q),at(q-(HAND_END[t]==='pour'?.624:.523))];
   const stop=handStop(t);
@@ -85335,6 +85398,7 @@ function validTown(f,int){
     !int(t.rev)||!int(t.deliveries)||!Array.isArray(t.receipts)||!Array.isArray(t.work)||
     t.work.length>t.helpers||new Set(t.work.map(row=>row.site)).size!==t.work.length||
     t.cellar&&(!ticket(t.cellar)||!own(ESTATE.cellars,t.cellar.id)))return false;
+  if(t.fieldSentAt!==undefined&&(!Number.isFinite(t.fieldSentAt)||t.fieldSentAt<0||t.fieldSentAt>f.now))return false;
   if(t.firstShift!==undefined&&typeof t.firstShift!=='boolean')return false;
   // Playtest 18. Both fields are optional: an earlier save has neither.
   if(t.sent!==undefined&&(!t.sent||typeof t.sent!=='object'||Array.isArray(t.sent)||
@@ -85349,6 +85413,11 @@ function validTown(f,int){
 // cards with roles. See ESTATE.orders. The player can always sell directly.
 function requests(f,slot){return ORDERS[slot];}
 function boardOpen(f){return !!f.town&&(f.unlockAll||f.stats.orders>=ESTATE.orders.intro);}
+// The last harvest delivery shares the farm clock with crops and workshops.
+function fieldWait(f){
+  const at=f.town?.fieldSentAt;
+  return at===undefined?0:Math.max(0,at+CFG.FIELD_ORDER_MS-f.now);
+}
 function openOrders(f){
   if(!f.town)return 3;
   if(!boardOpen(f))return 1;
@@ -85734,6 +85803,9 @@ function advance(f,now,free){
   if(advanceDrive(f))resolved=true;
   if(f.wood.second&&advanceDrive(f,f.wood.second))resolved=true;
   if(resolved&&f.town&&boardOpen(f)&&!f.town.cards?.[2]?.opening)fillBoard(f);
+  if(f.town?.fieldSentAt!==undefined&&!fieldWait(f)){
+    delete f.town.fieldSentAt;f.town.rev++;resolved=true;
+  }
   if(forestGrowth(f))resolved=true;
   if(bendGrowth(f))resolved=true;
   if(springGrowth(f))resolved=true;
@@ -85972,7 +86044,7 @@ function betterRecipe(f,q){
 // If money is short, use an ordinary, reachable card to fund the build.
 function fundingOrder(f,offer){
   if(!offer?.lot||f.coins>=BUILDINGS[offer.lot].price)return null;
-  const orders=list(openOrders(f),k=>order(f,k)).filter(q=>q&&q.slot!==offer.slot&&!q.lot);
+  const orders=list(openOrders(f),k=>order(f,k)).filter(q=>q&&!q.wait&&!q.locked&&q.slot!==offer.slot&&!q.lot);
   const funding=orders.find(q=>q.ready)||orders[0];
   return funding?{...funding,budget:offer.lot}:null;
 }
@@ -85998,7 +86070,8 @@ function farmAdvice(f){
     const earn=offer?.lot===t.errand&&fundingOrder(f,offer);
     return earn?{kind:'request',order:earn}:{kind:'bill',id:t.errand};
   }
-  if(r.level>10)return null;
+  const pause=fieldWait(f);
+  if(r.level>10&&!pause)return null;
   const orders=list(openOrders(f),i=>order(f,i));
   // Once the first customer is served, introduce an affordable tub and
   // a definite route to the mill even if every spare carrot was sold.
@@ -86017,6 +86090,11 @@ function farmAdvice(f){
     const earn=fundingOrder(f,offer);
     return earn?{kind:'request',order:earn}:{kind:'special',order:special};
   }
+  if(pause){
+    const dish=orders.filter(q=>q&&!q.wait&&!q.locked&&!q.lot&&q.depth>0&&q.role!=='special')
+      .sort((a,b)=>b.depth-a.depth||b.stars-a.stars)[0];
+    if(dish)return {kind:'request',order:dish};
+  }
   // Later chapters invite the player to use one of the visible branches.
   // Never send them to a plot that still has a reputation or source lock.
   const possible=id=>!installed(f,id)&&!requirement(f,id)&&f.coins>=BUILDINGS[id].price&&
@@ -86029,7 +86107,7 @@ function farmAdvice(f){
     const ripe=own(CROPS,id)?f.beds.reduce((r,b,i)=>r+(b?.crop===id&&!hiredAt(f,i)?mature(f,b):0),0):0;
     return sum+Math.min(n,f.stock[id]+.5*ripe)/n;
   },0)/Object.keys(q.need).length;
-  const rest=orders.filter(q=>q&&q.role!=='special'&&!q.lot);
+  const rest=orders.filter(q=>q&&!q.wait&&!q.locked&&q.role!=='special'&&!q.lot);
   return rest.length?{kind:'request',order:rest.sort((a,b)=>near(b)-near(a)||a.slot-b.slot)[0]}:null;
 }
 // A field displays the chosen order, the advised one, or the first card
@@ -86038,12 +86116,12 @@ function harvestRequest(f,crop){
   if(!f.town||!crop||f.town.project)return null;
   if(f.pinned!==null){
     const q=Number.isInteger(f.pinned)&&f.pinned<openOrders(f)?order(f,f.pinned):null;
-    return q&&own(q.need,crop)?q:null;
+    return q&&!q.wait&&own(q.need,crop)?q:null;
   }
   const advised=farmAdvice(f)?.order;
   if(advised&&own(advised.need,crop))return advised;
   if(!boardOpen(f))return null;
-  return list(openOrders(f),k=>order(f,k)).find(q=>q&&!q.lot&&own(q.need,crop))||null;
+  return list(openOrders(f),k=>order(f,k)).find(q=>q&&!q.wait&&!q.lot&&own(q.need,crop))||null;
 }
 function order(f,slot){
   if(!Number.isInteger(slot))return null;
@@ -86071,7 +86149,8 @@ function order(f,slot){
   for(const id of ids)if(f.stock[id]<card.need[id])lotsBehind(f,id,lots);
   // `id` and `n` name the single product of a craft or special card.
   const locked=!f.unlockAll&&opens>reputation(f).level?opens:0;
-  return {slot,role,name:card.name,buyer:CUSTOMERS[card.name],need:card.need,ready:!locked&&available(f,card.need),
+  const wait=role==='plain'?fieldWait(f):0;
+  return {slot,role,name:card.name,buyer:CUSTOMERS[card.name],need:card.need,wait,ready:!wait&&!locked&&available(f,card.need),
     rate,stars,pay:orderInvoice(f,card.need,rate).amount,market:valueOfGoods(f,card.need),
     depth:Math.max(...ids.map(chainDepth)),lot:[...lots][0]||null,id:ids[0],n:card.need[ids[0]],
     fresh:ids.some(id=>!sentCount(f,id)),opening:card.opening||null,
@@ -86087,6 +86166,7 @@ function cardServed(f,q){
     f.next[0]=Math.min(f.stats.orders,ORDERS[0].length-1);
     gainStars(f,q.stars);fillBoard(f);return;
   }
+  if(q.role==='plain'&&CFG.FIELD_ORDER_MS&&Object.keys(q.need).every(id=>own(CROPS,id)))t.fieldSentAt=f.now;
   if(q.role==='special')delete t.intro['later.special'];
   // Keep the other cards exactly as they were shown, then replace this one.
   const shown=boardCards(f);
@@ -86242,7 +86322,7 @@ function recipeTree(f,need){
 function plantingPlan(f,goal=f.pinned){
   const feed=goal==='feed',bread=goal==='bread',product=productGoal(goal),selected=order(f,goal);
   // A card that still waits for its station does not ask for seeds yet.
-  const orders=feed||product?[]:selected?[selected]:list(openOrders(f),slot=>order(f,slot)).filter(q=>q&&!q.lot);
+  const orders=feed||product?[]:selected?[selected]:list(openOrders(f),slot=>order(f,slot)).filter(q=>q&&!q.wait&&!q.lot);
   const project=projectGoal(goal),w=f.glass,trade=project&&w.stage==='offer'&&w.route==='trade';
   const shipment=goalBox(f.pier,goal);
   const need=kitGoal(goal)?kitNeed(f,goal):shipment?freightNeed(shipment):feed?{wheat:CFG.FEED}:product&&!project?{[goal]:portions(f,goal)*woodOutput(goal)}:{};
@@ -86687,6 +86767,8 @@ function holdMeadow(f,site,t,p,g){
     if(wide)return Math.abs(x-p[0])<.998&&Math.abs(z-p[1])<.463;
     if(t==='card'||t==='stretch')return Math.abs(Math.abs(p[0])-x)<.516&&Math.abs(p[1]-z)<.75;
     if(t==='drawMilk')return Math.abs(p[0])<.625&&Math.abs(p[1]-z)<.554;
+    // The wooden grip projects towards the player, behind the spoon.
+    if(t==='serveStew')return dist(p,[x,z])<.664||dist(p,[x-.28,z+.596])<.539;
     return dist(p,[x,z])<.56;
   }
   if(t==='layWool')return Math.abs(p[0])<=1.08&&Math.abs(p[1])<=1.21;
@@ -86729,8 +86811,9 @@ function moveMeadow(f,g,p,emit){
     const mirror=(t==='card'||t==='stretch')&&g.p0[0]<0;
     const dx=mirror?[-from[0],from[1]]:from,z=mirror?[-p[0],p[1]]:p;
     const [start,end]=MEADOW_TRACK[t],x=end[0]-start[0],y=end[1]-start[1],ss=x*x+y*y;
-    if(Math.abs((z[0]-start[0])*y-(z[1]-start[1])*x)>1.05*Math.sqrt(ss))return 0;
+    if(t!=='serveStew'&&Math.abs((z[0]-start[0])*y-(z[1]-start[1])*x)>1.05*Math.sqrt(ss))return 0;
     q=handStep(b,g,((z[0]-dx[0])*x+(z[1]-dx[1])*y)/ss);
+    if(t==='serveStew'&&q>.48&&dist(p,end)<.37&&dist(p,end)<dist(g.p0,end))q=1;
   }else if(t==='layWool'){
     q=layPattern(b,from,p);
   }else if(meadowSweep(t)){
@@ -88926,7 +89009,7 @@ function act(f,a){
       if(a.slot==='feed'){
         if(!f.upgrades.sheep||!f.sheep.until)return null;
       // A card shown ahead of its level is only a preview and takes no bookmark.
-      }else if(!productGoal(a.slot)&&(!order(f,a.slot)||order(f,a.slot).locked))return null;
+      }else if(!productGoal(a.slot)&&(!order(f,a.slot)||order(f,a.slot).wait||order(f,a.slot).locked))return null;
       if(freight(a.slot)){
         const d=f.pier;
         const i=liveBox(d).id===a.slot?d.active:d.boxes.findIndex(b=>b.id===a.slot);
@@ -89165,9 +89248,9 @@ function orchardJob(f,site){
   if(site==='tea')return f.orchard.tea;
   return f.orchard[site];
 }
-const FRUIT_TURNS={crush:CFG.PRESS_TURNS,meltApple:2,stirJam:2.5,glazeApple:2,poach:2};
+const FRUIT_TURNS={crush:CFG.PRESS_TURNS,meltApple:CFG.SWEET_TURNS,stirJam:2.5,glazeApple:2,poach:2};
 const swirlTurns=t=>FRUIT_TURNS[t];
-const rotaryTurns=t=>API_ROTARY[t]?.[3]||MEADOW_TURNS[t]||WOOD_TURNS[t]||BEND_TURNS[t]||swirlTurns(t)||0;
+const rotaryTurns=t=>API_ROTARY[t]?.[3]||MEADOW_TURNS[t]||WOOD_TURNS[t]||BEND_TURNS[t]||swirlTurns(t)||(t==='melt'?CFG.SWEET_TURNS:t==='crystallize'?CFG.SYRUP_TURNS:0);
 const stirPivot=t=>t==='crush'?pressPivot:t==='meltApple'?[0,0]:[0,-.18];
 const crankPoint=(b,t)=>[stirPivot(t)[0]+.812*Math.cos(b.angle),stirPivot(t)[1]+.812*Math.sin(b.angle)];
 function holdFruit(f,site,t,p,g){
@@ -89177,10 +89260,11 @@ function holdFruit(f,site,t,p,g){
   if(own(GRIPS,t)){
     const [x,z]=projectGrip(b,t),wide=['sliceFruit','rack','rollLeather','layTea'].includes(t);
     if(wide)return Math.abs(x-p[0])<.981&&Math.abs(z-p[1])<.428;
+    if(t==='spreadNet')return Math.abs(x-p[0])<.674&&Math.abs(z-p[1])<.705;
     if(t==='liftFruit')return Math.abs(z-p[1])<.923&&Math.abs(x-p[0])<.445;
     return dist(p,[x,z])<(t==='bendBranch'?.66:.52);
   }
-  if(t==='crush')return dist(p,crankPoint(b,t))<.494;
+  if(t==='crush')return dist(p,crankPoint(b,t))<.622;
   return Math.hypot(p[0],p[1])<1.38;
 }
 function finishFruit(f,b,p,emit){
@@ -89202,7 +89286,7 @@ function workFruit(f,g,p,emit){
     if(t==='bendBranch')b.lean=clamp(p[0],-.78,.78);
   }else if(swirlTurns(t)){
     const [x,z]=stirPivot(t),a=[from[0]-x,from[1]-z],c=[p[0]-x,p[1]-z];
-    if([a,c].some(v=>Math.hypot(...v)<(t==='crush'?.319:.144)||Math.hypot(...v)>1.314))return 0;
+    if([a,c].some(v=>Math.hypot(...v)<(t==='crush'?.24:.144)||Math.hypot(...v)>1.47))return 0;
     const theta=Math.atan2(a[0]*c[1]-a[1]*c[0],a[0]*c[0]+a[1]*c[1]);
     if(Math.abs(theta)>1.75)return 0;
     b.spin=Math.sign(theta);b.angle+=theta;
@@ -89312,7 +89396,7 @@ function startStroke(f,site,tool,p){
       g.grab=nearest(TIPS,p,()=>true,.476);
       if(g.grab===-1)return null;
     }else if(tool==='melt'){
-      if(Math.hypot(...p)>1.15)return null;
+      if(Math.hypot(...p)>1.32)return null;
     }else if(tool==='waterMint'){
       if(Math.hypot(...p)>1.3)return null;
     }else if(!own(GRIPS,tool)||dist(p,projectGrip(job,tool))>(tool==='rope'?.429:.575))return null;
@@ -89334,8 +89418,9 @@ function startStroke(f,site,tool,p){
       if(r<.59||r>1.46)return null;
     }else if(tool==='load'||tool==='take'||tool==='turnBun'){
       if(Math.abs(x)>.98||z< -2.35||z>2.42)return null;
-      if(tool!=='turnBun')g.peelStart=peelAt(tool,f.bakery);
-    }else if(tool==='sprinkle'?Math.hypot(x,z)>1.48:Math.hypot(x/.94,z/1.07)>1.21)return null;
+      if(tool==='turnBun')g.turnStart=f.bakery.gold;
+      else g.peelStart=peelAt(tool,f.bakery);
+    }else if(tool==='sprinkle'||tool==='roll'?Math.hypot(x,z)>1.48:Math.hypot(x/.94,z/1.07)>1.21)return null;
     g.batch=f.bakery;
   }
   if(site==='kitchen'){
@@ -89498,7 +89583,7 @@ function workProject(f,g,p,emit){
   g.p=p.slice();g.length+=d;g.started=true;
   const old=b.progress;
   if(t==='melt'){
-    if([a,p].some(q=>Math.hypot(...q)<.133||Math.hypot(...q)>1.18))return 0;
+    if([a,p].some(q=>Math.hypot(...q)<.125||Math.hypot(...q)>1.38))return 0;
     const angle=Math.atan2(a[0]*p[1]-a[1]*p[0],a[0]*p[0]+a[1]*p[1]);
     if(Math.abs(angle)>1.92)return 0;
     b.progress=clamp(old+Math.abs(angle)/(TAU*CFG.SWEET_TURNS));
@@ -89523,6 +89608,7 @@ function workProject(f,g,p,emit){
   if(!g.changed){f.stats.actions++;f.begun=true;}
   g.changed++;
   if(b.progress===1){
+    if(g.site==='candy')restPose(g);
     g.done=true;b.progress=0;
     if(t==='rope'){
       // Recheck custody at the irreversible edge. Stale gestures cannot
@@ -89563,7 +89649,7 @@ function workSugar(f,g,p,emit){
     const down=clamp(p[1],-1.11,1.12)-clamp(from[1],-1.11,1.12);
     b.progress=handStep(b,g,down/CFG.PRESS);
   }else if(t==='crystallize'){
-    if([from,p].some(v=>Math.hypot(...v)<.112||Math.hypot(...v)>1.24))return 0;
+    if([from,p].some(v=>Math.hypot(...v)<.112||Math.hypot(...v)>1.38))return 0;
     const turn=Math.atan2(from[0]*p[1]-from[1]*p[0],from[0]*p[0]+from[1]*p[1]);
     if(Math.abs(turn)>1.82)return 0;
     b.stir=Math.atan2(p[1],p[0]);
@@ -89583,6 +89669,7 @@ function workSugar(f,g,p,emit){
   if(!old){f.stats.actions++;f.begun=true;}
   g.changed++;
   if(b.progress===1){
+    restPose(g);
     g.done=true;
     if(t==='scrape'){
       b.stage='sugarDone';b.swept.fill(1);
@@ -89619,7 +89706,9 @@ function slideTool(b,g,from,p){
   const project=a=>((a[0]-u[0])*dx+(a[1]-u[1])*dz)/ss;
   const side=Math.abs((p[0]-u[0])*dz-(p[1]-u[1])*dx)/Math.sqrt(ss);
   if(side>(t==='strap'||t==='sluice'?.487:1.04))return b.progress;
-  return handStep(b,g,project(p)-project(from));
+  const progress=handStep(b,g,project(p)-project(from));
+  if(t==='inlay'&&progress>.46&&dist(p,v)<.229&&dist(p,v)<dist(g.p0,v))return 1;
+  return progress;
 }
 function workBelt(f,g,p,emit){
   const d=f.drive,t=g.tool;
@@ -89702,17 +89791,17 @@ function workDough(f,g,p,emit){
       settlePastry(f,b,p,emit);g.done=true;
     }
   }else if(t==='turnBun'){
-    const turn=clamp(p[0],-.94,.94)-clamp(from[0],-.94,.94);
-    if(!turn)return 0;
-    const q=handStep(b,g,turn/CFG.TURN_BUN,b.gold);
-    if(q===b.gold)return 0;
+    // A single sweep turns the tray from either side. Reversing on the
+    // spot cannot add travel, even with coalesced pointer events.
+    const q=clamp(g.turnStart+Math.abs(p[0]-g.p0[0])/CFG.TURN_BUN);
+    if(q<=b.gold)return 0;
     b.gold=b.progress=q;g.changed++;
     if(b.gold===1)finish('take');
   }else if(t==='roll'){
     // Measure real arcs. Crossing the centre or flicking straight across
     // the board must not instantly wind the whole ribbon.
     const theta=Math.atan2(from[0]*p[1]-from[1]*p[0],from[0]*p[0]+from[1]*p[1]);
-    if(!theta||Math.abs(theta)>1.93||[from,p].some(q=>Math.hypot(...q)<.16||Math.hypot(...q)>1.27))return 0;
+    if(!theta||Math.abs(theta)>1.93||[from,p].some(q=>Math.hypot(...q)<.123||Math.hypot(...q)>1.52))return 0;
     if(!b.spin){b.spin=Math.sign(theta);b.angle=Math.atan2(from[1],from[0]);}
     b.progress=clamp(b.progress+Math.abs(theta)/(TAU*CFG.COIL));g.changed++;
     if(b.progress===1)finish('sprinkle');
@@ -89963,12 +90052,12 @@ function nextPath(f,site,t){
     if(t==='roll'){
       const spin=b.spin||1,start=b.spin?b.angle:Math.PI*.5;
       return list(33,j=>{
-        const a=start+spin*TAU*(b.progress*CFG.COIL+j/32*1.14);
+        const a=start+spin*TAU*(CFG.COIL*(b.progress+(1-b.progress)*j/32*1.045));
         return [.624*Math.cos(a),.624*Math.sin(a)];
       });
     }
     if(t==='sprinkle')return [[-.43,.55],[.44,.55],[.67,.26],[-.68,.22],[-.73,-.081],[.71,-.107],[.612,-.424],[-.57,-.421],[-.34,-.6],[.26,-.606],[.5,.075],[-.34,.19],[.24,.19]];
-    if(t==='turnBun')return handPath(t,b,line(-.73,.276,.73,.276),b.gold);
+    if(t==='turnBun')return line(-.562+CFG.TURN_BUN*b.gold,.276,.562,.276);
     if(t==='chopCarrot'){const a=chopPoint(t,b.progress);return [a,a.slice()];}
     if(t==='score')return [[-.57,.48],[-.27,.14],[.08,-.09],[.37,-.31],[.59,-.60]];
     if(t==='load'||t==='take')return handPath(t,b,peelRail(t),peelAt(t,b));
@@ -90812,7 +90901,25 @@ const Shapes=(()=>{
       m.boundingSphere=null;
     });}};
   }
-  return {T,Kit,color,shade,mesh,normals,cached,matte,shiny,both,still,bead,blob,group,attach,instances,point,axis,quat,soft,white};
+  // Frame-rate independent, visual-only follow. Never smooth hit tests or
+  // saved progress. Forget previous objects on a switch, pause or reload.
+  function handMotion(){
+    let key=null,previous=-Infinity,dt=0,values=Object.create(null);
+    function frame(id,time,reduced=false){
+      dt=time-previous;
+      if(reduced||time===0||key!==id||dt<0||dt>350)values=Object.create(null);
+      key=id;previous=time;
+    }
+    function to(name,goal,ms=48,circular=false){
+      const last=values[name];
+      if(last===undefined||!Number.isFinite(last))return values[name]=goal;
+      let d=goal-last;
+      if(circular)d=Math.atan2(Math.sin(d),Math.cos(d));
+      return values[name]=Math.abs(d)<.00015?last+d:last-d*Math.expm1(-dt/ms);
+    }
+    return {frame,to};
+  }
+  return {T,Kit,color,shade,mesh,normals,cached,handMotion,matte,shiny,both,still,bead,blob,group,attach,instances,point,axis,quat,soft,white};
 })();
 
 ;
@@ -94257,13 +94364,15 @@ const Orchard=(()=>{
     // weave, factored into two strips instead of a distance per vertex.
     const calm=new Float32Array(v.count),ys=new Float32Array(v.count);
     let lastLean,lastBag,lastSpread,lastWave=false;
+    const motion=Shapes.handMotion();
     v.setUsage(T.DynamicDrawUsage);
     return {yAt,update(b,drops,time,reduced,waiting,lined){
       pull.visible=false;
       o.visible=b.stage!=='graft';if(!o.visible)return;
-      const q=b.stage==='spreadNet'?b.progress:1;
+      motion.frame(b,time,reduced);
+      const q=motion.to('cloth',b.stage==='spreadNet'?b.progress:1,35);
       const spread=.062+.938*q;
-      grip.visible=q<1;grip.position.set(mix(-1.063,1.063,q),.538,.828);
+      grip.visible=q<.985;grip.position.set(mix(-1.063,1.063,q),.538,.828);
       pull.visible=b.stage==='bendBranch'&&!waiting;
       if(pull.visible){
         const [x,z]=projectGrip(b,'bendBranch');pull.position.set(x+.227*b.lean,1.69-.207*handAt(b,'bendBranch'),z);
@@ -94487,7 +94596,7 @@ const FruitWorks=(()=>{
         const x=mix(start[0],end[0],u)+.007*Math.sin(u*11-t*.009);
         const y=mix(start[1],end[1],u*(.24+.76*u));
         const z=mix(start[2],end[2],u**.552);
-        const w=r*(1.042-.479*u+.22*Math.cos(21*u-t*.019));
+        const w=r*(1.041-.446*u+.088*Math.cos(19*u-t*.016)+.22*u**9);
         for(let l=0;l<=m;l++){
           const a=TAU*l/m;p.setXYZ(j*(m+1)+l,x+w*Math.cos(a),y,z+w*Math.sin(a));
         }
@@ -94565,11 +94674,19 @@ const FruitWorks=(()=>{
     const mash=list(391,()=>[rng()*1.452-.726,rng()*.848-.424,rng(),rng()]);
     const jug=vessel(parent,true);jug.o.position.set(0,.01,.815);jug.o.scale.setScalar(1.194);
     const pour=stream(parent),crate=fruitTray(parent,[-1.137,0,.42]);
-    let old=-1,at=-1e4,loud=0;
+    let old=-1,at=-1e4,prior=-1e4;
+    const motion=Shapes.handMotion();
     return (f,id,b,g,t,reduced)=>{
       const mode=id==='puree',fruit=b?.fruit||fruitOf(f,id),progress=b?.progress||0;
       const show=!b,done=fruitOutput(b),swipe=b?.stage==='sieve'?progress:done?1:0;
-      const q=show?.079:b.stage==='crush'?progress:1,force=Math.abs(q-old);
+      const level=show?.079:b.stage==='crush'?progress:1;
+      const motor=b&&pressRun(f);
+      motion.frame(motor||g?.batch||b,t,reduced);
+      const q=motion.to('juice',level,92),wheelAngle=motion.to('crank',b?.angle||0,41);
+      // The plunger follows the screw, the juice follows the pressure.
+      // Measure motion per second so a slow frame can't spuriously hit it.
+      const dt=t-prior,rate=dt>0&&dt<=300&&old>=0&&level>=old?(level-old)*1000/dt:0;
+      const force=motion.to('pressure',clamp(rate*4.49),95);prior=t;
       const sample=show&&(!f.upgrades.tree||f.stock[fruit]<4);
       crate(fruit,Math.min(4,f.stock[fruit]));
       if(!samples[fruit])samples[fruit]=list(4,j=>put(parent,Orchard.model(fruit),[0,0,0],[.193,j,-.117]));
@@ -94580,15 +94697,16 @@ const FruitWorks=(()=>{
         v.position.set(.366*Math.cos(a),1.148-.279*q,z+.37*Math.sin(a));
         v.scale.set(1.146+.121*q,1.213-.982*q,1.142+.14*q);
       }
-      wheel.rotation.y=-(b?.angle||0);plunger.position.y=1.382-.438*q;
-      if(old>=0&&force>0&&q>old){at=t;loud=mix(loud,clamp(.663+force*5.36),.51);}
-      old=q;
-      const running=b&&b.stage==='crush'&&(g||pressRun(f));
-      const flow=show?0:clamp(1-(t-at)/(reduced?76:304))*loud;
+      wheel.rotation.y=-wheelAngle;plunger.position.y=1.382-.438*q-.011*force;
+      if(rate>0&&b?.stage==='crush')at=t;
+      old=level;
+      const running=b&&b.stage==='crush'&&(g||motor);
+      const pressure=show||done||!level?0:(.53+.47*force)*ease(1-(t-at)/417);
+      const flow=motion.to('stream',pressure,78);
       sled.visible=mode&&!done;jug.o.visible=!mode&&!done;
       const fill=jug.fill(show?.286:q,juice[fruit],t,flow);
       if(mode){
-        scrape.visible=b?.stage==='sieve';scrape.position.x=mix(-.82,.82,handAt(b,'sieve',swipe));
+        scrape.visible=b?.stage==='sieve';scrape.position.x=mix(-.82,.82,motion.to('blade',handAt(b,'sieve',swipe),39));
         bits.clear();
         for(let i=0;i<mash.length*(show?.306:q);i++){
           const [x,z,r,u]=mash[i],sx=Math.max(x,scrape.position.x+.057+r*.091);
@@ -94598,9 +94716,9 @@ const FruitWorks=(()=>{
         }
         bits.commit();
       }
-      pour([0,.755,.612],[0,mode?.35:fill*1.194+.012,mode?.687:.815],flow*(mode?.084:.046),
+      pour([0,.755,.612],[0,mode?.35:fill*1.194+.012,mode?.687:.815],flow*(mode?.084:.056),
         mode?pulp[fruit]:juice[fruit],t,!!running&&!reduced);
-      return {turn:b?.angle||0,flow,fill:q,sieved:swipe};
+      return {turn:b?.angle||0,wheelAngle,flow,fill:level,sieved:swipe};
     };
   }
   function tool(parent,knife=false){
@@ -95824,46 +95942,59 @@ const Sweets=(()=>{
       return {idx,dx:rng()-.5,dz:rng()-.5,r:.007+.017*rng()**1.67,t:i*2.39,c:whites[i%6],bias:rng()};
     });
     let last='',lastTrace=null;
-    function rebuild(f,b,brown,preview=false){
+    function rebuild(f,b,brown,preview=false,hand=null){
       const shape=b||(!preview&&f.stock.bun&&f.glaze)||null;
-      const wind=b?.stage==='roll'?b.progress:1,spin=shape?.spin||1;
+      const kneading=b?.stage==='knead',raw=kneading?1-b.progress:0;
+      const wind=hand?.wind??(kneading?0:b?.stage==='roll'?b.progress:1),spin=shape?.spin||1;
+      const weight=hand?.weight||0;
       const angle=shape?.spin?shape.angle:Math.PI*.5;
       const dust=shape?.dust||null;
       const petals=shape?.petals||0;
-      const key=[angle,spin,wind,brown,petals,dust?.length].join('/');
+      const key=[angle,spin,wind,brown,petals,dust?.length,raw,weight,weight&&hand.x,weight&&hand.z].join('/');
       if(last===key&&lastTrace===dust)return;
       last=key;lastTrace=dust;
       const q=ease(wind),rise=ease(brown),heat=ease((brown-.09)/.87);
-      const bond=ease((wind-.31)/.64);
-      foot.visible=bond>0;
-      foot.scale.set(bond*(.934+.066*rise),bond*(.695+.305*rise),bond*(.934+.066*rise));
+      // Keep the entire ball under the palm. Its top folds into a coil
+      // while the pressed dough below it stays in contact with the peel.
+      const bond=ease(wind),open=ease(wind/.39);
+      const width=.934+.066*rise+.072*(1-bond);
+      foot.scale.set(width,.695+.305*rise+.238*(1-bond),width);
+      tube.visible=wind>0;
       for(let i=0;i<bp.count;i++){
         const x=bare[i*3],z=bare[i*3+2],rad=petals?1+.079*bond*Math.cos(petals*Math.atan2(z,x)):1;
-        bp.setXYZ(i,x*rad,bare[i*3+1],z*rad);
+        const top=rim[i],d2=weight?(x-hand.x)**2+(z-hand.z)**2:0;
+        const dip=weight?weight*Math.exp(-d2*5.2)*top:0;
+        const crease=raw*top*(.038*Math.sin(z*12+x*5)+.016*Math.cos(x*13-z*3));
+        const ahead=weight?clamp(.39+2*((x-hand.x)*hand.dx+(z-hand.z)*hand.dz)):0;
+        bp.setXYZ(i,x*rad+crease+(dip?dip*(.32*(x-hand.x)+.102*hand.dx):0),
+          bare[i*3+1]+crease-dip*(.212-.147*ahead)+.035*weight*top*(1-dip),
+          z*rad+crease*.61+(dip?dip*(.32*(z-hand.z)+.102*hand.dz):0));
         const c=clamp(rim[i]+(rad-1)*1.537);
         bc.setXYZ(i,mix(.59+.44*c,.143+.58*c,heat),mix(.379+.29*c,.019+.183*c*c,heat),
           mix(.21+.197*c,.003+.028*c,heat));
       }
       bp.needsUpdate=bc.needsUpdate=true;baseGeo.computeVertexNormals();
-      const turns=.494+1.835*q;
-      const base=angle+spin*TAU*(CFG.COIL*wind-turns);
-      const dr=.414+.31*q;
+      if(!tube.visible){sugar.clear();sugar.commit();return;}
+      // The centre stays anchored. Only the free end travels round the bun.
+      const turns=2.329-CFG.COIL*(1-wind);
+      const base=angle-spin*TAU*(2.329-CFG.COIL);
+      const dr=.724;
       mat.roughness=.76-.27*heat;
       for(let j=0;j<=N;j++){
         const u=j/N,a=base+spin*TAU*u*turns;
         // Tuck the free end under the previous turn. Keep a plump cross
         // section right up to the fold so it cannot end in a pointed tip.
         const tail=clamp((u-.861)/.139),tuck=ease(tail)*q;
-        const r=.068+.29*(1-q)+dr*u-.236*tuck;
+        const r=.068+dr*u-.236*tuck;
         const slope=dr-.236*q*6*tail*(1-tail)/.139;
         const x=r*Math.cos(a),z=r*Math.sin(a),s=spin*TAU*turns;
         const dx=slope*Math.cos(a)-s*z,dz=slope*Math.sin(a)+s*x;
         const norm=1/Math.hypot(dx,dz),nx=dz*norm,nz=-dx*norm;
-        const end=Math.sqrt(clamp((1-u)*27)*clamp(u*69));
+        const end=Math.sqrt(clamp((1-u)*27)*ease(u/.094));
         const puff=(1+.031*Math.cos(u*39)+.018*Math.sin(u*77))*end;
-        const wide=(.319-.157*q+.019*rise)*puff;
-        const height=(.131+.072*q+.069*rise)*puff;
-        const loft=q*(.06+.115*rise)*(1-u);
+        const wide=Math.min(.219-.057*q+.019*rise,.9*r)*puff*(.74+.26*open);
+        const height=(.205-.002*q+.069*rise)*puff;
+        const loft=(.06+.115*rise)*(1-u);
         const y=.059+height+loft+.012*Math.sin(u*33)+.008*Math.cos(a*2.5)-.289*tuck*tuck;
         for(let i=0;i<=W;i++){
           const v=i/W,t=(v-.5)*TAU,d=Math.sin(t),top=Math.cos(t);
@@ -95872,7 +96003,7 @@ const Sweets=(()=>{
           const rr=(wide+wave*end+.01*lip)*d;
           const sx=x+nx*rr,sz=z+nz*rr;
           const ridge=petals?.073*bond*ease((Math.hypot(sx,sz)-.417)/.406)*Math.cos(petals*Math.atan2(sz,sx)):0;
-          pos.setXYZ(k,sx*(1+ridge),Math.max(.049,y+height*top+wave*end+.018*lip+ridge*.291),sz*(1+ridge));
+          pos.setXYZ(k,sx*(1+ridge),Math.max(.049,y+height*top+wave*end+.018*lip+ridge*.291-.377*(1-open)),sz*(1+ridge));
           const light=clamp((top+.17)*.86),gold=clamp(light*.75+.087+.094*Math.cos(a*3+v*8)+wave*7+.18*lip+ridge*1.299);
           const edge=.38+.61*light,toast=clamp(heat*(1.07-.065*Math.sin(u*27)));
           const shadow=1-.42*ease((.31-light)*4);
@@ -96291,20 +96422,25 @@ const BoardMeals=(()=>{
       [.103,.744],[.091,.787],[.06,.812],[0,.816]],'d89c59',28);
     p.trim.ring([0,.218,0],.079,.014,'f4c27e');p.oak.ring([0,.734,0],.099,.009,'78462b');
     p.finish();
-    return {o,show(b,t,active){
-      const q=b.progress,[x,z]=b.press||[.32,.293],d=Math.max(1,Math.hypot(x,z)/.65);
-      pestle.position.set(x/d,(active?.241:.369)+.038*Math.cos(q*TAU*7),z/d);
-      pestle.rotation.set(-.338,-.13,-.221+x*.184);
+    const motion=Shapes.handMotion();
+    return {o,show(b,t,active,q){
+      motion.frame(b,t);
+      const [px,pz]=b.press||[.32,.293];
+      const x=motion.to('x',px,42),z=motion.to('z',pz,42),d=Math.max(1,Math.hypot(x,z)/.65);
+      const force=motion.to('pressure',active?1:0,80),pulse=.5-.5*Math.cos(q*TAU*11);
+      pestle.position.set(x/d,.369-force*(.103+.047*pulse)-.037*q,z/d);
+      pestle.rotation.set(-.29-z*.147,-.13,-.189+x*.22);
       potatoes.forEach((v,i)=>{
-        const h=ease(q*1.71-i*.286),dip=Math.hypot(x-v.position.x,z-v.position.z)<.337&&active?.284:0;
+        const h=ease(q*1.71-i*.286),dip=.36*force*ease(1-Math.hypot(x/d-v.position.x,z/d-v.position.z)/.49);
         v.scale.set(1+.203*h,Math.max(.018,1-.94*h-dip),1+.142*h);
         v.position.y=.289-.095*h-dip*.209;
       });
       crumbs.clear();
       for(let i=0;i<q*bits.length;i++){
-        const [u,v,r,h,a]=bits[i],press=active?ease(1-Math.hypot(x-u,z-v)/.281):0;
-        const bounce=active?.027*Math.cos(a+t*.011):0;
-        crumbs.add('mash',[u,h-press*.044+bounce,v],[r,.77*r,1.31*r],[0,a,0],
+        const [u,v,r,h,a]=bits[i],press=force*ease(1-Math.hypot(x/d-u,z/d-v)/.369);
+        const bounce=.013*force*Math.cos(a+t*.011),size=r*ease((q*bits.length-i)/11);
+        crumbs.add('mash',[u+(u-x/d)*press*.25,h-press*.048+bounce,v+(v-z/d)*press*.25],
+          [size*(1+.208*press),size*(.789-.327*press),size*1.27],[0,a,0],
           i%6===0?'e6b867':i%3?'ffe29d':'f5cd7c');
       }
       crumbs.commit();
@@ -96326,20 +96462,23 @@ const BoardMeals=(()=>{
     const chive=new Kit(565+i);
     for(let j=0;j<15;j++){
       const u=chive.rand(-.17,.179),v=chive.rand(.087,.206);
-      const h=.216-.47*u*u-.362*Math.abs(v-.138);
-      chive.ball([u,h,v],j%3?[.009,.008,.024]:.007,j%3?'699032':'583521',6,[.39,j,.3]);
+      // Set the garnish on top of the folded skin, following its arc.
+      const w=u/.399,span=Math.sqrt(1-w*w),a=clamp((v-.071*w*w)/(.335*span));
+      const h=.039+span*(.058+.151*Math.sin(Math.PI*a)**.72);
+      chive.ball([u,h,v],j%3?[.012,.011,.029]:.009,j%3?'729030':'6f4a27',7,[.27,j,.3]);
     }
     const herbs=attach(base,chive.mesh());
     let last=-1,ready=false;
     function fold(q,cut,finished){
       base.visible=cut>.01;
       if(!base.visible)return;
-      base.scale.setScalar(.629+.371*cut);
+      base.scale.set(.76+.24*cut,cut,.76+.24*cut);
       base.rotation.y=(i%2?-.19:.166)*q+.057*Math.cos(i*3);
       base.position.z=z-.137*q;
       if(last===q&&finished===ready)return;
       last=q;ready=finished;
       mash.visible=q<.989;herbs.visible=finished;
+      mash.scale.y=1-.334*ease(q);
       for(let j=0;j<=W;j++){
         const t=2*j/W-1,u=Math.abs(t),flip=t<0?Math.PI*q:0;
         for(let l=0;l<=N;l++){
@@ -96385,18 +96524,37 @@ const BoardMeals=(()=>{
     dish.finish();
     serving.scale.set(.977,1,1.178);
     const shadow=blob(o,[0,.034,0],2.42,2.77,.68);
+    const motion=Shapes.handMotion();
     function show(b,t,active){
       const stage=b?.stage,mash=stage==='mash',stamp=stage==='stampRounds',seal=stage==='sealDumplings',ready=!b||stage==='baked';
-      bowl.o.visible=mash;pieces.visible=!mash;cut.visible=sheet.visible=stamp;press.visible=seal;serving.visible=ready;shadow.visible=!stamp;
-      if(mash){bowl.show(b,t,active);return;}
-      const u=stamp?b.progress:1,v=seal?b.progress:ready?1:0;
+      motion.frame(b,t);
+      // The bowl slips aside as the dough slides in. Let the cutter finish
+      // its stroke before clearing it, then lift the press off the last seam.
+      const lifted=ease(motion.to('bowl',mash?0:1,147));
+      const change=ease(motion.to('replace',seal||ready?1:0,145));
+      const plated=ease(motion.to('plate',ready?1:0,159));
+      const filling=motion.to('potato',mash?b.progress:1,65);
+      bowl.o.visible=lifted<.999;
+      if(bowl.o.visible){
+        bowl.show(b,t,active,filling);
+        bowl.o.position.set(-2.41*lifted,.19*Math.sin(Math.PI*lifted),-.47*lifted);
+      }
+      pieces.visible=lifted>0;cut.visible=sheet.visible=lifted>0&&change<.999;
+      press.visible=change>.001&&plated<.999;serving.visible=ready;shadow.visible=!stamp;
+      const u=motion.to('cut',mash?0:stamp?b.progress:1,81);
+      const v=motion.to('fold',seal?b.progress:ready?1:0,80);
       const z=mix(-.834,.895,u),x=mix(-.849,.87,v);
-      const cu=handAt(b,'stampRounds',u),pv=handAt(b,'sealDumplings',v);
-      cut.position.set(0,.224,mix(-.834,.895,cu));cut.rotation.x=cu*9.826;
-      press.position.set(mix(-.849,.87,pv),.245+.024*Math.sin(pv*TAU*6),0);press.rotation.z=-pv*9.432;
-      sheet.position.set(0,.065,z-.229);sheet.scale.z=1.317-z;
-      pieces.position.y=ready?.044:0;pieces.scale.set(ready?.951:1,1,1);
-      for(const item of pockets)item.fold(ease((x-item.x+.381)/.717),ease((z-item.z+.39)/.599),ready);
+      const cu=motion.to('roller',stamp?handAt(b,'stampRounds',u):u,39);
+      const pv=motion.to('press',seal?handAt(b,'sealDumplings',v):v,44);
+      const start=2.49*(1-lifted);
+      cut.position.set(start,.224+.267*change,mix(-.834,.895,cu)+1.437*change);cut.rotation.x=cu*9.826;
+      press.position.set(mix(-.849,.87,pv)-1.82*(1-change)+1.886*plated,
+        .235+.018*Math.sin(pv*TAU*6)+.28*(1-change+plated),0);press.rotation.z=-pv*9.432;
+      sheet.position.set(start,.065,z-.229);sheet.scale.z=(1.317-z)*(1-ease((u-.823)/.177));
+      pieces.position.set(start,.044*plated+.173*Math.sin(plated*Math.PI),0);pieces.scale.set(1-.049*plated,1,1);
+      serving.position.z=-2.56*(1-plated);
+      for(const item of pockets)item.fold(ease((x-item.x+.396)/.79),ease((z-item.z+.39)/.599),plated>.7);
+      return plated>.999;
     }
     return {o,show};
   }
@@ -96478,8 +96636,8 @@ const BoardMeals=(()=>{
       if(tart)tart.o.visible=id==='pie';
       if(pockets)pockets.o.visible=id==='dumplings';
       if(id==='pie')tart.show(b,brown,g,t);
-      if(id==='dumplings')pockets.show(b,t,g?.tool==='mash'&&!g.done);
-      const formed=!b||['load','baking','turnBun','take','baked'].includes(b.stage);
+      const settled=id!=='dumplings'||pockets.show(b,t,g?.tool==='mash'&&!g.done);
+      const formed=settled&&(!b||['load','baking','turnBun','take','baked'].includes(b.stage));
       const n=formed&&!(g?.tool==='crimp'||g?.tool==='pleat'||g?.tool==='score')?(b?.n||portions(f,id)):1;
       duplicate(id==='galette'?galette.o:id==='pie'?tart.o:id==='dumplings'?pockets.o:other,n);
     };
@@ -96523,11 +96681,13 @@ const Bakery=(()=>{
       shader.fragmentShader='uniform float seconds;\n'+shader.fragmentShader
         .replace('#include <normal_fragment_maps>',`
           #include <normal_fragment_maps>
-          vec2 uvv = vViewPosition.xz * vec2(7.7,14.4);
+          // Share the world-space surface used by the pier lights. Moving
+          // the camera must not carry a wave from one bank to the other.
+          vec2 uvv = -bankPos.xz * vec2(7.7,14.4);
           float drift = seconds*2.7;
           float ripples = sin(uvv.x + sin(uvv.y*.76) + drift);
           float shimmer = sin(uvv.y*2. + sin(uvv.x*1.6 + drift) + ripples);
-          normal=normalize(normal+vec3(ripples*.074,shimmer*.12,0.));
+          normal=normalize(normal+mat3(viewMatrix)*vec3(ripples*.074,0.,-shimmer*.12));
           diffuseColor.rgb += vec3(.36,.44,.38)*pow(max(0.,shimmer*ripples),5.);
         `);
       Riverside.reflection(shader);
@@ -97139,23 +97299,30 @@ const Bakery=(()=>{
       sweep(g,p,time){ensure();trail.sweep(g,p,time);}
     };
     let last=null;
+    const motion=Shapes.handMotion();
     a.refresh=(f,g,time,detail,reduced)=>{
       const t=reduced?0:time;
       water(t,reduced);heat(t);counter.visible=detail;
       if(!detail){last=null;return;}
       ensure();
-      const b=f.bakery,slide=b?.peel||0,id=b?.id||f.recipe;
-      const brown=b?crustProgress(f,b):1;
+      const b=f.bakery,id=b?.id||f.recipe;
+      motion.frame(b,time,reduced);
+      const slide=motion.to('slide',b?.peel||0,52);
+      const gold=motion.to('gold',b?.gold||0,86);
+      const brown=motion.to('brown',b?crustProgress(f,b):1,69);
       // Slide over the stone sill without shrinking or replacing the loaf.
       peel.position.set(hearth.position.x*slide,.031*Math.sin(Math.PI*slide),-2.328*slide);
-      const turn=b?.stage==='turnBun'?Math.sin(handAt(b,'turnBun',b.gold)*TAU)*.122:0;
+      const turn=Math.sin(ease(gold)*Math.PI)*.093*slide;
       peel.rotation.y=-.033*slide+turn;
       tray(f);showSample(f);
-      bun.visible=id==='bun'&&b?.stage!=='knead';
+      bun.visible=id==='bun';
       plait(b);loaf.loaf.visible=b?.stage!=='plait'&&!bun.visible&&(id==='bread'||id==='bun'||id==='fruitLoaf'||id==='seedLoaf');
       if(bun.visible){
-        bun.rotation.y=b?(b.spin||1)*b.gold*TAU:0;
-        shape(f,b,brown);
+        bun.rotation.y=b?(b.spin||1)*ease(gold)*Math.PI:0;
+        const [x,z,dx,dz]=b?.press||[0,0,0,0];
+        const weight=motion.to('palm',g?.tool==='knead'&&!g.done?1:0,66);
+        const wind=motion.to('coil',b?.stage==='knead'?0:b?.stage==='roll'?b.progress:1,52);
+        shape(f,b,brown,false,{weight,wind,dx,dz,x:motion.to('x',x,32),z:motion.to('z',z,32)});
       }else if(loaf.loaf.visible)loaf.rebuild(f,g,time,reduced,brown);
       meals(f,id,b,brown,t,g,bun.visible?bun:loaf.loaf);
       pour(b,g,time,reduced);
@@ -97321,13 +97488,17 @@ const SugarKitchen=(()=>{
       o.rotation.set(.94*park,0,.135*park);
       o.scale.setScalar(1-.23*park);
       const q=stage==='grate'?k.progress:park>0&&park<1?1-park:0,p=stage==='grate'?k.root:[0,-.435];
+      // Slide each spare beet in from its actual place on the board. The
+      // expended tip shrinks into the teeth before the next one arrives.
+      const which=Math.min(2,Math.floor(q*3)),part=q*3-which;
+      const entry=which===0?1:smooth(part/.189);
       root.visible=stage==='grate'&&q<1;
-      const n=stage==='grate'?Math.max(1,3-Math.floor(q*3)):0;
-      spares.forEach((v,i)=>v.visible=i+1<n);
-      const size=stage==='grate'?.982-.435*(q*3%1):1;
-      root.scale.set(size,.55*size+.38,size);
-      root.position.set(p[0],.435-.245*p[1]+.248*(.55*size+.38),p[1]);
-      root.rotation.set(-.054,p[0]*.797+.12,-.295*p[1]);
+      spares.forEach((v,i)=>v.visible=stage==='grate'&&i<2-which);
+      const size=.982-.41*part-.467*smooth((part-.818)/.182);
+      const scale=mix(.85,size,entry),x=mix(which===1?1.137:-1.17,p[0],entry),z=mix(.145,p[1],entry);
+      root.scale.set(scale,scale*(.86+.14*part),scale);
+      root.position.set(x,mix(which===1?.405:.16,.435-.245*z+.226*scale,entry)+.29*Math.sin(Math.PI*entry),z);
+      root.rotation.set(-.054,x*.619+.12,-.266*z-.39*(1-entry));
       if(q===last&&still)return;
       if(q!==last){
         if(last>=0&&g)phase=time;
@@ -97342,9 +97513,10 @@ const SugarKitchen=(()=>{
       pieces.clear();
       const count=Math.floor(q*scatter.length);
       for(let i=0;i<count;i++){
-        const [x,z,h,a,size,c]=scatter[i],u=clamp((count-i-1)*.233+settling);
-        pieces.add('peel',[x,.245*(1-u)+h*u+.057*Math.sin(Math.PI*u),mix(.674,z,u)],
-          [size,size*.6,size],[a*.2+u*2.1,a,0],c);
+        const [x,z,h,a,size,c]=scatter[i],u=clamp((count-i-1)*.107+settling);
+        const scale=size*(.32+.68*smooth(u*3.2));
+        pieces.add('peel',[mix(x*.51,x,u),mix(.245,h,u)+(.094+.052*Math.sin(a))*4*u*(1-u),mix(.621,z,u)],
+          [scale,scale*.6,scale],[a*.2+smooth(u)*2.1,a+.61*(1-u),0],c);
       }
       pieces.commit();
     };
@@ -97396,13 +97568,15 @@ const SugarKitchen=(()=>{
     const stream=attach(o,mesh(new T.TubeGeometry(path,24,.031,10,false),gloss,false));
     const scatter=instances(o,[['juice',Shapes.bead(6),24]],Shapes.shiny,false);
     let at=-1e4,last=-1;
+    const motion=Shapes.handMotion();
     return (stage,q,g,time,grip)=>{
       o.visible=stage==='pressJuice';
       if(!o.visible){last=-1;return;}
-      if(g&&last>=0&&last!==q)at=time;
-      const amp=clamp(1-(time-at)/375);
-      top.position.y=1.478-q*.423;lever.rotation.x=grip*.496;
-      stream.visible=amp>0;stream.scale.x=amp*(1.22+.106*Math.sin(time*.026));
+      motion.frame(stage,time);
+      if(last>=0&&q>last+.00035)at=time;
+      const amp=motion.to('flow',smooth(1-(time-at)/448),77);
+      top.position.y=1.478-q*.423-.029*Math.sin(grip*Math.PI)*amp;lever.rotation.x=grip*.496;
+      stream.visible=amp>.009;stream.scale.x=amp*(1.12+.077*Math.sin(time*.018));
       syrup.visible=q>0;
       scatter.clear();
       for(let j=0;j<20&&amp>0;j++){
@@ -97494,10 +97668,10 @@ const SugarKitchen=(()=>{
       }
       scraper.visible=sweeping;
       if(sweeping){
-        const [x,z]=g?.p||p;
+        const [x,z]=p;
         scraper.position.set(clamp(x,-.75,.75),.074+q*.067+.17*(1-entry),clamp(z,-.901,.959)+.72*(1-entry));
         scraper.scale.setScalar(.68+.32*entry);
-        scraper.rotation.y=.344*(g?.dir?.[0]||0);
+        scraper.rotation.y=k.yaw;
         mound.scale.setScalar(pile);mound.position.set(spot[0],.069,spot[1]);
       }
       const key=[stage,q,angle,...p].join('/');
@@ -97542,7 +97716,7 @@ const SugarKitchen=(()=>{
             sugar.add('grain',[a.x+d*Math.cos(angle+a.a),.102+.018*a.h,a.z+d*Math.sin(angle+a.a)],
               a.s*u,[a.a,1,a.h],a.c);continue;
           }
-          const u=reduced?1:clamp((time-born[a.i])/341);
+          const u=reduced?1:smooth((time-born[a.i])/341);
           const trail=a.h<.165,center=trail?u*.079:u;
           const x=mix(a.x,spot[0]+a.u*pile,center),z=mix(a.z,spot[1]+a.v*pile,center);
           const y=.07+.039*a.h+.329*pile*Math.max(0,1-a.r/.62)*center+.55*u*(1-u);
@@ -97583,6 +97757,7 @@ const SugarKitchen=(()=>{
       return j.o;
     });
     let stage='sugarRecipe',pending='',swap=-1e6,motor=null,lastRun=null,lastPortion=-1;
+    const motion=Shapes.handMotion();
     const a={anchor,marker:pos,contains:()=>false,pose:[3.36,3.77,.61,55.8],
       y:(x,z)=>stage==='grate'?.669-.245*z:stage==='pressJuice'?.825:.106,
       hit(rig,x,y){
@@ -97606,20 +97781,28 @@ const SugarKitchen=(()=>{
       }
       const hand=g?.done&&g.batch===k;
       stage=hand?g.tool:k?.stage||'sugarRecipe';
-      const job=hand?{...k,progress:1}:k;
+      const state=hand?g.pose||{...k,progress:1}:k;
+      motion.frame(stage,time,reduced);
+      const job=state&&{...state,progress:motion.to('amount',state.progress,74)};
+      if(stage==='grate')job.root=state.root.map((v,i)=>motion.to(i,v,43));
+      if(stage==='crystallize'||stage==='scrape')job.stir=motion.to('angle',state.stir||0,54,true);
+      if(stage==='scrape'){
+        job.spoon=(g?.p||state.spoon).map((v,i)=>motion.to(i,v,47));
+        job.yaw=motion.to('yaw',.292*(g?.dir?.[0]||0),86);
+      }
       if(pending!==stage){swap=pending&&!reduced?time:-1e6;pending=stage;}
-      const t=(time-swap)/560,opening=stage==='pressJuice',closing=stage==='crystallize'&&t<1;
+      const t=(time-swap)/649,opening=stage==='pressJuice',closing=stage==='crystallize'&&t<1;
       const park=opening?smooth(t*1.59):['grate','sugarRecipe'].includes(stage)?0:1;
       const lift=closing?smooth(t*1.37):1-smooth((t-.22)/.78);
       rig.position.set(lift*2.83,.21*Math.sin(Math.PI*lift),-.38*lift);
       rig.rotation.y=lift*.43;
       stock(f);grate(stage,job,f,time,g,park);
-      press(closing?'pressJuice':stage,closing?1-lift:job?.progress||0,g,time,closing?1-lift:handAt(job,stage));
+      press(closing?'pressJuice':stage,closing?1:job?.progress||0,g,time,closing?1:motion.to('handle',handAt(job,stage),49));
       a.animating=t<1;
       tray(stage,job,g,time,reduced);
       jars.forEach((v,i)=>v.visible=stage==='sugarDone'&&i+1<k.n);
-      a.work={stage,progress:job?.progress||0,crystals:job?sum(job.swept):0,
-        juice:stage==='pressJuice'?job.progress:['crystallize','scrape'].includes(stage)?1:0,sugar:f.stock.sugar};
+      a.work={stage,progress:state?.progress||0,crystals:job?sum(job.swept):0,
+        juice:stage==='pressJuice'?state.progress:['crystallize','scrape'].includes(stage)?1:0,sugar:f.stock.sugar};
     };
     return a;
   }
@@ -98272,18 +98455,38 @@ const MintDrops=(()=>{
     pos.setUsage(T.DynamicDrawUsage);
     const stream=mesh(geometry,syrup,false);parent.add(stream);stream.frustumCulled=false;
     const bead=attach(parent,mesh(new T.SphereGeometry(1,18,14),syrup,false));
+    // A clear rim and a few fine threads catch the light as syrup folds
+    // onto syrup. The edge always lands on the rising candy surface.
+    const ripples=list(2,()=>attach(parent,mesh(new T.TorusGeometry(1,.049,6,40),
+      new T.MeshBasicMaterial({transparent:true,opacity:.49,color:0xffe6a1,depthWrite:false}),false),
+      [0,0,0],[Math.PI/2,0,0]));
+    const drops=list(4,()=>attach(parent,mesh(new T.SphereGeometry(1,10,7),syrup,false)));
     return (lip,q,strength,clock)=>{
-      stream.visible=bead.visible=!!(lip&&strength>0);
-      if(!stream.visible)return;
-      const [x,y,z]=lip,base=dropSize*(.118+q*.17),landX=x*.185,landZ=z*.126;
+      stream.visible=bead.visible=!!(lip&&strength>.004);
+      if(!stream.visible){for(const o of [...ripples,...drops])o.visible=false;return;}
+      const [x,y,z]=lip,base=.047+dropSize*(.067+q*.172);
+      const landX=x*.119+.016*sin(clock*.009),landZ=z*.093+.012*cos(clock*.011);
+      const radius=.517*q**.407;
       for(let j=0;j<pos.count;j++){
-        const s=.5-rest[3*j+1],reach=1-(1-s)**2;
-        const r=(.035+.034*(1-s)**3+.033*s**6+.004*cos(s*22-clock*.017))*strength;
-        pos.setXYZ(j,mix(x,landX,reach)+rest[j*3]*r,mix(y,base,s*s),
-          mix(z,landZ,reach)+rest[j*3+2]*r+.013*sin(clock*.014-s*13));
+        const s=.5-rest[3*j+1],reach=1-(1-s)**1.68;
+        const sway=s*(1-s)*4;
+        const r=(.048+.036*(1-s)**4+.039*s**7+.004*cos(s*17-clock*.013))*strength;
+        pos.setXYZ(j,mix(x,landX,reach)+rest[j*3]*r+sway*(.052+.008*sin(clock*.012-s*12)),
+          mix(y,base,.17*s+.83*s*s),mix(z,landZ,reach)+rest[j*3+2]*r+.018*sway*sin(clock*.012-s*9));
       }
       pos.needsUpdate=true;geometry.computeVertexNormals();
-      bead.position.set(landX,base,landZ);bead.scale.set(.131,.058,.149).multiplyScalar(strength);
+      bead.position.set(landX,base,landZ);bead.scale.set(.121,.052,.131).multiplyScalar(strength);
+      ripples.forEach((v,i)=>{
+        const u=(clock/507+i*.5)%1;v.visible=true;
+        v.position.set(landX*(1-u),base-.008*u,landZ*(1-u));
+        v.scale.setScalar((.19+.627*u)*radius);v.material.opacity=(1-u)*.57*strength;
+      });
+      drops.forEach((v,i)=>{
+        const u=(clock/376+i*.29)%1,a=TAU*i/4+q,d=.046+radius*u*.507;
+        v.visible=true;
+        v.position.set(landX+d*cos(a),base+.385*u*(1-u),landZ+d*sin(a));
+        v.scale.set(.016,.022+.012*u,.016).multiplyScalar(strength*sin(Math.PI*u));
+      });
     };
   }
   function pan(parent){
@@ -98315,11 +98518,13 @@ const MintDrops=(()=>{
     const pour=ribbon(parent);
     const cream=new T.Color(0xffedc4),amber=new T.Color(0xd96607);
     let at=-Infinity,prev=-1,spoonAngle=0;
+    const motion=Shapes.handMotion();
     return (stage,q,g,clock,time,entry,afterPour)=>{
       const stir=stage==='melt',tip=stage==='pour',drip=afterPour&&entry<1;
       o.visible=stir||tip||drip;
       if(!o.visible){pour(null);prev=-1;return;}
-      const brown=stir?smooth(q):1,t=tip?entry:stir?0:1,lean=tip?smooth(q):drip?1:0;
+      motion.frame(stage,clock);
+      const brown=stir?smooth(q):1,t=tip?Math.max(entry,smooth(q*3)):stir?0:1,lean=tip?smooth(q):drip?1:0;
       const retreat=drip?smooth((entry-.212)/.788):0;
       const tilt=(.376+.921*lean)*t*(1-retreat),size=1-.311*t;
       o.scale.setScalar(size);
@@ -98334,7 +98539,7 @@ const MintDrops=(()=>{
       grains.visible=stir&&q<.959;
       grains.scale.set(1,.17+.83*(1-brown),1);grains.position.y=.325-.083*brown;
       if(stir&&g?.started)spoonAngle=Math.atan2(g.p[1],g.p[0]);
-      const angle=spoonAngle;
+      const angle=motion.to('angle',spoonAngle,49,true);
       if(stir){
         grains.rotation.y=-angle*.74;
         spoon.position.set(.416*cos(angle),.327+.022*sin(angle*4),.416*sin(angle));
@@ -98349,12 +98554,11 @@ const MintDrops=(()=>{
         vapor.add('bubble',[r*cos(a),.34-.066*r*r,r*sin(a)],[scale,.71*scale,scale],null,i%2?'f5ce70':'fff4c4');
       }
       vapor.commit();
-      if(tip&&g?.started&&prev!==q)at=time;
+      if(tip&&g?.started&&q>prev+.00016)at=time;
       prev=q;
-      const strength=(1-smooth((time-at-91)/259))*smooth(q/.14)*(1-smooth((q-.93)/.07));
+      const strength=motion.to('flow',(1-smooth((time-at-95)/372))*smooth(q/.133)*(1-smooth((q-.83)/.17)),49);
       const lip=[o.position.x+size*(.636*cos(tilt)+.419*sin(tilt)),o.position.y+size*(.419*cos(tilt)-.636*sin(tilt)),o.position.z];
-      const lastDrop=drip?(1-smooth(entry/.291))*.63:0;
-      pour(tip||lastDrop?lip:null,drip?1:q,tip?strength:lastDrop,clock);
+      pour(tip?lip:null,q,tip?strength:0,clock);
     };
   }
   // A real transverse cut. A scalloped peel, the five seed pockets and
@@ -98397,11 +98601,12 @@ const MintDrops=(()=>{
     blob(anchor,[0,-.075,.052],2.96,3.068,.78,0x331600);
     const a={anchor,marker:pos,pose:[3.48,3.386,.687,55.8],contact:.3,contains:()=>false,y:()=>a.contact};
     let landed=-Infinity,since=-Infinity,previous='',afterPour=false;
+    const motion=Shapes.handMotion();
     a.impact=(event,p,k,id,time)=>{if(event==='finish'&&id==='liftCandy'||event==='loaf'&&id==='caramel')landed=time;};
     a.refresh=(f,g,time,detail,reduced,here)=>{
       anchor.visible=detail;if(!detail)return;
       const apple=here==='mould',c=apple?f.orchard.mould:f.candy,held=g?.done&&g.batch===c;
-      const step=held?g.tool:c?.stage||'sweetRecipe',q=held?1:c?.progress||0;
+      const step=held?g.tool:c?.stage||'sweetRecipe',actual=held?1:c?.progress||0;
       const stage=apple?({meltApple:'melt',pourApple:'pour',inlay:'inlay',popApple:'liftCandy',fruitDone:'candyDone'}[step]||'sweetRecipe'):step;
       const clock=reduced?0:time,empty=!c&&(apple||!f.sample),show=!apple&&!c&&!!f.sample;
       const done=stage==='candyDone'||show,lift=stage==='liftCandy';
@@ -98410,7 +98615,9 @@ const MintDrops=(()=>{
         afterPour=previous==='pour'&&(stage==='stamp'||stage==='inlay');
         since=previous&&!reduced?time:-Infinity;previous=stage;
       }
-      const entry=smooth((time-since)/483);
+      motion.frame(step,time,reduced);
+      const q=motion.to('progress',actual,stage==='pour'?114:stage==='inlay'?87:65);
+      const entry=smooth((time-since)/518);
       a.animating=entry<1||time-landed<493;
       a.contact=({melt:.397,pour:.649,stamp:.268,peelLeaf:.203,liftCandy:.176})[stage]??.266;
       kettle(stage,q,g,clock,time,entry,afterPour);
@@ -98418,7 +98625,7 @@ const MintDrops=(()=>{
       if(jar.o.visible)jar.fill(f.stock.sugar?1:0);
       const plate=stage!=='melt';
       saucer.visible=plate;garnish.visible=plate&&done&&!apple;
-      set.position.x=stage==='pour'?1.98*(1-entry):0;
+      set.position.x=stage==='pour'?1.98*(1-Math.max(entry,smooth(q*5))):0;
       garnish.scale.setScalar(show?1:entry);
       ring(plate&&!done,lift?q:0);
       mint(apple?null:c?.leaf??f.glass.leaf,c?.angle||0,stage,q,entry);
@@ -98428,11 +98635,13 @@ const MintDrops=(()=>{
       const scale=count===1?1:count===2?.737:.57;
       slice.visible=apple;
       if(apple){
-        const press=stage==='inlay'?smooth(q):lift||done?1:0;
-        const [x,z]=between(...GRIPS.inlay,press);
-        slice.position.set(x,.155+.291*sin(press*Math.PI),z);
-        slice.rotation.set(.37*sin(press*Math.PI),.26*(1-press),.132*(1-press));
-        slice.scale.setScalar(dropSize*(.935+.065*press));
+        const press=stage==='inlay'?q:lift||done?1:0;
+        const align=smooth(press/.934),air=sin(Math.PI*press);
+        const sink=smooth((press-.785)/.215),contact=sin(sink*Math.PI);
+        const [x,z]=between(...GRIPS.inlay,align);
+        slice.position.set(x-.087*air,.152+.212*air-.013*contact,z+.042*air);
+        slice.rotation.set(.228*air,.222*(1-align),.123*(1-align)-.047*air);
+        slice.scale.setScalar(dropSize*(.937+.063*align+.014*contact));
       }
       if(sweet.o.visible){
         const air=lift?sin(q*Math.PI):0;
@@ -98441,7 +98650,8 @@ const MintDrops=(()=>{
         sweet.o.position.set(0,lift?mix(.047,.024,q)+air*.358:done?.024+.022*settle:.047,
           lift?-air*.161:0);
         sweet.o.rotation.set(.406*air+.068*settle,.044*air,-.046*air-.028*settle);
-        sweet.o.scale.set(size,dropSize*(.287+.713*amount+.251*(done?1:lift?q:0)),size);
+        const press=stage==='inlay'?sin(Math.PI*smooth((q-.785)/.215)):0;
+        sweet.o.scale.set(size*(1+.029*press),dropSize*(.287+.713*amount+.251*(done?1:lift?q:0)-.063*press),size*(1+.029*press));
       }
       if(apple&&(lift||done)){
         if(count>1){
@@ -98464,7 +98674,7 @@ const MintDrops=(()=>{
         v.position.set(count===2?.316:j?.272:-.272,.024,count===2?0:-.245);
         v.rotation.y=j*.338-.12;v.scale.setScalar(scale);
       });
-      a.work={stage:apple?step:stage,progress:q,leaf:apple?null:c?.leaf??f.sample?.leaf??f.glass.leaf,angle:c?.angle??f.sample?.angle,
+      a.work={stage:apple?step:stage,progress:actual,leaf:apple?null:c?.leaf??f.sample?.leaf??f.glass.leaf,angle:c?.angle??f.sample?.angle,
         impression:!!(peel||lift||done),onDisplay:show};
     };
     return a;
@@ -99151,6 +99361,7 @@ const MeadowKit=(()=>{
       pose:stable?[4.79,4.432,.718,54.4]:bench?[4.877,4.37,.721,54]:eggs?[4.373,3.346,.839,54]:
         site==='dairy'?[4.28,3.892,.738,54]:[4.347,3.411,.836,54]};
     let render=null,key='',prev=null;
+    const motion=Shapes.handMotion();
     a.refresh=(f,g,time,detail,reduced,here)=>{
       const t=reduced?0:time,drive=meadowMotor(f,site),active=!!drive,
         raisingId=raising(f,site),built=!needsBuilding(f,site)&&!raisingId;
@@ -99182,9 +99393,14 @@ const MeadowKit=(()=>{
         render=raisingId?building(near,raisingId):stable||eggs?MeadowAnimals.focus(near,site,b):
           ['dairy','stove','skillet','flaker'].includes(site)?MeadowMeals.focus(near,f,b):MeadowFibre.focus(near,f,site,b);
       }
-      const q=finishing?1:b.progress,p=finishing?g.p:hand(b,g,stage);
-      a.work={site,id,stage,progress:q,trial:!!b.trial,driven:active};
-      render?.({f,b,q,at:handAt(b,stage,q),p,g,t,active,stage,reduced});
+      const actual=finishing?1:b.progress;
+      const guided=MEADOW_TRACK[stage]&&(HAND_GLIDE.has(stage)||HAND_PASSES[stage]);
+      motion.frame(render,t,reduced);
+      const q=guided?motion.to('progress',actual,stage==='serveStew'?77:48):actual;
+      const at=guided?motion.to('grip',handAt(b,stage,actual),40):handAt(b,stage,q);
+      const p=finishing?g.p:guided?along(stage,at):hand(b,g,stage);
+      a.work={site,id,stage,progress:actual,trial:!!b.trial,driven:active};
+      render?.({f,b,q,at,p,g,t,active,stage,reduced});
     };
     return a;
   }
@@ -100282,18 +100498,34 @@ const MeadowMeals=(()=>{
       }
     });
     const bits=dots(root,193,Shapes.matte,false);
+    const broth=pour?part(root,k=>k.shiny.cylinder([0,0,0],.392,.118,'d8752b',.304,34)):null;
+    const stream=pour?dots(root,23,Shapes.shiny):null;
     return ({b,p,q,t})=>{
+      const level=pour?clamp((q-.704)/.286):0;
+      const fill=level*level*(3-2*level);
       spoon.position.set(p[0],pour?.559+.168*Math.sin(q*Math.PI):.499,p[1]);
       spoon.rotation.y=pour?-.48:-b.angle+.782;
-      if(pour)spoon.rotation.z=-1.05*q*q;
+      if(pour){
+        spoon.rotation.z=-.307*q-.965*fill;
+        const r=.68+.32*fill;
+        broth.visible=fill>0;broth.position.set(.47,.092+.087*fill,.865);
+        broth.scale.set(r,fill,r);stream.clear();
+        const flow=Math.sin(level*Math.PI);
+        if(flow>0)for(let j=0;j<19;j++){
+          const u=j/18;
+          stream.add([mix(p[0]+.052,.47,u),mix(spoon.position.y,.165+.087*fill,u*(.44+.56*u)),
+            mix(p[1],.865,u)+.058*Math.sin(Math.PI*u)],flow*(.059-.026*u+.014*Math.sin(j*1.17-t*.01)),'df8029');
+        }
+        stream.commit();
+      }
       bits.clear();
       for(let j=0;j<138;j++){
         const r=.658*Math.sqrt(j/138),a=j*2.39+b.angle*(1.427-r);
-        const served=pour&&j<q**4*72;
+        const served=pour&&j<fill*72;
         const x=served?.472+.421*r*Math.sin(a):r*Math.sin(a),z=served?.865+.421*r*Math.cos(a):r*Math.cos(a)+pot.position.z;
         const color=soup?['dfab57','6b943b','e7802e','fce098','c84a1a'][j%5]:
           j%7===0?'aa3026':j%3?'ffdfa4':'f8c679';
-        bits.add([x,served?.166+.087*q:.451+.037*Math.sin(t*.004+a*22),z],
+        bits.add([x,served?.137+.097*fill:.451+.025*Math.sin(t*.004+a*22),z],
           soup?[.071,.052,.065]:[.052,.029,.076],color,[.013,a,.129]);
       }
       bits.commit();
@@ -103891,7 +104123,7 @@ const BendCraft=(()=>{
       sparks.clear();wire.clear();
       if(!ready&&!cool){
         const mark=hammer?[hammer.position.x,hammer.position.z]:where;
-        const a=punch?.position.x??mark[0];
+        const a=punch?punch.position.x:mark[0];
         if(impact<1||g?.changed)for(let j=0;j<36;j++){
           const v=impact<1?impact:(j*.416+t*.00271)%1,r=.432*v,s=(1-v)*.013;
           sparks.add([a+Math.cos(j*2.39)*r,.294+.347*Math.sin(v*Math.PI),mark[1]+Math.sin(j*2.39)*r],
@@ -109430,8 +109662,8 @@ const PantryUI=({pic,icon,face,btn,coins,line,action,names,cropTarget,progressDo
   // from this bench, one possible batch and something the player hasn't tried.
   function samples(f,ids,current){
     if(ids.length<=3)return ids;
-    // Only the bakery has a three-item limit. When the whole row fits,
-    // changing the selected recipe must not rearrange its neighbours.
+    // Keep every option in the scrollable row. Starred and usable goods
+    // can lead at a long bench even on a narrow phone.
     const chosen=new Set(current?[current]:[]);
     const pick=key=>{if(key&&chosen.size<3)chosen.add(key);};
     pick(favorites.find(k=>ids.includes(k)));
@@ -112832,7 +113064,7 @@ const FarmSteps=(()=>{
     if(!automatic(f)||f.stats.orders<2||reputation(f).level!==3||readyOrders(f).length)return null;
     // Playtest 18: the cards of the board that can be worked on today. One
     // shown ahead of its level, or waiting for a station, asks for nothing yet.
-    const orders=list(openOrders(f),k=>order(f,k)).filter(q=>q&&!q.locked&&!q.lot);
+    const orders=list(openOrders(f),k=>order(f,k)).filter(q=>q&&!q.wait&&!q.locked&&!q.lot);
     const byCrop=id=>orders.find(q=>q.need[id]&&q.need[id]>f.stock[id]);
     const asked=[];
     for(const q of orders)for(const id of Object.keys(q.need))if(own(CROPS,id)&&!asked.includes(id))asked.push(id);
@@ -113448,11 +113680,13 @@ const Homestead=(()=>{
       // queue of deliveries already on screen keeps the player's place.
       const lead=q=>!waiting.length&&f.pinned===null&&!f.town.project&&!f.town.errand&&
         q.opening&&!q.locked&&!f.town.intro['later.special']?1:0;
-      list.sort((a,b)=>lead(b)-lead(a)||Number(b.ready)-Number(a.ready)||Number(b.slot===f.pinned)-Number(a.slot===f.pinned)||
+      list.sort((a,b)=>Number(!!a.wait)-Number(!!b.wait)||lead(b)-lead(a)||Number(b.ready)-Number(a.ready)||Number(b.slot===f.pinned)-Number(a.slot===f.pinned)||
         position(a)-position(b)||b.stars-a.stars||b.pay-a.pay);
       const ready=list.filter(q=>q.ready);
       const cards=list.map(q=>{
         const slot=q.slot,watch=f.pinned===slot;
+        if(q.wait)return '<section class="request-slip field-wait" data-order="'+slot+'" data-role="plain">'+
+          paint('timer',31)+'<strong>Next field order in</strong>'+timeTag(f,f.town.fieldSentAt+CFG.FIELD_ORDER_MS)+'</section>';
         const pin=btn('pin:'+slot,icon('bookmark',20),'order-pin'+(watch?' marked':''),'aria-label="'+(watch?'Unpin':'Pin')+' order for '+q.buyer.name+'" aria-pressed="'+watch+'"');
         const info=FarmClarity.card(f,q),costs=Object.entries(q.need);
         const needs=costs.map(([id,n])=>{
@@ -113466,7 +113700,7 @@ const Homestead=(()=>{
             'aria-label="'+(met?'View ':'Find ')+name+' · '+Math.min(f.stock[id],n)+' of '+n+'"');
         }).join('');
         const go=q.ready?orderConsequences(f,q,ready)+orderChoice(info?.alternative)+sendOrder(f,q,info?.alternative):orderGate(f,q,info);
-        return '<section data-order="'+slot+'" data-role="'+q.role+'" class="request-slip short-order role-'+q.role+(watch?' watching':'')+(q.ready?' filled':'')+(q.locked?' ahead':'')+'">'+
+        return '<section data-order="'+slot+'" data-role="'+q.role+'"'+(q.opening&&!q.locked?' data-new-product':'')+' class="request-slip short-order role-'+q.role+(watch?' watching':'')+(q.ready?' filled':'')+(q.locked?' ahead':'')+'">'+
           '<div class="client">'+face(q.buyer,43)+'<strong>'+q.buyer.name+'</strong>'+
           '<span data-payout>'+coins(q.pay)+stars(q.stars)+'</span>'+(q.locked?'':pin)+'</div>'+
           orderRole(info)+'<div class="request-items" style="--needs:'+costs.length+'">'+needs+'</div>'+go+'</section>';
@@ -114367,16 +114601,18 @@ const StockStrip=(()=>{
 const FarmText=(()=>{
   const words={
     "Farm news":"Новости фермы","Hushberry":"Хашберри",
-    "Ad news":"Новости для рекламы","Watch news":"Смотреть","Close preview":"Закрыть просмотр",
+    "Ad news":"Новости для рекламы","Watch news":"Смотреть",
     "Test offers":"Пробные награды","Test offers · On":"Пробные награды · вкл.","Test offers · Off":"Пробные награды · выкл.",
     "Try these orders and purchases on a temporary farm.":"Проверка заказов и покупок откроет временную ферму.",
+    "Next field order in":"Новый заказ с грядок через","More orders":"Ещё заказы",
+    "Ready below":"Можно сдать ниже","New order below":"Новый заказ ниже","Field order below":"Заказ с грядок ниже",
     "Ready order":"Готовый заказ","Short on coins":"Мало монет",
     "Coins ×2":"Монеты ×2","Watch for coins":"Монеты за просмотр",
     "Watch a video and deliver for double coins":"Посмотреть видео и сдать заказ за двойные монеты",
     "Watch a video to get coins":"Посмотреть видео и получить монеты",
     "Preview buttons hidden.":"Пробные кнопки скрыты.","Finish the current action first.":"Сначала закончи действие.",
     "Test broadcast":"Пробный эфир","Bonus after the ad":"Бонус после рекламы",
-    "Continue to ad":"К рекламе","Try the bonus":"Испытать бонус",
+    "Ad in":"Реклама через","Preview ends in":"Конец просмотра через","Ad break":"Рекламная пауза",
     "Market day":"Базарный день","Coins for orders":"Монеты за заказы",
     "Visitors are lining up at the farm gate. Every order pays more.":"У ворот собралась очередь. За каждый заказ платят больше.",
     "Bumper crop":"Щедрый урожай","Crops per full bed":"За полную грядку",
@@ -115481,7 +115717,7 @@ const FarmText=(()=>{
     "Add a cut":"Сделать надрез",
     "Samples":"Образцы",
     "Safe to leave":"Можно отойти",
-    "Rock the tray side to side":"Покачай поднос в стороны",
+    "Swipe once to turn the tray":"Проведи вбок, чтобы повернуть поднос",
     "Mint":"Мята",
     "Return beets":"Вернуть свёклу",
     "One glass pane":"Лист стекла",
@@ -116978,6 +117214,17 @@ const FarmNews=(()=>{
     }
     return {cancel,released,take,suspend,returned,otherAd,get armed(){return quiet!==null;}};
   }
+  // Use active time so a native overlay cannot consume the announcement.
+  function countdown(step,now){
+    let until=now+3*step,paused=null;
+    return {
+      suspend(on,t){
+        if(on&&paused===null)paused=t;
+        if(!on&&paused!==null){until+=Math.max(0,t-paused);paused=null;}
+      },
+      read(t){return Math.max(0,Math.min(3,Math.ceil((until-(paused??t))/step)));}
+    };
+  }
   const video='<svg class="watch-film" viewBox="0 0 32 26" width="28" height="23" aria-hidden="true">'+
     '<rect x="1" y="2" width="30" height="22" rx="6" fill="#184537"/>'+
     '<path d="M13 8l9 5-9 5z" fill="#fff3c9" stroke="#fff3c9" stroke-linejoin="round" stroke-width="1.7"/>'+
@@ -117046,7 +117293,7 @@ const FarmNews=(()=>{
     const testing=()=>preview&&window.FarmDev?.offers;
     const film=()=>testing()?'<span class="test-film">DEV</span>':video;
     const layer=document.createElement('section'),chip=document.createElement('button');
-    layer.className='news-layer';layer.hidden=true;layer.setAttribute('role','dialog');
+    layer.className='news-layer';layer.hidden=true;layer.tabIndex=-1;layer.setAttribute('role','dialog');
     layer.setAttribute('aria-modal','true');layer.setAttribute('aria-labelledby','newsHeadline');
     chip.type='button';chip.className='news-chip';chip.hidden=true;chip.dataset.act='readNews';
     const hud=frame.querySelector('#hud');
@@ -117059,8 +117306,8 @@ const FarmNews=(()=>{
       // DEV can browse every story, including locked ones. Keep any running
       // bonus and the native interstitial schedule intact during a preview.
       const closed=manual&&(!!f.news||!newsAvailable(f,id));
-      const go=closed?'Close preview':trial?'Try the bonus':'Continue to ad';
-      issue={f,id,trial,manual,closed};timer.cancel();
+      const ticker=countdown(CFG.NEWS_TICK_MS,performance.now());
+      issue={f,id,trial,manual,closed,ticker,digit:3};timer.cancel();
       focus=document.activeElement;
       frame.classList.add('on-air');chip.hidden=true;hud.inert=true;
       layer.innerHTML=`<div class="news-set">
@@ -117073,22 +117320,36 @@ const FarmNews=(()=>{
             <time>${duration(CFG.NEWS_DURATION_MS)}</time></div>
         </div>
         <footer><span class="speaker"></span><span class="news-label">${note}</span><span class="dials"><i></i><i></i></span></footer>
-        <button type="button" class="listen" data-act="receiveNews"><span>${go}</span>
-          <svg width="20" height="22" viewBox="0 0 20 22" fill="none" aria-hidden="true"><path d="M6 4l7 7-7 7" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        </button>
+        <div class="news-count" role="timer" aria-live="polite">
+          <span>${closed?'Preview ends in':'Ad in'}</span><b>3</b>
+        </div>
       </div>`;
       FarmText.paint(layer);
       layer.hidden=false;
-      layer.querySelector('button').focus({preventScroll:true});
+      issue.number=layer.querySelector('.news-count b');
+      layer.focus({preventScroll:true});
       if(!manual)FarmHost.screen('local_news',true);
       return true;
     }
+    function suspend(on,time){
+      timer.suspend(on,time);issue?.ticker.suspend(on,time);
+    }
+    function due(time){
+      if(!issue||watching||FarmHost.busy||FarmHost.paused||document.hidden)return false;
+      const n=issue.ticker.read(time);
+      if(!n)return true;
+      if(issue.digit!==n){
+        issue.number.textContent=String(n);issue.digit=n;
+        if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+          issue.number.animate?.([{transform:'scale(1.19)'},{transform:'scale(1)'}],{duration:270,easing:'ease-out'});
+      }
+      return false;
+    }
     async function receive(){
-      if(!issue||watching||FarmHost.busy||FarmHost.paused)return null;
+      if(!issue||watching||FarmHost.busy||FarmHost.paused||document.hidden)return null;
       watching=true;
       const story=issue;
-      const button=layer.querySelector('button');
-      button.disabled=true;
+      layer.querySelector('.news-count').textContent=FarmText.t('Ad break');
       const ok=story.trial||await FarmHost.broadcast();
       if(!story.manual)timer.returned(performance.now());
       watching=false;issue=null;layer.hidden=true;layer.replaceChildren();
@@ -117160,11 +117421,11 @@ const FarmNews=(()=>{
       if(!ui.open&&offer&&q?.plant===offer.plant&&q.stamp===offer.stamp&&q.crop===offer.crop)
         void FarmHost.watchHarvest(offer);
     }
-    return {timer,open,receive,read,sync,position,prepare,watch,testing,film,
+    return {timer,open,receive,due,suspend,read,sync,position,prepare,watch,testing,film,
       get visible(){return !!issue;},get preview(){return preview;},
       get enabled(){return CFG.NEWS&&(FarmHost.hasNews||preview);}};
   }
-  return {create,video,schedule,headline:id=>story(id)[0]};
+  return {create,video,schedule,countdown,headline:id=>story(id)[0]};
 })();
 
 ;
@@ -117583,7 +117844,7 @@ const FarmUI=(()=>{
     baked:['Baked','Fresh bread','check'],
     roll:['Roll','Circle the dough to curl it','reset'],
     sprinkle:['Sprinkle','Drag anywhere to sprinkle','leaf'],
-    turnBun:['Turn','Rock the handle side to side','next'],
+    turnBun:['Turn','Swipe once to turn the tray','next'],
     sugarRecipe:['Sugar','Choose three beets','crop'],
     grate:['Grate','Slide the beet up and down','hill'],
     pressJuice:['Press','Pump the handle up and down','pull'],
@@ -117839,13 +118100,13 @@ const FarmUI=(()=>{
     // On small or notched phones the far roots start about a quarter of the
     // way down the bed. The browser also snaps nearby touches to a button.
     // Move the order next to the exit before it can steal a crop pull.
-    if(note&&note.getBoundingClientRect().bottom+60>box.top+box.height*.26){
+    if(note&&note.getBoundingClientRect().bottom+52>box.top+box.height*.22){
       const home=dock?.querySelector('.work-row>.dock-home');
       if(home)home.after(note);
     }
     if(!cue&&!first)return;
     let y=0,left=0,right=0;
-    const gap=box.height<680?5:9;
+    const gap=box.height<680?1:3;
     const bars=[];
     const fold=hud.parentElement.querySelector('.stock-fold');
     if(fold?.offsetHeight)bars.push(fold.getBoundingClientRect());
@@ -117968,7 +118229,7 @@ const FarmUI=(()=>{
   function harvestMeter(f,id,site){
     if(f.town&&typeof site==='number'){
       const n=FarmClarity.basket(f,site).n,factor=f.beds[site]?.yieldFactor;
-      return pic(id,26)+'<span class="haul-word">In basket'+(factor?' <strong>×'+factor+'</strong>':'')+'</span><b data-haul>'+n+'</b>';
+      return pic(id,26)+'<span class="haul-word">In basket</span><b data-haul>'+n+'</b>'+(factor?'<strong class="haul-factor">×'+factor+'</strong>':'');
     }
     const wash=f.town&&f.stats.orders===1&&id==='carrot'&&installed(f,'wash')&&!f.stats.wash;
     const target=wash?CFG.WASH:f.town&&order(f,typeof f.pinned==='number'?f.pinned:0)?.need[id];
@@ -118308,7 +118569,7 @@ const FarmUI=(()=>{
     const b=f.bakery,id=b?.id||f.recipe;
     const shelf=f.shelf?btn('shelf',pic(f.shelf.id,23)+'Shelf','chip paper'):'';
     if(!b){
-      const tabs=ledger.samples(f,BOARD.filter(k=>discoverable(f,k)),id).slice(0,3).map(k=>btn('recipe:'+k,
+      const tabs=BOARD.filter(k=>discoverable(f,k)).map(k=>btn('recipe:'+k,
         pic(k,25)+({bun:'Bun',pie:'Pie',fruitLoaf:'Loaf',seedLoaf:'Seeds',dumplings:'Dumplings'}[k]||names[k]),'','aria-label="'+names[k]+'" aria-pressed="'+(k===id)+'"'));
       tabs.push(btn('library:bakery',icon('book',21),'','aria-label="All bakery recipes"'));
       const routes=[];
@@ -118337,7 +118598,7 @@ const FarmUI=(()=>{
       (shelf||(canPark(b)?btn('park','Set aside','chip'):''))+
       (id==='bread'&&['shape','score'].includes(t)&&!b.progress&&!b.cuts.length&&f.evening.samples.bread.length?btn('album:bread','Samples','chip'):'')+'</div>';
     if(t==='baking'||t==='take'||t==='turnBun'){
-      const ready=t!=='baking',caption=t==='take'?action.take[1]:t==='turnBun'?'Rock the tray side to side':'Baking';
+      const ready=t!=='baking',caption=t==='take'?action.take[1]:t==='turnBun'?action.turnBun[1]:'Baking';
       const head='<div class="oven-stage'+(ready?' toasted':'')+'">'+
         '<div class="oven-label">'+pic(id,34)+'<b data-oven-word>'+caption+'</b>'+
         (ready?icon(t==='take'?'check':'next',22):'<strong data-until="'+b.until+'">'+Homestead.time(b.until-f.now)+'</strong>')+'</div></div>';
@@ -118742,6 +119003,37 @@ const FarmUI=(()=>{
     flag.innerHTML=icon('eye',17)+'Preview';overlay.prepend(flag);
     let gaugeTime=-1;
     let previousRow='',previousShelf='',changing=null,revealSeed=null;
+    // Each worktable has a stable catalogue. Keep a browsed row in place
+    // through a redraw, only bringing the selection back on a new choice.
+    const shelves='.ovenChoices,.stationLinks,.pressFruits,.pick-jobs,.queued';
+    function edges(row){
+      const offset=row.scrollLeft;
+      row.classList.toggle('more-left',offset>2);
+      row.classList.toggle('more-right',row.scrollWidth-row.clientWidth>offset+2);
+    }
+    hud.addEventListener('scroll',e=>{
+      if(e.target.matches?.(shelves))edges(e.target);
+    },true);
+    hud.addEventListener('wheel',e=>{
+      const row=e.target.closest(shelves);
+      if(!row||row.scrollWidth<=row.clientWidth||Math.abs(e.deltaX)>=Math.abs(e.deltaY))return;
+      row.scrollLeft+=e.deltaY*(e.deltaMode===1?16:1);e.preventDefault();
+    },{passive:false});
+    function selection(row){return row.querySelector('[aria-pressed=true],.pick-job.chosen');}
+    function showShelves(previous){
+      let i=0;
+      for(const row of hud.querySelectorAll(shelves)){
+        const active=selection(row),old=previous[i++];
+        row.classList.add('recipe-rail');
+        if(old&&old.first===row.firstElementChild?.dataset.act&&old.chosen===active?.dataset.act)
+          row.scrollLeft=old.x;
+        else if(active&&row.scrollWidth>row.clientWidth){
+          const a=active.getBoundingClientRect(),r=row.getBoundingClientRect();
+          row.scrollLeft+=a.left-r.left-(r.width-a.width)/2;
+        }
+        edges(row);
+      }
+    }
     function chooseSeeds(bed=null,crop=null){
       changing=bed;revealSeed=crop;stamp='';
     }
@@ -118809,6 +119101,9 @@ const FarmUI=(()=>{
       stamp=key;viewStamp=view.revision;
       const previous=typeof site==='number'&&hud.dataset.site===String(site)?hud.querySelector('.seedtray'):null;
       const scroll=previous?.scrollLeft;
+      const previousRails=hud.dataset.site===String(site)?Array.from(hud.querySelectorAll(shelves),row=>({
+        x:row.scrollLeft,first:row.firstElementChild?.dataset.act,chosen:selection(row)?.dataset.act
+      })):[];
       stockStrip(f,site,view.flight);
       if(f.town){
         const busy=Homestead.pause(f,site),map=CountryMap.accepts(site);
@@ -118849,6 +119144,7 @@ const FarmUI=(()=>{
         }
         if(!map&&!busy&&!town.planning)bottomNavigation(hud,bed);
         FarmText.paint(hud);
+        showShelves(previousRails);
         liftGuide(hud);
         view.news?.prepare(f,site,!map&&!pending&&!view.flight&&!busy&&!town.planning&&!changing);
         if(map&&!view.flight){
@@ -118856,9 +119152,10 @@ const FarmUI=(()=>{
           if(!pan)CountryMap.spaceYard(hud);
           if(pan){CountryMap.banner(view,hud);town.movePins(f,site,hud);}
         }
-        const chosen=hud.querySelector('.pick-job.chosen');
-        if(chosen)chosen.parentNode.scrollLeft=Math.max(0,chosen.offsetLeft-(chosen.parentNode.clientWidth-chosen.offsetWidth)/2);
-      }else hud.innerHTML=heading(f,site,prefs,tool,view.areas[site]?.pier)+(view.flight?'':site==='farm'?markerMarkup(f)+farmDock(f):workDock(f,site,tool,prefs.hints,changing));
+      }else{
+        hud.innerHTML=heading(f,site,prefs,tool,view.areas[site]?.pier)+(view.flight?'':site==='farm'?markerMarkup(f)+farmDock(f):workDock(f,site,tool,prefs.hints,changing));
+        showShelves(previousRails);
+      }
       if(b&&(changing||tool==='sow'&&!b.crop)){
         const row=hud.querySelector('.seedtray');
         if(row)positionSeeds(row,previous,scroll,revealSeed);
@@ -118908,6 +119205,59 @@ const FarmUI=(()=>{
       }
     }
     let sheetBody='',sheetLanguage='';
+    // A real footer keeps the last visible action tappable. Look at row
+    // positions before transforms, so the delivery slide can't invent a cue.
+    let below=null,newSlot=null;
+    function orderEdge(){
+      if(!below?.isConnected||open!=='orders')return;
+      const area=card.querySelector('#scroll');
+      const layoutY=el=>{
+        let y=0;
+        for(;el;el=el.offsetParent)y+=el.offsetTop;
+        return y;
+      };
+      const unseen=()=>{
+        const end=layoutY(area)+area.scrollTop+area.clientHeight;
+        // A visible button with only the bottom shadow clipped should
+        // never hide the cue for the next customer's actual request.
+        return [...area.querySelectorAll('[data-order]')].filter(row=>
+          layoutY(row)+row.offsetHeight>end+14);
+      };
+      let rows=unseen();
+      if(!rows.length){below.hidden=true;return;}
+      if(below.hidden){below.hidden=false;rows=unseen();}
+      const ready=rows.find(row=>row.classList.contains('filled'));
+      const recent=rows.find(row=>row.dataset.order===newSlot&&!row.classList.contains('field-wait'))||
+        rows.find(row=>row.hasAttribute('data-new-product'));
+      const next=ready||recent||rows[0];
+      const label=ready?'Ready below':recent?'New order below':next.classList.contains('field-wait')?'Field order below':'More orders';
+      const key=label+'|'+next.dataset.order+'|'+rows.length;
+      if(below.targetRow===next&&below.dataset.key===key)return;
+      below.targetRow=next;
+      below.dataset.key=key;
+      const art=next.querySelector('.request .art,.request>svg,.art-timer');
+      below.innerHTML='<span>'+FarmText.t(label)+'</span><svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 7l6 6 6-6" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+      if(art){const thumb=art.cloneNode(true);thumb.setAttribute('aria-hidden','true');below.prepend(thumb);}
+    }
+    function orderFooter(delivered,continued){
+      if(!continued)newSlot=null;
+      if(delivered!==null)newSlot=String(delivered);
+      if(!below?.isConnected){
+        below=document.createElement('button');below.type='button';below.className='orders-more';below.hidden=true;
+        const area=card.querySelector('#scroll');
+        area.after(below);
+        area.addEventListener('scroll',orderEdge,{passive:true});
+        below.addEventListener('click',()=>{
+          const target=below.targetRow;
+          if(!target?.isConnected)return;
+          const delta=target.getBoundingClientRect().top-area.getBoundingClientRect().top-6;
+          area.scrollBy({top:delta>10?delta:area.clientHeight*.72,
+            behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+        });
+      }
+      orderEdge();
+    }
+    window.addEventListener('resize',orderEdge);
     function present(id,f,site,prefs,focus=null,delivered=null){
       const old=open,same=old===id&&(id!=='orders'||who===focus);
       const list=same&&id==='orders'&&f.town&&focus!=='trades';
@@ -118928,6 +119278,7 @@ const FarmUI=(()=>{
       open=id;who=focus;
       overlay.hidden=!id;hud.inert=!!id;
       if(!id)view.coinOffers?.close();
+      if(id!=='orders'||focus==='trades'){below?.remove();below=null;newSlot=null;}
       if(old&&!id)stamp='';
       // The stock rail returns as a sheet closes. Captions drawn while it was away make room.
       if(!id&&old&&f.town&&CountryMap.accepts(site)&&!view.flight&&!view.roaming&&hud.querySelector('.yard-pin,.atlas-pin'))CountryMap.spaceYard(hud);
@@ -118962,6 +119313,7 @@ const FarmUI=(()=>{
         view.coinOffers?.mount(f,id,focus,card);
         FarmText.paint(card);
         card.querySelector('#scroll').scrollTop=top;
+        if(id==='orders'&&f.town&&focus!=='trades')orderFooter(delivered,list);
         if(positions.size&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
           let dy=0;
           for(const row of scroll.children){
@@ -120043,10 +120395,7 @@ async function startFarm(){
   }
   function dispatch(input,leaving=false){
     if(held?.g||FarmHost.busy||FarmHost.paused)return;
-    if(news.visible){
-      if(input==='receiveNews')void receiveNews();
-      return;
-    }
+    if(news.visible)return;
     news.timer.cancel();
     if(input==='readNews'){news.read();return;}
     if(input.startsWith('doubleOrder:')||input.startsWith('purchaseCoins:')){
@@ -120519,6 +120868,12 @@ async function startFarm(){
   function mapPoint(x,y){
     const p=view.local(site,x,y,plane());
     if(!p||!p.every(Number.isFinite))return null;
+    // Once the handle is held, keep following its angle when a circular
+    // fingertip path extends beyond the foreshortened wheel on screen.
+    if(tool==='crush'&&held?.g?.tool==='crush'){
+      const x=p[0]-pressPivot[0],z=p[1]-pressPivot[1],r=Math.hypot(x,z);
+      if(r>1.17)return [pressPivot[0]+x*1.17/r,pressPivot[1]+z*1.17/r];
+    }
     if(typeof site==='number'){
       const lane=Math.sign(p[0])*CFG.PITCH/2;
       if(Math.abs(p[0]-lane)<.36)p[0]=mix(lane,p[0],.24);
@@ -120715,7 +121070,7 @@ async function startFarm(){
     const turn=g.strokeDir&&priorDirection&&g.strokeDir!==priorDirection&&(g.run||0)>.16;
     g.run=(turn?0:g.run||0)+d;
     g.contact=(g.contact||0)+d;
-    const soft=t==='rollPie'||t==='knead'||t==='shape';
+    const soft=t==='rollPie'||t==='knead'||t==='shape'||t==='mash'||t==='stampRounds'||t==='sealDumplings'||t==='pressJuice';
     const beat=soft?.51:woodStroke(t)||t==='plane'?.58:g.relative?.84:.68;
     if(stop){
       g.contact=0;pulseAt=time;haptic(9);
@@ -120779,7 +121134,8 @@ async function startFarm(){
     if(g.tool==='weed'&&grip<0&&g.grab>=0&&!g.done){haptic(5);SFX.impact('soil',x*400/view.rig.width);}
     if(g.tool==='grind'&&Math.trunc(f.turn/(Math.PI/2))!==Math.trunc(was/(Math.PI/2)))detent();
     else if(amount&&!g.done&&!own(API_ROTARY,g.tool)&&progress>=0&&g.batch?.progress>progress){
-      const ticks=(rotaryTurns(g.tool)||({pressJuice:1,melt:CFG.SWEET_TURNS,grate:2,crystallize:CFG.SYRUP_TURNS,sprinkle:2,roll:CFG.COIL})[g.tool]||0)*4;
+      const soft=['crush','melt','meltApple','crystallize','grate','pressJuice','roll','sprinkle'].includes(g.tool);
+      const ticks=soft?0:rotaryTurns(g.tool)*4;
       if(ticks&&Math.floor(progress*ticks)<Math.floor(g.batch.progress*ticks))detent();
       else if(Math.floor(progress*4)<Math.floor(g.batch.progress*4)&&time-pulseAt>110){pulseAt=time;haptic(4);}
     }
@@ -120877,7 +121233,8 @@ async function startFarm(){
     }
     if(g.done&&(g.pose||apiarySite(site)&&g.tool!=='waterStrip')){
       g.releasedAt=time;
-      tail={g,until:time+(g.tool==='sawLog'?CFG.LIFT_MS:['pourWax','drawOil'].includes(g.tool)?491:241)};
+      const trail=['pour','pourApple','serveStew','crush','inlay','pressJuice'].includes(g.tool)?368:241;
+      tail={g,until:time+(g.tool==='sawLog'?CFG.LIFT_MS:['pourWax','drawOil'].includes(g.tool)?491:trail)};
     }
     log('input','up',{tool:g.tool,changed:g.changed,length:+g.length.toFixed(3)});
     log('fx.end','contact',g.tool);
@@ -121064,7 +121421,8 @@ async function startFarm(){
     hint=null;hintKey='';
   }
   function loop(time=performance.now(),force=false){
-    if(FarmHost.paused||news.visible||document.hidden&&!force)return;
+    if(FarmHost.paused||document.hidden&&!force)return;
+    if(news.visible){if(news.due(time))void receiveNews();return;}
     if(nextSave&&time>=nextSave)save();
     if(flashAt&&time>=flashAt){log('fx.end','sale');flashAt=0;}
     ui.tick(time);
@@ -121298,7 +121656,7 @@ async function startFarm(){
   function visibility(){
     pressure=0;
     const sleeping=document.hidden||FarmHost.paused;
-    news.timer.suspend(sleeping,performance.now());
+    news.suspend(sleeping,performance.now());
     if(sleeping)fingers.clear();
     runFrames(!sleeping);
     if(sleeping){
@@ -121364,7 +121722,7 @@ async function startFarm(){
     if(!e.isPrimary)return;
     const button=e.target.closest('button[data-act]');
     pressed={cmd:button?.dataset.act,quote:button?.dataset.quote,at:performance.now()};
-    const row=e.target.closest('.seedtray');
+    const row=e.target.closest('.seedtray,.recipe-rail');
     if(row){
       pressed.drag={row,id:e.pointerId,x:e.clientX,y:e.clientY,left:row.scrollLeft};
       illuminate(null);buttonHint=null;lastUse=performance.now();
@@ -121379,7 +121737,7 @@ async function startFarm(){
     const dx=e.clientX-d.x;
     if(!d.moved&&Math.hypot(dx,e.clientY-d.y)>7){
       d.moved=true;d.row.dataset.browsed='1';
-      if(e.pointerType==='mouse')d.row.setPointerCapture(e.pointerId);
+      if(e.pointerType==='mouse')try{d.row.setPointerCapture(e.pointerId);}catch{}
     }
     if(d.moved&&e.pointerType==='mouse')d.row.scrollLeft=d.left-dx;
   },true);
@@ -121392,6 +121750,7 @@ async function startFarm(){
   frame.addEventListener('click',e=>{
     const button=e.target.closest('button[data-act]');
     if(button&&!button.disabled){
+      if(e.isTrusted&&e.detail&&button.closest('.recipe-rail')&&(!pressed?.drag||pressed.drag.moved||button.dataset.act!==pressed.cmd))return;
       if(f.town&&e.isTrusted&&e.detail){
         const cmd=button.dataset.act,t=pressed?.at??performance.now();
         if(cmd.startsWith('seed:')&&(!pressed?.drag||pressed.drag.moved||cmd!==pressed.cmd))return;
