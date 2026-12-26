@@ -112190,6 +112190,11 @@ const FieldFeedback=(()=>{
     }
     const margin=3.5+1.5*pulse;
     rounded(c,x-margin,y-margin,w+2*margin,h+2*margin);
+    if(bed!==null){
+      // The translated crop name can be wider than the bed. Cut the
+      // projected rails out of the label before painting its tap ring.
+      c.save();c.clip();c.clearRect(x-margin,y-margin,w+2*margin,h+2*margin);c.restore();
+    }
     rim(c,10,'#09291c55');rim(c,6.6,'#115641');rim(c,3.8,'#6dffcb');rim(c,1.8,'#fffde3');
     if(side>=0){
       c.translate(x+w/2,y+h/2);c.rotate(side*Math.PI/2);
