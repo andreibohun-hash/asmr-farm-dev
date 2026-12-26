@@ -85045,6 +85045,14 @@ const LOTS={
   stall:{level:Math.min(16,farmRC.config.get('stall_unlock_level',8))},
   hive:{level:Math.min(16,farmRC.config.get('hive_unlock_level',14)),price:farmRC.config.get('hive_price',30),need:{plank:3},site:'hive',icon:'honey',name:'Beehive',why:'Draw frames, honey and wax'}
 };
+// Named introductory projects only. Additional beds keep their own land prices.
+if(farmRC.config.get('starter_buildings_free_enabled',1)===1){
+  for(const id of ['wash','mill','oven']){
+    LOTS[id].price=0;
+    delete LOTS[id].need;
+    delete LOTS[id].source;
+  }
+}
 const BUILDINGS=Object.fromEntries(Object.entries(LOTS).map(([id,v])=>[id,{id,...SHOP[id],...v}]));
 const AT_SITE={...Object.fromEntries(Object.entries(LOTS).filter(([,v])=>v.site).map(([id,v])=>[v.site,id])),
   tree:'tree',frame:'sheep',dairy:'barn',vat:'loom',spindle:'loom',flaxBench:'loom',
@@ -85251,7 +85259,7 @@ function buildReminder(f,site,automatic=true){
     return task('Find '+short(missing)+' '+(unit||CATALOG[missing].name.toLowerCase()));
   }
   if(f.coins<bill.price)return task('Earn '+(bill.price-f.coins)+' more','orders');
-  return task('Build · '+bill.price);
+  return task(bill.price?'Build · '+bill.price:'Build · Free');
 }
 function powerKnown(f){return Object.keys(MOTORS).some(id=>familiar(f,id));}
 function requirement(f,id){
@@ -86298,7 +86306,7 @@ function farmAdvice(f){
   if(f.stats.orders===1&&orders[0].need.flour){
     if(f.wash||!f.stats.wash&&installed(f,'wash')&&
        (f.stock.carrot||f.beds.some(b=>b?.crop==='carrot'&&mature(f,b))))return {kind:'wash'};
-    if(!installed(f,'mill')&&f.coins>=BUILDINGS.wash.price&&f.coins<BUILDINGS.mill.price&&
+    if(!installed(f,'mill')&&f.coins>=BUILDINGS.wash.price&&(!BUILDINGS.mill.price||f.coins<BUILDINGS.mill.price)&&
        !installed(f,'wash')&&f.stock.carrot+f.beds.reduce((n,b)=>n+(b?.crop==='carrot'?mature(f,b):0),0)>=CFG.WASH)
       return {kind:'build',id:'wash'};
     return {kind:'request',order:orders[0]};
@@ -114163,6 +114171,7 @@ const FarmClarity=(()=>{
   // a quote that funds construction and keeps enough for the remaining loaves.
   // The actual prices and validation still belong to FarmSteps.materials.
   function ovenPlan(f,ways){
+    if(!BUILDINGS.oven.need)return null;
     const bill=BUILDINGS.oven,order=specialCard(f),s=f.stock;
     const loaves=order?.id==='bread'?Math.max(1,order.n-s.bread):1;
     const flour=ingredients('bread',loaves,f).flour,short=Math.max(0,bill.price-f.coins);
@@ -114181,7 +114190,7 @@ const FarmClarity=(()=>{
     return {stage,loaves,flour,way,brickWays:ways,short,tradeNeed,millGoal};
   }
   function ovenBoards(f){
-    if(!f.town||installed(f,'oven')||f.unlockAll)return null;
+    if(!BUILDINGS.oven.need||!f.town||installed(f,'oven')||f.unlockAll)return null;
     const job=f.wood.jobs.sawmill;
     // The last stroke credits the boards. Keep closes the completed job.
     if(job?.id==='plank'&&!job.trial&&finishedTimber(job))return 'take';
@@ -114256,6 +114265,15 @@ const FarmSteps=(()=>{
         sub:market?'For the mill':'For the wash tub',target:carrot,work:'harvest'};
     };
     if(f.wash)return {item:'wash',label:'Finish washing',cmd:visit(site,'wash'),work:'scrub',target:'wash'};
+    // The first rinse still teaches washing, even with no mill to fund.
+    if(!mill&&!price&&!f.stats.wash){
+      if(!tub&&carrots>=CFG.WASH)return {build:'wash',item:'wash',cmd:'plot:wash'};
+      if(tub&&carrots){
+        const n=Math.min(CFG.WASH,carrots);
+        return {cmd:visit(site,'wash','pointAt:wash:carrot'),item:'wash',label:'Wash & sell '+n+' carrots',
+          pay:valueOfGoods(f,{carrot:n},CFG.WASH_PREMIUM),target:'wash',work:'selectWash'};
+      }
+    }
     if(!mill&&f.coins<price){
       if(carrot>=0&&(market||missing&&(!tub||!f.stats.wash)))return collect();
       if(!tub&&f.coins>=BUILDINGS.wash.price&&carrots>=CFG.WASH)
@@ -114510,6 +114528,7 @@ const Homestead=(()=>{
         (next?'<small>'+(marks-base)+' / '+(next-base)+'</small>':tick)+'</div>';
     };
     const tools=['hoe','gears','can','basket','well','stall'];
+    const buildPrice=price=>price?coins(price):'<span class="coins">Free</span>';
     function projects(f){
       const level=reputation(f).level,options=[nextLand(f),...Object.values(BUILDINGS)].filter(x=>x&&!installed(f,x.id));
       const tabs=[['ready','Buildings'],['land','Beds'],['tools','Tools']];
@@ -114521,7 +114540,7 @@ const Homestead=(()=>{
         const held=f.town.project===item.id,missing=nextFrom(f,item.need||{}),cash=f.coins>=item.price;
         const body=item.id==='land'?'One more growing plot':item.why||item.desc;
         return btn('plot:'+item.id,projectArt(item,53)+'<span class="copy">'+line(item.name,body)+'</span>'+
-          (held?icon('bookmark',17):'')+'<span class="project-price '+(cash&&!missing?'ready':'')+'">'+coins(item.price)+'</span>',
+          (held?icon('bookmark',17):'')+'<span class="project-price '+(cash&&!missing?'ready':'')+'">'+buildPrice(item.price)+'</span>',
           'homeline build-row','data-project-row="'+item.id+'"');
       };
       const next=list.find(item=>requirement(f,item.id)&&item.level<=level+1&&
@@ -114561,12 +114580,12 @@ const Homestead=(()=>{
         return '<div class="oven-plan" data-stage="'+plan.stage+'"><div class="supply-list">'+rows+total+'</div>'+
           (!need||plan.short?'<div class="bill-left'+(plan.short?' caution':'')+'">'+balance+'</div>':'')+'</div>';
       }
-      return '<div class="supply-cost">'+art('coin',28)+'<span>'+line('Build cost','You have '+f.coins)+'</span>'+coins(q.price)+'</div>'+
+      return '<div class="supply-cost">'+art('coin',28)+'<span>'+line('Build cost','You have '+f.coins)+'</span>'+buildPrice(q.price)+'</div>'+
         (need?'':'<div class="bill-left'+(left<0?' caution':'')+'">'+FarmClarity.afterText({left,after:0})+'</div>')+
         '<div class="supply-list">'+rows+'</div>';
     }
     const ovenCost=(f,q)=>'<div class="supply-cost oven-cost"><span class="build-number">3</span>'+
-      '<div>'+line('Build cost','You have '+f.coins)+'</div>'+coins(q.price)+'</div>';
+      '<div>'+line('Build cost','You have '+f.coins)+'</div>'+buildPrice(q.price)+'</div>';
     // Playtest 17: one recommended way, spelled out, with what is left after
     // the whole build. Every other way waits behind "All ways".
     function projectOptions(f,q,id,n,plan){
@@ -114664,15 +114683,15 @@ const Homestead=(()=>{
       const task=key==='sugarMould'&&!installed(f,'oven')?'bread':key==='power'&&!powerKnown(f)?(f.stock.wheat||installed(f,'mill')?'mill':'wheat'):q.source;
       const target=task==='mill'?'site:mill':'find:'+task+':1';
       const need=f.unlockAll?null:nextFrom(f,q.need||{}),locked=q.level>reputation(f).level;
-      const plan=key==='oven'&&!why&&!f.unlockAll?FarmClarity.ovenPlan(f,FarmSteps.materials(f,key,'brick')):null;
+      const plan=key==='oven'&&q.need&&!why&&!f.unlockAll?FarmClarity.ovenPlan(f,FarmSteps.materials(f,key,'brick')):null;
       const options=!why&&q.need&&!f.unlockAll?materialList(f,q,plan):'';
       const verb=tools.includes(key)?'Upgrade ':key==='land'?'Add bed ':['tree','pearTree','plumTree'].includes(key)?'Plant ':'Build ';
       const primary=locked?button('reputation',lock(q.level)+' See levels','buy'):why&&task?button(target,magnify+' '+why,'buy'):
         plan&&poor?button('orders','Go to orders'+arrow,'buy'):
         plan&&need?ovenCost(f,q):
-        options&&need?'<span class="build-wait">'+icon('lock',18)+'Build '+coins(q.price)+'</span>':
+        options&&need?'<span class="build-wait">'+icon('lock',18)+'Build '+buildPrice(q.price)+'</span>':
         need?button('find:'+need[0]+':'+need[1],magnify+' Find '+CATALOG[need[0]].name,'buy'):
-        poor?button('orders','Go to orders'+arrow,'buy'):button('construct:'+key,verb+coins(q.price),'buy');
+        poor?button('orders','Go to orders'+arrow,'buy'):button('construct:'+key,verb+buildPrice(q.price),'buy');
       const recipe={wash:['carrot',CFG.WASH,'coin',FarmClarity.washPay()],mill:['wheat',1,'flour',1],oven:['flour',3,'bread',1],
         kitchen:['beet',3,'sugar',1],power:['wheat',1,'flour',1]}[key];
       const result=recipe?'<div class="exchange">'+amount(recipe[0],recipe[1])+icon('next',25)+
@@ -114686,13 +114705,13 @@ const Homestead=(()=>{
       const after=f.coins-q.price;
       const compare=key==='land'&&!why&&!poor&&!f.unlockAll?
         '<div class="land-budget" data-land-balance="'+after+'"><span>After build</span>'+coins(after)+
-          (future?' · '+projectArt(BUILDINGS[future],26)+coins(BUILDINGS[future].price):'')+'</div>':'';
+          (future?' · '+projectArt(BUILDINGS[future],26)+buildPrice(BUILDINGS[future].price):'')+'</div>':'';
       const body=(options?'':headline)+compare+
         (locked?'':(options?'':result)+(q.need&&!f.unlockAll&&!options?'<div class="bill">'+costs(f,q.need)+
-          row(art('coin',32),line('Build cost','You have '+f.coins),coins(q.price),'quiet')+'</div>':''))+
-        (!q.need&&poor?'<div class="plan-money">Cost '+coins(q.price)+'<span></span>You have '+coins(f.coins)+'</div>':'')+options;
+          row(art('coin',32),line('Build cost','You have '+f.coins),buildPrice(q.price),'quiet')+'</div>':''))+
+        (!q.need&&poor?'<div class="plan-money">Cost '+buildPrice(q.price)+'<span></span>You have '+coins(f.coins)+'</div>':'')+options;
       const pin=why||key==='wash'&&!f.stats.wash?'':btn('markLot:'+key,icon('bookmark',22),'soft plan-pin'+(pinned?' marked':''),'aria-label="'+(pinned?'Unpin':'Pin project')+'"');
-      const practice=!why&&canSample(f,key)?button('practice:'+key,plan?'Try baking for free':'Practice · Free','try-sample'):'';
+      const practice=q.price&&!why&&canSample(f,key)?button('practice:'+key,plan?'Try baking for free':'Practice · Free','try-sample'):'';
       const timed=FarmConstruction.location(key,q)!=null;
       const length=timed&&!locked?'<div class="build-duration">'+paint('timer',21)+'<span>Build time</span><b>'+
         time(FarmConstruction.duration(key))+'</b></div>':'';
@@ -114733,7 +114752,7 @@ const Homestead=(()=>{
           const built=installed(f,source.id),bench=built&&own(MEADOW_SITES,id)&&site!==source.site;
           body+=keyline(built?command:'plot:'+source.id,bench?art(id,42):projectArt(source,42),
             line(bench?title(site):source.name,built?'Go':'View costs'),
-            (built?'':coins(source.price))+arrow,'source-plot');
+            (built?'':buildPrice(source.price))+arrow,'source-plot');
         }else body+=keyline(command,art(id),line(waiting?'Forest edge':own(CROPS,id)?'Grow':own(RECIPES,id)?'Make at '+title(site):'Collect',text),arrow);
         if(id==='plank'&&f.stock.log===0)body+=keyline('openWood:log',art('log'),line('Gather a log',f.wood.log.until?'Free in '+timeTag(f,f.wood.log.until):'Forest edge · free'),arrow);
         if(made)body+='<div class="subcost">'+costs(f,need)+'</div>';
@@ -115149,7 +115168,7 @@ const Homestead=(()=>{
       }
       if(a.kind==='build'){
         const item=BUILDINGS[a.id];
-        return ['plot:'+a.id,a.id==='wash'?'tub':a.id,'Build '+item.name.toLowerCase(),coins(item.price)];
+        return ['plot:'+a.id,a.id==='wash'?'tub':a.id,'Build '+item.name.toLowerCase(),buildPrice(item.price)];
       }
       if(a.kind==='pick')return [site===a.site?'showGesture':'site:'+a.site,a.id,'Pick apples'];
       if(a.kind==='wash'){
@@ -115266,8 +115285,8 @@ const Homestead=(()=>{
     // sheet. Coins for a building are spent on that one screen only.
     function booking(f,key){
       const q=lot(f,key),cash=f.coins-q.price;
-      const keep=cash>=0?'<span class="keep-coins">You keep'+coins(cash)+'</span>':'';
-      return strip(btn('showLot:'+key,projectArt(q,31)+caption(q.name,coins(q.price)+keep),'step-main')+
+      const keep=q.price&&cash>=0?'<span class="keep-coins">You keep'+coins(cash)+'</span>':'';
+      return strip(btn('showLot:'+key,projectArt(q,31)+caption(q.name,buildPrice(q.price)+keep),'step-main')+
         btn('showLot:'+key,'Show','step-go','aria-label="Show '+q.name+'"')+tuck(),'at-top booking','data-guide="buy"');
     }
     function direction(f,site,tool,d){
@@ -115496,7 +115515,7 @@ const Homestead=(()=>{
       const label=q?q.name:d.label;
       if(!label)return help;
       const graphic=projectArt(q||{id:d.item,icon:d.item},32);
-      return help+btn(cmd,graphic+'<strong>'+label+'</strong>'+(q?coins(q.price):'')+
+      return help+btn(cmd,graphic+'<strong>'+label+'</strong>'+(q?buildPrice(q.price):'')+
         '<span class="route-arrow">'+arrow+'</span>','route-shortcut');
     }
     function status(f,site,tool,prefs){
@@ -115611,7 +115630,7 @@ const Homestead=(()=>{
           if(id==='wheel'&&f.stock.wheat===0&&!t.built.mill)continue;
           if((!all&&t.project&&lotId!==t.project)||!all&&offered)continue;
           offered=true;
-          const label=lotId==='wash'&&f.stats.orders===1?word+' '+coins(BUILDINGS.wash.price):word||'Wheel';
+          const label=lotId==='wash'&&f.stats.orders===1?word+' '+buildPrice(BUILDINGS.wash.price):word||'Wheel';
           add(id,label,'plus','plot:'+lotId,'proposed',id==='bakery'?-23:-8);
         }else{
           const running=pause(f,id),baking=id==='bakery'&&f.bakery?.stage==='baking';
@@ -115727,7 +115746,7 @@ const Homestead=(()=>{
       return '<div class="station-tools">'+options+bag+'</div>';
     }
     function ovenMill(f){
-      if(view.pages?.destination(f)!=='oven'||f.stock.brick>=BUILDINGS.oven.need.brick)return null;
+      if(!BUILDINGS.oven.need||view.pages?.destination(f)!=='oven'||f.stock.brick>=BUILDINGS.oven.need.brick)return null;
       const plan=FarmClarity.ovenPlan(f,FarmSteps.materials(f,'oven','brick'));
       return plan.tradeNeed&&!plan.short?plan:null;
     }
