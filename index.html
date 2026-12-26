@@ -936,8 +936,6 @@ article.tracked{box-shadow:inset 0 0 0 2px #466e47,0 2px 5px #5a572620;backgroun
 /* Reusable motion. A ribbon celebrates the material, never catches input. */
 .moment-layer{position:absolute;inset:0;pointer-events:none;z-index:2;overflow:hidden}
 .moment-layer>*{position:absolute;left:0;top:0;pointer-events:none}
-.demo-hand{filter:drop-shadow(1px 5px 3px #24170870);transform-origin:22px 7px;will-change:transform,opacity;width:68px;height:68px}
-.demo-hand>.farm-art{display:block;width:68px;height:68px;overflow:visible}
 .flight-icon{width:30px;height:30px;display:grid;place-items:center;filter:drop-shadow(0 2px 3px #55310d7a)}
 .field-burst i{display:block;position:absolute;left:-7px;top:-7px;width:14px;height:14px;
   clip-path:polygon(50% 0,62% 36%,100% 50%,62% 64%,50% 100%,38% 64%,0 50%,38% 36%);background:radial-gradient(white 22%,#fff5b4 35%,#ffc855 81%)}
@@ -1495,11 +1493,8 @@ article.tracked{box-shadow:inset 0 0 0 2px #466e47,0 2px 5px #5a572620;backgroun
 .first-step strong{font-weight:900}
 #hud .first-step .skip-tip{font-size:14px;border:1px solid #fff9e686;color:#fffcec;border-radius:20px;
   min-height:44px;background:#103b30bd;padding:4px 14px}
-.lesson-light{position:absolute;left:0;top:0;width:176px;height:176px;pointer-events:none;border-radius:50%;
-  box-shadow:0 0 0 1200px #0e201c69;background:radial-gradient(closest-side,transparent 62%,#0e201c69)}
-.lesson-ripple{border:3px solid #fffae7;box-shadow:0 0 0 2px #c98922b3,0 1px 5px #76512c;width:34px;height:34px;border-radius:50%}
-.lesson-trace{inset:0;filter:drop-shadow(0 1px 2px #2c210ad9)}
-
+#frame>.lesson-trace{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
+#frame>.lesson-trace[data-kind=tap]{z-index:6}
 
 /* One action, always in the same slot. A bill has a separate title so
    players can check the price from the woods without spending anything. */
@@ -2293,6 +2288,8 @@ article.tracked{box-shadow:inset 0 0 0 2px #466e47,0 2px 5px #5a572620;backgroun
 #hud .top-guide .hint .replay-motion{min-width:44px;width:44px;flex:none;margin:-6px -9px -6px -7px;pointer-events:auto}
 #hud .top-guide .replay-motion::after{width:20px;height:20px;font-size:14px;color:#ffe299}
 #hud .top-guide .guide{min-width:0;line-height:1.13}
+#hud .top-guide .lamp-lead{min-width:0;line-height:1.13;color:#fff4bb;text-wrap:balance}
+#hud .top-guide .lamp-lead+.guide{display:none}
 #hud.at-bed .workdock.has-cue .actions{margin-bottom:0}
 #hud .first-step{bottom:auto}
 #frame.work-won #hud .top-guide,#frame.on-air #hud .top-guide,#hud:has(.tip-card) .top-guide{
@@ -2794,6 +2791,15 @@ const FarmHost=(()=>{
       if(lesson===steps.length)sdk?.tutorial?.complete?.();
     }
   }
+  // Keep the four existing linear tutorial steps comparable across builds.
+  // Optional milestones never block a stroke on an older / offline bridge.
+  function farmStep(tag,seconds,tool,mode){
+    if(!loaded||paused||busy||!sdk?.events?.custom)return false;
+    try{
+      sdk.events.custom?.('farm_ftue',{tag,param1:seconds,param2:flags.DIRECT_RETRY?1:0,extra1:tool,extra2:mode});
+      return true;
+    }catch{return false;}
+  }
   // Check again when a ticket is shown or used, after any save switch.
   const allowed=()=>callbacks.rewardsAllowed?.()!==false;
   function openBonus(level){
@@ -2980,7 +2986,7 @@ const FarmHost=(()=>{
       await sdk?.settings?.set?.({sound:!prefs.mute,music:prefs.nature,vibration:prefs.vibration});
     }catch{} // The local switches still work without native persistence.
   }
-  return {debug,devBuild,portable,safe,progress,ready,complete,leaveResult,reset,wallet,purchase,screen,click,tutorial,
+  return {debug,devBuild,portable,safe,progress,ready,complete,leaveResult,reset,wallet,purchase,screen,click,tutorial,farmStep,
     openBonus,watch,viewport,listen,settings,writeSettings,newsReady,broadcast,
     orderOffer:orderVideo.issue,purchaseOffer:purchaseVideo.issue,
     prepareSkip:build.prepare,showSkip:build.show,watchSkip:build.watch,
@@ -83330,7 +83336,8 @@ window.FarmDev=(()=>{
         ${button('close','<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M6 18 18 6"/></svg>')}
       </div>
       <div id="dev-options">
-        ${demo?'<section><h3>Temporary farm</h3><div class="dev-row">'+button('replay','Replay')+button('leave','My DEV farm','dev-go')+'</div></section>':''}
+        ${demo?'<section><h3>Temporary farm</h3><div class="dev-row">'+button('replay','Replay')+button('leave','My DEV farm','dev-go')+'</div></section>':
+          FarmHost.portable?'':'<section><h3>Temporary farm</h3><div class="dev-row">'+button('first','Try the first bed','dev-go')+'</div></section>'}
         <section>
           ${button('unlock',pic('valley',45)+'<span><b id="dev-mode"></b><small id="dev-mode-note"></small></span>','dev-primary')}
         </section>
@@ -83460,7 +83467,7 @@ window.FarmDev=(()=>{
         update(offers?'Try these orders and purchases on a temporary farm.':'Preview buttons hidden.');
         return;
       }
-      if(!FarmHost.portable&&offers&&(id==='double'||id==='short')){
+      if(!FarmHost.portable&&(id==='first'||offers&&(id==='double'||id==='short'))){
         const url=new URL(location.href);
         url.hash='';url.searchParams.set('try',id);
         if(url.href===location.href)location.reload();else location.assign(url);
@@ -83762,6 +83769,14 @@ const CFG = Object.freeze({
   BASKET:farmRC.config.get('basket_bonus',3),                    // Extra items with upgraded basket
   CAMERA_MS:820,               // Flight from the yard to the chosen object
   HINT_MS:farmRC.config.get('hint_ms',4600),                // Delay before showing the next helpful gesture
+  COACH:farmRC.config.get('ftue_hints_enabled',1)===1,
+  COACH_MS:1000*Math.min(3600,farmRC.config.get('ftue_hint_window_sec',600)),
+  COACH_IDLE:Math.min(30000,Math.max(500,farmRC.config.get('ftue_hint_idle_ms',3000))),
+  COACH_PASS:2450,             // One press, stroke and lift, in real time
+  FURROW_MARKS:farmRC.config.get('ftue_furrow_marks_enabled',1)===1,
+  DIRECT_RETRY:farmRC.config.get('direct_retry_enabled',1)===1,
+  RETRY_MS:Math.min(30000,Math.max(500,farmRC.config.get('direct_retry_ms',9000))),
+  RETRY_SLOP:8,                // Decide once per gesture in CSS pixels
   TOAST_MS:2280,               // Confirmation duration
   CAP_DPR:2,                   // Upper limit for the internal render scale
   SMALL_DPR:1.35,             // Render scale under prolonged GPU pressure
@@ -92853,7 +92868,7 @@ const Soil=(()=>{
 
 // src/aim.js
 'use strict';
-// A new touch supplies a handle for the existing tool. Only the displacement
+// A new touch supplies a handle for the existing tool. By default displacement
 // steers it. Soil work uses a fixed local plane so changes in height cannot
 // feed back into the cursor while the finger stays still.
 const FarmAim=(()=>{
@@ -92899,8 +92914,9 @@ const FarmAim=(()=>{
       return world&&world.every(Number.isFinite)?bounds(world):p.slice();
     }
     function sync(f,i,t){
-      if(!relative(f,i,t)){current=null;return null;}
+      if(!relative(f,i,t)){clear();return null;}
       if(current?.site!==i||current.tool!==t||current.cycle!==f.beds[i]?.cycle){
+        cancelRetry();
         const height=t==='rollPie'?.275:['plane','sawLog','ripSlat'].includes(t)?WOOD_HEIGHT[t]:t==='wipeGlass'?SPRING_HEIGHT[t]:Object.hasOwn(API_HEIGHT,t)?API_HEIGHT[t]:hotRoll(t)?BEND_HEIGHT[t]:spreading(t)?(FRUIT_SURFACE[t]??MEADOW_HEIGHT[t]):typeof i==='number'?.028:i==='sheep'?-.123:t==='sprinkle'?.467:t==='scrape'?.106:t==='waterMint'?.26:.13;
         const limit=t==='rollPie'?CFG.PIE_LIMIT:horizontal(t)?.256:apiSweep(t)||hotRoll(t)?.98:spreading(t)?.971:t==='scrub'?1.24:t==='shear'?1.29:t==='sprinkle'?.911:t==='scrape'?1.01:t==='waterMint'?.732:CFG.D/2-.046;
         const gain=hotRoll(t)||spreading(t)||['scrub','water','waterMint','scrape','sprinkle'].includes(t)?CFG.CARE_GAIN:CFG.AIM_GAIN;
@@ -92916,8 +92932,9 @@ const FarmAim=(()=>{
       }
       return current;
     }
-    function steer(dx,dy){
+    function steer(dx,dy,preview=false){
       if(!current)return null;
+      let p=current.p;
       if(dx||dy){
         // Accumulate the true displacement separately. The soft groove
         // assists a straight pass but never traps the hoe in one lane.
@@ -92928,30 +92945,208 @@ const FarmAim=(()=>{
         if(horizontal(current.tool))dy=0;
         if(current.tool==='plane')dx=0;
         if(!dx&&!dy)return current.p.slice();
-        current.p=point([u+dx*current.gain,v+dy*current.gain]);
+        p=point([u+dx*current.gain,v+dy*current.gain]);
         if(guided(current.tool)){
           // A vertical movement follows the perspective of a row without
           // drifting sideways on its way to the far end of the bed.
           const span=project([.5,0])[0]-project([-.5,0])[0];
           const x=clamp(free[0]+dx*current.gain/span,-.735,.735);
-          current.free=[x,current.p[1]];
+          if(!preview)current.free=[x,p[1]];
           const lane=current.tool==='hill'?0:(x<0?-.5:.5)*CFG.PITCH;
           const weight=clamp(1-Math.abs(x-lane)/.47);
-          current.p[0]=mix(x,lane,weight*.92);
+          p[0]=mix(x,lane,weight*.92);
         }
+        if(!preview)current.p=p;
       }
-      return current.p.slice();
+      return p.slice();
+    }
+    // The preview uses the same gain, lane attraction and clamping as a
+    // real stroke, without moving the real tool or spending a retry.
+    function preview(h){
+      const [x,y]=h.motion.pixel,[x0,y0]=h.pixels[0];
+      return h.absolute?point([x,y]):steer(x-x0,y-y0,true);
     }
     function screen(){
       if(!current)return null;
       return project(current.p);
     }
+    // Before the first successful retry the handle always steers from its
+    // resting place. A second purposeful pass can start a new contact on the
+    // work. This preference lasts for this play session, not for the save.
+    let miss=null,trained=false;
+    const minimum={furrow:8,till:24,water:24,harvest:1,scrub:3,shear:2};
+    const mask=f=>{
+      const {site,tool}=current,b=f.beds[site];
+      return tool==='furrow'?b.rows:tool==='till'?b.soil:tool==='water'?b.wet:
+        tool==='harvest'?b.picked:tool==='scrub'?f.wash?.spots:f.sheep?.trim;
+    };
+    function cancelRetry(){miss=null;}
+    function waiting(time){
+      return !!miss&&miss.brush===current&&time>=miss.at&&time-miss.at<=CFG.RETRY_MS;
+    }
+    function clear(reset=false){
+      cancelRetry();current=null;
+      if(reset)trained=false;
+    }
+    // Return a lane number, or 2 for a free sweep over an unfinished patch.
+    // Roots, seeds, levers and rotating handles keep their own hit tests.
+    function targetAt(f,p,r){
+      const {site,tool}=current,a=mask(f);
+      if(!a)return null;
+      if(tool==='furrow'){
+        const lane=p[0]>0?1:0,base=lane*CFG.GROOVE;
+        if(Math.abs(p[0]-(lane-.5)*CFG.PITCH)>.331)return null;
+        const k=a.indexOf(0,base);
+        return k>=base&&k<base+CFG.GROOVE?lane:null;
+      }
+      if(tool==='water'||tool==='till'){
+        let hit=false;
+        sampleCells(p,r*.93,k=>{if(!a[k])hit=true;});
+        return hit?2:null;
+      }
+      for(let k=0;k<a.length;k++){
+        if(a[k]||tool==='harvest'&&growth(f,f.beds[site],k)<1)continue;
+        if(dist(p,workPoint(tool,k))<r*.93)return 2;
+      }
+      return null;
+    }
+    const workPoint=(t,k)=>t==='scrub'?washSpot(k):t==='shear'?FLEECE[k]:ROOTS[k];
+    function beginTouch(f,x,y,time){
+      if(!current||!Object.hasOwn(minimum,current.tool))return null;
+      // Measure the first-bed miss the same way with retries switched off.
+      if(!CFG.DIRECT_RETRY&&(current.tool!=='furrow'||current.site!==0||f.stats.orders))return null;
+      if(!waiting(time))cancelRetry();
+      const p=point([x,y]),r=toolRadius(f,current.tool);
+      // A clamped point beyond the work surface is still a relative handle.
+      if(dist(project(p),[x,y])>Math.min(26,view.rig.width*.065))return null;
+      const target=targetAt(f,p,r);
+      if(target===null)return null;
+      const overlap=miss?.target===target&&(target!==2||Math.min(dist(miss.start,p),dist(miss.end,p))<r*1.15);
+      const a={brush:current,start:p,last:p,x,y,r,target,candidate:trained||overlap,
+        heading:overlap&&target===2?miss.heading:null,decided:false,direct:false};
+      if(!trained){
+        // 0 = available, 1 = already worked, 2 = crossed by the finger.
+        // Never replay the stroke on another farm or store a list of touches.
+        const actual=mask(f),marks=Uint8Array.from(actual);
+        if(current.tool==='harvest')for(let k=0;k<marks.length;k++){
+          if(growth(f,f.beds[current.site],k)<1)marks[k]=1;
+        }
+        Object.assign(a,{actual,marks,reach:0,dx:0,dy:0,samples:0,along:0});
+        a.mark=k=>{if(!marks[k])marks[k]=2;};
+      }
+      return a;
+    }
+    function measure(a,p){
+      const {tool}=a.brush,{r,target,mark}=a;
+      const n=Math.min(160,Math.max(1,Math.ceil(dist(a.last,p)/CFG.STEP)));
+      for(let i=a.samples?1:0;i<=n;i++){
+        const q=between(a.last,p,i/n);
+        a.samples++;
+        if(tool==='furrow'){
+          if(Math.abs(q[0]-(target-.5)*CFG.PITCH)>.37)continue;
+          a.along++;
+          for(let k=target*CFG.GROOVE;k<(target+1)*CFG.GROOVE;k++)if(Math.abs(ROWS[k][1]-q[1])<r)mark(k);
+        }else if(tool==='water'||tool==='till')sampleCells(q,r,mark);
+        else for(let k=0;k<a.marks.length;k++)if(!a.marks[k]&&dist(q,workPoint(tool,k))<=r)mark(k);
+      }
+      a.last=p;
+    }
+    function moveTouch(a,g,x,y,dx,dy){
+      if(!a||current!==a.brush)return steer(dx,dy);
+      const u=x-a.x,v=y-a.y,d=Math.hypot(u,v);
+      if(!a.decided){
+        const aligned=!a.heading||Math.abs(u*a.heading[0]+v*a.heading[1])>=.8*d;
+        a.direct=a.candidate&&aligned&&(a.target===2||Math.abs(v)>=1.35*Math.abs(u));
+        a.decided=true;
+        if(a.direct){
+          // Re-anchor before sampling. The gap between the resting blade and
+          // this touch never contributes length, material, feedback or credit.
+          g.p0=a.start.slice();g.p=a.start.slice();current.free=null;
+        }
+      }
+      if(a.direct){
+        current.p=point([x,y]);
+        return current.p.slice();
+      }
+      if(a.marks&&!g.done){
+        a.reach=Math.max(a.reach,d);a.dx=Math.max(a.dx,Math.abs(u));a.dy=Math.max(a.dy,Math.abs(v));
+        a.u=u;a.v=v;
+        measure(a,point([x,y]));
+      }
+      return steer(dx,dy);
+    }
+    function endTouch(a,g,moved,commit,time){
+      if(!commit){cancelRetry();return;}
+      if(!moved)return;
+      cancelRetry();
+      if(!a||a.brush!==current)return;
+      if(a.direct){if(g.changed)trained=true;return;}
+      if(!a.marks||g.done||a.reach<Math.min(40,.105*view.rig.width))return;
+      const span=Math.hypot(a.u,a.v);
+      if(span<.7*a.reach||a.target!==2&&(a.dy<1.45*a.dx||a.along<.75*a.samples))return;
+      let possible=0,under=0;
+      for(let i=0;i<a.marks.length;i++)if(a.marks[i]===2){
+        possible++;
+        if(a.actual[i])under++;
+      }
+      // A relative pass may have worked plenty of earth somewhere else.
+      if(possible>=minimum[g.tool]&&under<=possible*.25){
+        if(CFG.DIRECT_RETRY)miss={brush:current,at:time,target:a.target,start:a.start,end:a.last,heading:[a.u/span,a.v/span]};
+        return true;
+      }
+    }
+    const clearOfButtons=([x,y],blocks)=>!blocks.some(([l,t,r,b])=>x>=l&&x<=r&&y>=t&&y<=b);
+    // Mobile hit testing can give a nearby button the whole drag even
+    // when elementFromPoint returns the canvas. A relative gesture can
+    // be translated as a unit without changing its effect on the tool.
+    function safeGrip(origin,range,blocks){
+      if(clearOfButtons(origin,blocks))return origin;
+      const xs=[origin[0]],ys=[origin[1]];
+      for(const [l,t,r,b] of blocks){
+        xs.push(l-1,r+1);ys.push(t-1,b+1);
+      }
+      let best=null,travel=Infinity;
+      for(const x of xs)for(const y of ys){
+        if(x<range[0][0]||x>range[0][1]||y<range[1][0]||y>range[1][1])continue;
+        const d=Math.hypot(x-origin[0],y-origin[1]);
+        if(d<travel&&clearOfButtons([x,y],blocks)){best=[x,y];travel=d;}
+      }
+      return best;
+    }
+    function directSuggestion(f,path,blocks){
+      if(!trained||!Object.hasOwn(minimum,current.tool))return null;
+      const r=toolRadius(f,current.tool);
+      function from(a,b){
+        const pixels=[a,b].map(p=>project(bounds(p)).map((v,j)=>clamp(v,j?73:19,j?view.rig.height-88:view.rig.width-19)));
+        const real=pixels.map(point);
+        if(dist(...pixels)<14||!clearOfButtons(pixels[0],blocks)||targetAt(f,real[0],r)===null)return null;
+        return {site:current.site,tool:current.tool,absolute:true,path:real,pixels,contact:real.map(project)};
+      }
+      // Find a starting point which passes exactly the live acquisition test.
+      const a=path[0],b=path.at(-1);
+      for(let i=0;i<=12;i++){
+        const plan=from(between(a,b,i/24),b)||from(between(b,a,i/24),a);
+        if(plan)return plan;
+      }
+      return null;
+    }
     // A suggested gesture consists of a way to the start, then a sweep.
     // Invert gain to show the finger path. Place it clear of the HUD so even
     // the near corners can be reached without starting on a control.
-    function suggestion(path){
+    function suggestion(path,f,blocks=[]){
+      if(current.tool==='furrow'){
+        const rows=f.beds[current.site].rows,k=rows.indexOf(0);
+        if(k<0)return null;
+        const [x,z]=ROWS[k],last=ROWS.findLast((p,i)=>x===p[0]&&!rows[i]);
+        path=[[x,Math.max(-1.91,z-.14)],[x,Math.min(1.91,last[1]+.14)]];
+      }
+      const direct=directSuggestion(f,path,blocks);
+      if(direct)return direct;
       const from=screen(),ends=path.map(p=>project(point(project(bounds(p)))));
       if(!hotRoll(current.tool)&&!['hill','weed'].includes(current.tool)&&dist(from,ends.at(-1))<dist(from,ends[0]))ends.reverse();
+      // Skip the short backtrack over soil the blade has already covered.
+      if(current.tool==='furrow'&&Math.abs(current.p[0]-path[0][0])<.17&&
+        Math.abs(current.p[1]-point(ends[0])[1])<CFG.CUT+.05)ends.shift();
       const plan=[from,...ends.filter((p,i)=>dist(p,i?ends[i-1]:from)>.4)];
       if(plan.length<2)return null;
       const raw=current.free||current.p;
@@ -92959,18 +93154,114 @@ const FarmAim=(()=>{
       const delta=plan.map(([x,y],j)=>[(span?j?(point([x,y])[0]-raw[0])*span:0:x-from[0])/current.gain,(y-from[1])/current.gain]);
       // Keep the example thumb clear of the hoe, so a relative stroke
       // does not look like a request to grab the blade itself.
-      const origin=[view.rig.width*(current.tool==='hill'?.79:.5),view.rig.height*.605].map((c,j)=>{
+      const cross=current.tool==='furrow'&&Math.abs(delta[1][0])>.14*view.rig.width;
+      const shift=cross?-.143*Math.sign(delta[1][0]):0;
+      const range=[];
+      const grip=[view.rig.width*(current.tool==='hill'?.79:.5+shift),view.rig.height*.605+(cross?10:0)].map((c,j)=>{
         const axis=delta.map(a=>a[j]),lo=Math.min(...axis),hi=Math.max(...axis);
         const start=current.tool==='scrub'?from[j]:c-(lo+hi)/2;
-        return clamp(start,(j?72:22)-lo,(j?view.rig.height-110:view.rig.width-22)-hi);
+        range[j]=[(j?72:22)-lo,(j?view.rig.height-110:view.rig.width-22)-hi];
+        return clamp(start,...range[j]);
       });
+      const origin=safeGrip(grip,range,blocks);
+      if(!origin)return null;
       return {site:current.site,tool:current.tool,relative:true,
         path:[current.p.slice(),...plan.slice(1).map(point)],
         pixels:delta.map(([x,y])=>[origin[0]+x,origin[1]+y]),contact:plan};
     }
-    return {get current(){return current;},sync,screen,steer,suggestion,clear(){current=null;}};
+    return {get current(){return current;},sync,screen,steer,suggestion,preview,clear,
+      beginTouch,moveTouch,endTouch,cancelRetry,waiting,get direct(){return trained;}};
   }
   return {create,rest,relative};
+})();
+
+;
+
+// src/coach.js
+'use strict';
+// Active time belongs to the save. A demonstration belongs only to the
+// current pause in input. Neither clock follows crop growth, offline time
+// or the speed controls in DEV.
+const FarmCoach=(()=>{
+  function create(saved){
+    const limit=CFG.COACH_MS;
+    let spent=saved?Number.isFinite(saved.trainingMs)?clamp(saved.trainingMs,0,limit):limit:0;
+    let since=null,logged=spent,goal='',due=0,passes=0,live=null,idle=false;
+    const seen=new Set();
+    const sent=new Set(Array.isArray(saved?.farmSteps)?saved.farmSteps.filter(k=>milestones.includes(k)):[]);
+    function note(tag,tool,mode,send){
+      if(spent>=limit||sent.has(tag)||!milestones.includes(tag))return false;
+      if(!send(tag,Math.floor(spent/1000),tool,mode))return false;
+      sent.add(tag);return true;
+    }
+    function reset(){
+      goal='';due=0;passes=0;live=null;
+    }
+    function tick(now,active){
+      if(since!==null){
+        now=Math.max(now,since);
+        spent=Math.min(limit,spent+now-since);
+      }
+      if(!active&&since!==null)reset();
+      since=active&&spent<limit?now:null;
+      if(spent-logged>=15000||spent===limit&&logged<limit){
+        logged=spent;return true;
+      }
+      return false;
+    }
+    const early=()=>CFG.COACH&&spent<limit;
+    // The factory is deliberately lazy. Solve against the current soil,
+    // tool and projection exactly once at the start of each pass.
+    function offer(time,id,make,firstDelay=null,force=false,repeat=true){
+      const canRepeat=early()&&repeat;
+      if(goal!==id){
+        goal=id;passes=0;live=null;
+        const quick=firstDelay!==null&&(force||!canRepeat||!seen.has(id));
+        idle=!quick;
+        due=quick?time+firstDelay:canRepeat?time+CFG.COACH_IDLE:Infinity;
+      }
+      if(live){
+        if(time<live.until&&(!live.repeat||canRepeat))return live;
+        due=live.until+CFG.COACH_IDLE;
+        live=null;
+      }
+      if(passes>=2||passes&&!canRepeat||time<due)return null;
+      const next=make();
+      if(!next){due=time+CFG.COACH_IDLE;return null;}
+      seen.add(id);passes++;
+      live={...next,at:time,until:time+duration(next),repeat:passes>1||idle};
+      return live;
+    }
+    return {reset,tick,offer,note,get steps(){return [...sent];},learn:id=>seen.add(id),
+      get early(){return early();},get spent(){return Math.floor(spent);},get cue(){return live;}};
+  }
+  const milestones=['harvest_12','till_done','row_1','row_2','packet','sow_done','wash_done','first_flour',
+    'row_miss','row_direct','idle_hint'];
+  const duration=h=>h.tap?1430:h.pixels.length===2&&!h.contact?1880:CFG.COACH_PASS;
+  const fade=(t,a,b)=>{
+    const x=clamp((t-a)/(b-a));
+    return x*x*(3-2*x);
+  };
+  // The thumb and the blade share segment and phase, even when gain or
+  // perspective give them different paths. Stop briefly at the corner.
+  function motion(h,time,still=false){
+    const t=still?240:clamp(time-h.at,0,CFG.COACH_PASS);
+    const n=h.pixels.length-1;
+    let u=0;
+    if(!still&&!h.tap){
+      if(h.tool==='furrow'&&n===2)u=fade(t,300,900)+fade(t,1040,2140);
+      else if(n===2&&h.relative)u=fade(t,300,830)+fade(t,875,2100);
+      else u=n*fade(t,295,n===1&&!h.contact?1480:2110);
+    }
+    const i=Math.min(n-1,Math.floor(u)),q=u-i;
+    const at=path=>between(path[i],path[i+1],q);
+    const end=duration(h)-300;
+    const pressure=fade(t,45,279)*(1-fade(t,end,end+201));
+    const alpha=still?1:(.2+.8*fade(t,0,145))*(1-fade(t,end+35,end+298));
+    return {pixel:at(h.pixels),tip:h.contact&&!still?at(h.contact):null,
+      t,u,i,q,pressure,alpha,still,corner:h.tool==='furrow'&&n===2};
+  }
+  return {create,motion};
 })();
 
 ;
@@ -93390,11 +93681,56 @@ const TouchFX=(()=>{
     // the basket itself are the same thing. A full bed fits in two layers.
     let load=[];
     const y=p=>area?.y?.(p[0],p[1])||0;
+    // Share meshes with the implement, but never its transform or materials.
+    // A rehearsal has no contact, particles, splash, audio or release.
+    const previewMaterials=new Map();
+    let example=null;
+    function demonstrate(demo){
+      if(example)example.visible=false;
+      if(!prop||!demo||held||outgoing||disabled||demo.motion.alpha<.06)return;
+      if(!example){
+        example=prop.clone();
+        example.traverse(o=>{
+          if(!o.isMesh)return;
+          if(!previewMaterials.has(o.material)){
+            const m=o.material.clone();
+            m.transparent=true;m.emissive?.setHex(0x162819);
+            previewMaterials.set(o.material,m);
+          }
+          o.material=previewMaterials.get(o.material);
+          o.castShadow=false;o.raycast=()=>{};
+        });
+        example.name='gesture-preview';hand.add(example);
+      }
+      const {p,motion:m}=demo,[x,z]=p;
+      const arc=Math.sin(Math.PI*m.q),turn=m.i===0&&tool==='furrow'&&m.corner?arc:0;
+      const lift=.021+(1-m.pressure)*.069+.065*turn;
+      const swing=arc*Math.sin(m.q*13)*m.pressure;
+      for(const mat of previewMaterials.values())mat.opacity=.94*m.alpha;
+      prop.visible=false;example.visible=true;
+      example.position.set(x,Math.max(y(p)+lift,-.006),z);
+      example.rotation.copy(prop.rotation);
+      switch(prop.name){
+        case 'hoe':case 'furrow':
+          example.position.y=Math.max(example.position.y,mix(-.27,.121,ease((Math.abs(z)-1.866)/.151)));
+          example.rotation.set(.043-.09*turn+.037*swing,.139-.27*turn+.052*arc,-.10*turn+.023*swing);
+          break;
+        case 'hook':example.position.x+=.107;example.position.z+=.12;example.rotation.y=-.22*arc;break;
+        case 'brush':example.rotation.set(.04*swing,.14*arc,-.059*swing);break;
+        case 'bag':example.position.y+=.034;example.rotation.z=-.19*m.pressure+.036*swing;break;
+        case 'can':{
+          const angle=mix(.216,Math.PI-.216,ease((x+.24)/.54));
+          example.position.set(x+.339*Math.cos(angle),y(p)+.571+lift,z-.103-.222*Math.sin(angle));
+          example.rotation.set(0,angle,-.217+.23*m.pressure,'YXZ');
+          break;
+        }
+      }
+    }
     function close(){
       if(held)up(performance.now());
       for(const c of clips)log('fx.end',c.fx,'leave');
       clips=[];balls=[];load=[];air.clear();pile.clear();hand.clear();node.removeFromParent();
-      key='';bag=prop=null;site=null;area=null;collection='';water.clear();landed=orderDrop=-1e6;
+      key='';example=bag=prop=null;site=null;area=null;collection='';water.clear();landed=orderDrop=-1e6;
       outgoing=lastClod=contact=null;wave.clear();wave.commit();
       for(const k in smooth)delete smooth[k];
     }
@@ -93416,7 +93752,7 @@ const TouchFX=(()=>{
         outgoing={model:prop,from:prop.position.clone(),q:prop.quaternion.clone(),at:ended,side};
         air.add(prop);
       }
-      tool=t;key=newKey;hand.clear();prop=null;held=false;mirror=1;
+      tool=t;key=newKey;hand.clear();example=prop=null;held=false;mirror=1;
       for(const k in smooth)delete smooth[k];
       target=FarmAim.rest(t);released=null;
       if(name){
@@ -93458,6 +93794,7 @@ const TouchFX=(()=>{
       if(!clips.some(c=>!c.weed))while(load.length<Math.min(n,ROOTS.length))deposit(collection,load.length);
     }
     function down(g,time){
+      if(example)example.visible=false;
       if(outgoing){air.remove(outgoing.model);outgoing=null;}
       contact=g;
       target=g.p.slice();lastAt=startAt=time;held=true;
@@ -93691,10 +94028,10 @@ const TouchFX=(()=>{
         if(model.name==='brush'&&t<.42)toss('suds',[from.x,from.z],2,time,.58);
       }
     }
-    function tick(time,g,cursor){
+    function tick(time,g,cursor,demo=null){
       if(!area)return;
       if(cursor){target=cursor.p;mirror=1;}
-      withdraw(time);position(time,g);earth(time);
+      withdraw(time);position(time,g);demonstrate(demo);earth(time);
       const active=held&&g,elapsed=active?time-startAt:0;
       const wet=!!(prop?.name==='can'&&active&&g.started);
       water.update(wet?prop:null,target,time,clamp(elapsed/90),reach,y);
@@ -109274,18 +109611,68 @@ const FarmView=(()=>{
   }
 
 
-  // A soft contact ring demonstrates a gesture without marking or changing any real cells.
+  // One depth-tested strip. The chalk follows the bed, never the demo or
+  // the pointer. The GPU buffer is reused and only real work removes dashes.
+  function furrowMarks(rig){
+    const count=18,span=CFG.D-.24,tex=document.createElement('canvas');
+    tex.width=64;tex.height=128;
+    const c=tex.getContext('2d');c.lineCap='round';
+    for(const [w,x,color] of [[49,32,'#31190a80'],[38,32,'#bf8747'],[33,32,'#ffe2a0'],[19,30,'#fff2c4']]){
+      c.strokeStyle=color;c.lineWidth=w;c.beginPath();c.moveTo(x,26);c.lineTo(x,102);c.stroke();
+    }
+    const map=new T.CanvasTexture(tex);map.colorSpace=T.SRGBColorSpace;
+    const mat=new T.MeshBasicMaterial({map,transparent:true,opacity:.76,depthWrite:false,
+      side:T.DoubleSide,toneMapped:false,fog:false});
+    mat.forceSinglePass=true;
+    const geom=new T.BufferGeometry(),pos=new T.BufferAttribute(new Float32Array(count*18),3);
+    const uv=new T.BufferAttribute(new Float32Array(count*12),2);
+    geom.setAttribute('position',pos);geom.setAttribute('uv',uv);
+    const quad=[[-1,-1],[1,-1],[1,1],[-1,-1],[1,1],[-1,1]];
+    for(let i=0;i<6*count;i++)uv.setXY(i,(quad[i%6][0]+1)/2,(quad[i%6][1]+1)/2);
+    const mesh=new T.Mesh(geom,mat),v=new T.Vector3();
+    mesh.name='furrow-chalk';mesh.visible=false;mesh.frustumCulled=false;mesh.renderOrder=1;mesh.raycast=()=>{};
+    rig.scene.add(mesh);
+    let last=null,rev=-1,width=0,height=0,segments=0;
+    function update(b,area){
+      if(!b||b.phase!=='furrow'){mesh.visible=false;last=null;segments=0;return;}
+      if(last===b&&rev===b.rev&&width===rig.width&&height===rig.height)return;
+      last=b;rev=b.rev;width=rig.width;height=rig.height;segments=0;
+      const gap=b.rows.indexOf(0);
+      if(gap<0){mesh.visible=false;return;}
+      const start=Math.floor(gap/CFG.GROOVE)*CFG.GROOVE,x=ROWS[gap][0];
+      const at=u=>rig.project(area.anchor,[x,(u-.5)*span],.028);
+      const far=at(0),near=at(1),scale=clamp(height/844,.79,1);
+      const dx=near[0]-far[0],dy=near[1]-far[1],length=Math.hypot(dx,dy);
+      // Space the marks partly by distance on the ground, partly by distance
+      // on glass. The far end stays legible without thickening the near end.
+      const place=t=>{
+        let u=t;
+        for(let j=0;j<4;j++)u=clamp(u+t-(u*.45+.55*(at(u)[1]-far[1])/dy));
+        return u;
+      };
+      let n=0;
+      for(let i=0;i<count;i++){
+        const u=place((i+.5)/count);
+        if(b.rows[start+Math.min(CFG.GROOVE-1,Math.floor(u*CFG.GROOVE))])continue;
+        const z=(u-.5)*span,[px,py]=at(u);
+        const depth=rig.project(area.anchor,[x,z],Math.max(.085,area.y(x,z)+.036))[2];
+        const radius=(3.2+1.9*(py-far[1])/dy)*scale;
+        const size=(at(place((i+.676)/count))[1]-at(place((i+.324)/count))[1]+radius)*.587;
+        for(const [a,d] of quad){
+          const X=px+(a*dy*radius+d*dx*size)/length,Y=py+(d*dy*size-a*dx*radius)/length;
+          v.set(X*2/width-1,1-Y*2/height,depth).unproject(rig.camera);
+          pos.setXYZ(n++,v.x,v.y,v.z);
+        }
+        segments++;
+      }
+      pos.needsUpdate=true;geom.setDrawRange(0,n);mesh.visible=n>0;
+    }
+    return {update,get count(){return segments;}};
+  }
+
   function pointerGuide(scene){
     const material=new T.MeshBasicMaterial({color:0xfff5c5,transparent:true,opacity:.83,depthTest:false,depthWrite:false});
     const edge=new T.MeshBasicMaterial({color:0x2a2015,transparent:true,opacity:.44,depthTest:false,depthWrite:false});
-    const group=Shapes.group(scene);
-    const outer=Shapes.mesh(new T.RingGeometry(.68,1.08,37),edge,false,false);
-    const inner=Shapes.mesh(new T.RingGeometry(.74,.97,37),material,false,false);
-    group.add(outer,inner);inner.renderOrder=33;outer.renderOrder=30;
-    const dots=list(7,i=>{
-      const dot=Shapes.mesh(new T.CircleGeometry(1,11),material,false,false);
-      group.add(dot);dot.renderOrder=31;return dot;
-    });
     // The small stationary circle marks the tool, independently of the
     // animated cue that demonstrates the motion of the player's thumb.
     const tip=Shapes.group(scene);
@@ -109303,36 +109690,7 @@ const FarmView=(()=>{
       tip.quaternion.copy(rig.camera.quaternion);
       tip.scale.setScalar(-z*Math.tan(rig.camera.fov*Math.PI/360)*22/rig.height);
     }
-    let moving=true;
-    function set(meta,hint,time,rig,still){
-      if(!hint?.pixels?.length||!meta){group.visible=false;moving=false;return;}
-      const {pixels:path,at}=hint;
-      const t=still?.06:((time-at)%2650)/2650;
-      if(t<0||t>.71){group.visible=false;moving=false;return;}
-      group.visible=moving=true;
-      const k=clamp((t-.116)*2.12);
-      const u=k*k*(3-2*k);
-      const size=(q,delta)=>{
-        const p=clamp(q)*(path.length-1),i=Math.min(path.length-2,p|0);
-        const pos=between(path[i],path[i+1],p-i);
-        // Project the same pixel path used by the hint API. Pulling a root goes
-        // up the display, regardless of the perspective at either end of a bed.
-        const loc=new T.Vector3(pos[0]*2/rig.width-1,1-pos[1]*2/rig.height,0).unproject(rig.camera);
-        const z=rig.camera.worldToLocal(loc.clone()).z;
-        const r=-z*Math.tan(rig.camera.fov*Math.PI/360)*2*delta/rig.height;
-        return [loc,r];
-      };
-      const [loc,r]=size(u,(still?12:12.4+1.6*Math.cos(t*22)));
-      for(const m of [inner,outer]){m.position.copy(loc);m.quaternion.copy(rig.camera.quaternion);m.scale.setScalar(r);}
-      for(let j=0;j<dots.length;j++){
-        const d=dots[j],p=u-(j+1)*.067;
-        d.visible=p>0;
-        if(!d.visible)continue;
-        const [l,s]=size(p,4-j*.4);
-        d.position.copy(l);d.quaternion.copy(rig.camera.quaternion);d.scale.setScalar(s);
-      }
-    }
-    return {set,aim,get moving(){return moving;}};
+    return {aim,hide(){tip.visible=false;}};
   }
   async function create(canvas){
     const loading=Paint.load(),rig=cameraRig(canvas);
@@ -109361,6 +109719,7 @@ const FarmView=(()=>{
       else requestAnimationFrame(()=>setTimeout(step,0));
     }
     const effects=TouchFX.create(),guide=pointerGuide(rig.scene),ambience=Riverside.atmosphere(rig);
+    let marks=null,teaching=false;
     const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const yard=[0,12.5,12.2,.816,56.2,0,0,12.36,25,0];
     function pose(site){
@@ -109484,7 +109843,7 @@ const FarmView=(()=>{
     function go(next,time,instant=false,job=null){
       if(next!=='farm'&&!areas[next])return false;
       if(flight)log('fx.end','camera','interrupt');
-      effects.close();guide.set(null,null);
+      effects.close();guide.hide();marks?.update(null);teaching=false;
       stopPan();free=false;site=next;lastShadow=-Infinity;from=current.slice();to=pose(site);began=time;tool=null;
       framing=job&&!reduced&&!areas[site].shot?frameProject(job):null;
       if(framing){
@@ -109502,13 +109861,15 @@ const FarmView=(()=>{
     function select(f,t,time){
       if(areas[site]&&!flight)effects.choose(site,areas[site],t,f,time,reduced);
     }
-    function refresh(f,t,g,time,hint,cursor,sprout,preview=null,farm=f){
+    function refresh(f,t,g,time,hint,cursor,sprout,preview=null,farm=f,markRow=false){
       if(glide)coast(time);
       const assembly=construction.current(farm,site),jobs=construction.jobs(farm);
-      const moving=flight||g!=null||effects.busy||construction.active||!!assembly;
+      const wasTeaching=teaching;
+      teaching=!!hint&&!reduced&&!flight&&!assembly;
+      const moving=flight||g!=null||teaching||effects.busy||construction.active||!!assembly;
       if(construction.active&&!jobs)lastShadow=-Infinity;
       const cadence=rig.low?(moving?75:620):moving?32:255;
-      let shadows=lastShadow<time-cadence||tool!==t||lastPreview!==preview;
+      let shadows=wasTeaching!==teaching||lastShadow<time-cadence||tool!==t||lastPreview!==preview;
       rig.portable=!!areas[site]?.pier;ambience(f,site,time,reduced);
       // The yard has no work area. Cache its empty tool too, so idle frames
       // and camera flights can reuse shadows between scheduled updates.
@@ -109551,9 +109912,15 @@ const FarmView=(()=>{
       if(area&&!flight&&!assembly){
         if(!g)select(f,t,time);
         if(typeof site==='number'&&farm.town)effects.haul(FarmClarity.basket(farm,site).n,time);
-        effects.tick(time,g,cursor);
+        // Preview the prop on the live camera plane. Only a pointer can
+        // change the aim, touch state, stroke sampler or effects budget.
+        const m=teaching&&!g&&(cursor||t==='sow')&&hint.motion?.tip?hint.motion:null;
+        const demo=m&&(m.local||local(site,...m.tip,cursor?.height));
+        effects.tick(time,g,cursor,demo?{p:demo,motion:m}:null);
       }
-      guide.set(area,flight||assembly?null:hint,time,rig,reduced);
+      const showRow=markRow&&!flight&&!assembly&&t==='furrow'&&typeof site==='number';
+      if(showRow&&!marks)marks=furrowMarks(rig);
+      marks?.update(showRow?f.beds[site]:null,area);
       guide.aim(area,flight||assembly?null:cursor||sprout,rig,!!g||!!hint);
       if(jobs||construction.cached){
         try{construction.render(farm,footings,rig.camera,site);rig.render(shadows,site==='farm');}finally{construction.restore();}
@@ -109597,7 +109964,7 @@ const FarmView=(()=>{
       return nearest;
     }
     apply(yard);
-    return {rig,world,areas,effects,go,construction,select,refresh,
+    return {rig,world,areas,effects,go,construction,select,refresh,reduced,get marks(){return marks?.count||0;},
       get travel(){return flight?duration:0;},get footings(){return footings;},set footings(value){footings=value;},
       pick,local,project,remember,readMap:()=>free?current.slice():null,restore,roam,slide,settle,stopPan,
       get row(){return current.slice();},get roaming(){return free;},get revision(){return revision;},
@@ -109606,7 +109973,7 @@ const FarmView=(()=>{
       basketAt(){
         const p=effects.basket,a=areas[site];
         return p&&a&&!flight?rig.project(a.anchor,[p[0],p[2]],p[1]).slice(0,2):null;
-      },get busy(){return !!glide||construction.active||flight||effects.busy||guide.moving||!!areas[site]?.animating;},get flight(){return flight;},
+      },get busy(){return !!glide||construction.active||flight||effects.busy||teaching||!!areas[site]?.animating;},get flight(){return flight;},
       resize(){if(canvas.clientWidth&&canvas.clientHeight){rig.resize();apply(current);}}};
   }
   return {cameraRig,create};
@@ -111871,34 +112238,91 @@ const FarmMoments=(()=>{
     const node=(name,root=frame)=>{
       const el=document.createElement('div');el.className=name;root.append(el);return el;
     };
-    const layer=node('moment-layer'),hand=node('demo-hand',layer),badge=node('result-ribbon',layer),rank=node('level-reveal',layer);
+    const layer=node('moment-layer'),badge=node('result-ribbon',layer),rank=node('level-reveal',layer);
     for(const n of [rank,badge]){n.setAttribute('role','status');n.setAttribute('aria-live','polite');n.hidden=true;}
-    const focus=node('lesson-light'),ripple=node('lesson-ripple',layer);
-    frame.insertBefore(focus,frame.querySelector('#hud'));
-    layer.insertBefore(ripple,hand);
-    // Keep the entire stroke visible between hand passes. The line uses
-    // the same screen samples as the playable path, including brush gain.
-    const trace=node('lesson-trace',layer);
-    layer.insertBefore(trace,hand);
-    trace.setAttribute('aria-hidden','true');
-    trace.hidden=true;
-    let traced=null;
-    function showTrace(hint){
-      if(hint===traced)return;
-      traced=hint;
-      trace.hidden=!hint;
-      if(!hint)return;
-      const pts=hint.pixels,coords=([x,y])=>Math.round(x)+' '+Math.round(y);
-      const [x,y]=pts[0],arc=hint.trace==='grind';
-      const step=arc?Math.floor(pts.length*.33):pts.length-1;
-      const [ax,ay]=pts[step],[bx,by]=pts[step-1];
-      const angle=Math.atan2(ay-by,ax-bx)*180/Math.PI;
-      trace.innerHTML='<svg width="100%" height="100%" fill="none" stroke-linecap="round" stroke-linejoin="round">'+
-        '<path d="M'+pts.map(coords).join(' L')+'" stroke="#fff9cf" stroke-dasharray="5 9" stroke-width="4"/>'+
-        '<circle cx="'+x+'" cy="'+y+'" r="14" stroke="#ffda6f" stroke-width="3"/>'+
-        '<path transform="translate('+ax+' '+ay+') rotate('+angle+')" d="M-10 -9L1 0L-10 9" stroke="#ffdb72" stroke-width="5"/></svg>';
+    // One transparent, pointer-free canvas serves both the world and HUD.
+    // Allocate its backing store only when a cue is actually visible.
+    const trace=document.createElement('canvas');
+    trace.className='lesson-trace';trace.hidden=true;trace.setAttribute('aria-hidden','true');
+    // Advice lives above the normal HUD. Keep the tap visible there too.
+    frame.append(trace);
+    let ctx=null,traced=null;
+    function drawCue(h,m){
+      const {width:w,height:hgt}=view.rig;
+      if(!ctx)ctx=trace.getContext('2d');
+      const c=ctx,dpr=Math.min(view.rig.low?1.25:1.75,devicePixelRatio||1);
+      const width=Math.round(w*dpr),height=Math.round(hgt*dpr);
+      if(trace.width!==width||trace.height!==height){
+        trace.width=width;trace.height=height;
+        c.setTransform(width/w,0,0,height/hgt,0,0);
+      }
+      c.clearRect(0,0,w,hgt);c.save();
+      const {t,still,alpha,pressure}=m,[x,y]=m.pixel,pts=h.pixels,[sx,sy]=pts[0];
+      const size=clamp(w/376,.86,1.08),radius=(h.tap?10.5:15)*size*(1.17-.23*pressure);
+      const circle=(px,py,r,color,line=0)=>{
+        c.beginPath();c.arc(px,py,r,0,TAU);
+        if(line){c.lineWidth=line;c.strokeStyle=color;c.stroke();}
+        else{c.fillStyle=color;c.fill();}
+      };
+      c.lineCap=c.lineJoin='round';c.globalAlpha=alpha;
+      if(h.focus){
+        const light=c.createRadialGradient(sx,sy,45,sx,sy,117);
+        light.addColorStop(0,'#082b2300');light.addColorStop(1,'#082b234d');
+        c.fillStyle=light;c.fillRect(0,0,w,hgt);
+      }
+      // A quiet start mark belongs to the touch, distinct from the warm
+      // dashes beneath the blade. A static path replaces all motion if asked.
+      if(!h.tap){
+        const full=still||h.trace;
+        if(full){
+          c.save();c.beginPath();c.moveTo(sx,sy);
+          for(let j=1;j<pts.length;j++)c.lineTo(...pts[j]);
+          c.lineWidth=5;c.strokeStyle='#123f35b5';c.stroke();
+          c.lineWidth=2.8;c.strokeStyle='#b9ffdf';c.stroke();
+          const i=h.trace==='grind'?Math.floor(pts.length*.32):pts.length-1;
+          const [a,b]=pts[i],[u,v]=pts[i-1];
+          c.translate(a,b);c.rotate(Math.atan2(b-v,a-u));
+          c.beginPath();c.moveTo(-10,-8);c.lineTo(1,0);c.lineTo(-10,8);
+          c.lineWidth=7;c.strokeStyle='#113c34c9';c.stroke();
+          c.lineWidth=3.8;c.strokeStyle='#edfff1';c.stroke();c.restore();
+        }
+        if(!still){
+          circle(sx,sy,5*size,'#103e35a6',3.3);
+          circle(sx,sy,5*size,'#c4ffe8',2);
+          const trail=10;
+          let prev=m.pixel;
+          for(let j=1;j<=trail;j++){
+            const p=FarmCoach.motion(h,h.at+Math.max(0,t-j*31)).pixel;
+            const weight=1-j/(trail+1);
+            c.globalAlpha=alpha*weight*.84;
+            c.beginPath();c.moveTo(...prev);c.lineTo(...p);
+            c.lineWidth=(1+6*weight)*size;c.strokeStyle='#9dfcda';c.stroke();
+            c.lineWidth=(.45+2.2*weight)*size;c.strokeStyle='#f6fff4';c.stroke();
+            prev=p;
+          }
+        }
+      }
+      // The press spreads two soft rings. A small highlight, dark rim and
+      // ivory centre stay readable over leaves, dry soil and pale buttons.
+      if(!still)for(let j=0;j<(h.tap?2:1);j++){
+        const f=clamp((t-136-j*474)/620);
+        if(f>0&&f<1){
+          c.globalAlpha=alpha*(1-f)**2;
+          circle(sx,sy,radius+24*size*(1-(1-f)**2),'#b2ffdf',2.8);
+        }
+      }
+      c.globalAlpha=alpha;
+      const glow=c.createRadialGradient(x,y,0,x,y,radius*2.15);
+      glow.addColorStop(0,'#37ffc984');glow.addColorStop(1,'#39fbc900');
+      circle(x,y,radius*2.15,glow);
+      circle(x,y+1,radius+1.6,'#092f2bd6',3.5);
+      const glass=c.createLinearGradient(x,y-radius,x,y+radius);
+      glass.addColorStop(0,'#cdffe6ed');glass.addColorStop(.42,'#69e7c2ce');glass.addColorStop(1,'#189678e0');
+      circle(x,y,radius,glass);circle(x,y,radius,'#f8ffec',2.4);
+      circle(x,y,radius*.53,'#177e6899');circle(x,y,radius*.40,'#fffef1');
+      c.beginPath();c.arc(x,y,radius*.78,3.54,4.58);c.lineWidth=1.65;c.strokeStyle='#ffffffcf';c.stroke();
+      c.restore();
     }
-    focus.hidden=ripple.hidden=hand.hidden=true;hand.innerHTML=paint('hand',68);
     let workUntil=0,rankUntil=0,prev=null,source=null,rankTimer=null,flightTimer=null,arrival=null;
     const center=el=>{
       const r=el.getBoundingClientRect(),box=frame.getBoundingClientRect();
@@ -112066,37 +112490,15 @@ const FarmMoments=(()=>{
       if(g.confirmed)workUntil=Math.max(workUntil,now+820);
     }
     function cue(hint,t){
-      if(!hint||frame.classList.contains('work-won')||ui.open||!rank.hidden){
-        showTrace(null);
-        if(!focus.hidden)focus.hidden=true;
-        if(!ripple.hidden)ripple.hidden=true;
-        if(!hand.hidden)hand.hidden=true;
+      if(!hint||frame.classList.contains('work-won')||ui.open||!rank.hidden||hint.motion?.alpha<=0){
+        if(!trace.hidden){trace.hidden=true;traced=null;log('fx.end','gesture');}
         return;
       }
-      const [px,py]=hint.pixels[0];
-      showTrace(hint.trace?hint:null);
-      focus.hidden=!hint.focus;
-      if(hint.focus)focus.style.transform='translate3d('+(px-88)+'px,'+(py-88)+'px,0)';
-      const duration=hint.tap?2080:2650,dt=reduced?.04:((t-hint.at)%duration)/duration;
-      ripple.hidden=!hint.tap||dt>.49||dt<.062||reduced;
-      if(!ripple.hidden){
-        ripple.style.opacity=clamp(1.14-dt*2.35);
-        ripple.style.transform='translate3d('+(px-17)+'px,'+(py-17)+'px,0) scale('+(.36+dt*2.44)+')';
-      }
-      if(dt<0||dt>.71){hand.hidden=true;return;}
-      const way=hint.pixels,k=clamp((dt-.116)*2.12),u=k*k*(3-2*k)*(way.length-1);
-      const a=Math.min(way.length-2,Math.floor(u));
-      if(a<0)return;
-      const [x,y]=between(way[a],way[a+1],u-a);
-      const pressure=clamp((dt-.05)/.063)*clamp(((hint.tap?.255:.62)-dt)/.085);
-      const side=way[0][0]>view.rig.width-77?-1:1,up=way[0][1]>view.rig.height-85;
-      const scale=reduced?1:1.04-.127*pressure;
-      hand.hidden=false;hand.style.opacity=reduced?.97:Math.min(1,dt*22,(.71-dt)*10);
-      // The centre of the index pad stays on the actual input ray. Fold the
-      // wrist inwards when a button or a crop is near the edge of the glass.
-      const raise=hint.tap&&!reduced?(1-pressure)*9:0;
-      hand.style.transform='translate3d('+(x-22+side*raise*.44)+'px,'+(y-7+raise*(up?-1:1))+'px,0) scaleX('+side+') rotate('+
-        (up?-125: -20-6*pressure+4*k)+'deg) scale('+scale+')';
+      if(traced!==hint){
+        trace.dataset.kind=hint.tap?'tap':hint.tool;
+        trace.hidden=false;traced=hint;log('fx.start','gesture',trace.dataset.kind);
+      }else if(reduced)return;
+      drawCue(hint,hint.motion||FarmCoach.motion(hint,t,reduced));
     }
     function tick(time,hold){
       if(!badge.hidden){
@@ -112902,7 +113304,7 @@ const FarmClarity=(()=>{
     }
     if(tool==='harvest'){
       const how=CROPS[b.crop].how;
-      // Anna's first bed keeps the plain gesture cue under the pointing hand.
+      // Anna's first bed keeps the short instruction during the demo.
       const fresh=!sum(b.picked)&&(f.stats.harvest||f.stats.orders);
       if(!fresh)return {text:how};
       const ripe=name+' '+are(name)+' ripe';
@@ -115849,6 +116251,10 @@ const FarmText=(()=>{
     "Theo the glazier ·":"Стекольщик Тео ·",
     "Preview":"Примерить",
     "Steer right · draw the second row":"Правее · проведи второй ряд",
+    "Guide the hoe along the dashes":"Веди мотыгу по пунктиру",
+    "Swipe along the dashes":"Веди пальцем по пунктиру",
+    "Wash tub · Tap the bulb":"Мойка · Нажми на лампочку",
+    "Mill · Tap the bulb":"Мельница · Нажми на лампочку",
     "Steer left · draw the second row":"Левее · проведи второй ряд",
     "Change seeds,":"Сменить семена,",
     "Assign":"Поручить",
@@ -116571,6 +116977,7 @@ const FarmText=(()=>{
     "DEV · Farm tools":"DEV · Настройки фермы",
     "Farm tools (D)":"Настройки фермы (D)",
     "Temporary farm":"Пробная ферма",
+    "Try the first bed":"Пройти первую грядку",
     "Replay":"Повторить",
     "My DEV farm":"Моя DEV-ферма",
     "+1 farm level":"+1 уровень",
@@ -118509,7 +118916,7 @@ const FarmUI=(()=>{
     const count=f.stock[id];
     return pic(id,29)+'<b>'+count+'</b>'+(target?(count>=target?icon('check',19):' / '+target):'');
   }
-  function workDock(f,i,t,hints,changing,firstWash=false){
+  function workDock(f,i,t,hints,changing,firstWash=false,rowCue=''){
     const bed=f.beds[i],all=tasks(f,i);
     // The last sample may replace the bed before the finger lifts.
     if(!all.includes(t))t=all[0];
@@ -118546,6 +118953,7 @@ const FarmUI=(()=>{
       if(work.resting&&work.until)hint='<span class="grow-what">'+hint+'</span><span class="ripe-in">ripe in about <span class="bed-clock" data-ripe="'+i+'" data-until="'+work.until+'">'+
         FarmClarity.clock(work.until-f.now)+'</span></span>';
     }
+    if(t==='furrow'&&rowCue)hint=rowCue;
     if(bed){
       if(changing||t==='sow'&&!bed.crop)return packets(f,i);
       if(t==='sow'||!f.town&&['till','furrow'].includes(t)){
@@ -119243,7 +119651,7 @@ const FarmUI=(()=>{
     return '<div class="sheethead">'+back+'<h2 id="modalTitle"'+(heading?' hidden':'')+'>'+caption+'</h2>'+heading+btn('close',icon('close'),'dismiss','aria-label="Close"')+'</div><div id="scroll">'+body+'</div>'+
       (foot?'<div class="sheetFoot"'+(price>f.coins&&!f.unlockAll?' data-short-price="'+price+'"':'')+'>'+foot+'</div>':'');
   }
-  function create(view,prefs){
+  function create(view,prefs,aim){
     for(const [id,g] of Object.entries({...MEADOW_GOODS,...freightGoods,...WOOD_GOODS,...BEND_GOODS,...SPRING_GOODS,...API_GOODS}))names[id]??=g.name;
     ledger=PantryUI({pic,icon,face,btn,coins,line,action,names,cropTarget,progressDock,favorites:prefs.favorites});
     Object.assign(names,Homestead.sheets,EveningUI.names);
@@ -119352,7 +119760,13 @@ const FarmUI=(()=>{
         }
       }
       const pan=site==='valley'&&view.roaming&&!view.flight&&!!f.town;
-      const key=[site,building?.kind,tool,f.town?.rev,pan?(CountryMap.wide(view)?'wide':'near'):view.revision,view.backMap,
+      let rowCue='';
+      if(tool==='furrow'&&b&&CFG.FURROW_MARKS&&prefs.hints&&!f.town?.intro.quietAdvice){
+        const row=ROWS[b.rows.indexOf(0)],blade=aim?.current;
+        if(row&&aim?.direct)rowCue='Swipe along the dashes';
+        else if(row&&blade?.tool==='furrow'&&Math.abs(blade.p[0]-row[0])<.17)rowCue='Guide the hoe along the dashes';
+      }
+      const key=[site,building?.kind,tool,rowCue,f.town?.rev,pan?(CountryMap.wide(view)?'wide':'near'):view.revision,view.backMap,
         b?.phase==='grow'&&mature(f,b)+sum(b.picked)<ROOTS.length,
         tool==='till'&&b?.last?+!!sum(b.soil):0,tool==='furrow'&&b?sum(b.rows):0,f.pinned,f.coins,...Object.values(f.stock),f.wash?.qty,f.worker?.i,prefs.hints,prefs.mute,prefs.lang,prefs.labels,f.unlockAll,
         ...Object.keys(f.upgrades),...f.next,b?.crop,b&&sum(b.seeds),...f.beds.map((x,i)=>tasks(f,i).join(',')),
@@ -119391,7 +119805,7 @@ const FarmUI=(()=>{
         const busy=Homestead.pause(f,site),map=CountryMap.accepts(site);
         const pending=!!building||view.areas[site]?.viewOnly;
         const bed=typeof site==='number'&&!pending&&!busy&&!town.planning&&!view.flight;
-        const body=pending||view.flight||map||busy?'':workDock(f,site,tool,prefs.hints,changing,view.firstWash);
+        const body=pending||view.flight||map||busy?'':workDock(f,site,tool,prefs.hints,changing,view.firstWash,rowCue);
         const dock=pending||view.flight?'':map?town.dock(f,site,prefs,tool):bed?body:town.station(f,site,tool,body);
         const row=bed?town.toolsRow(f,site):'';
         const keep=row&&hud.dataset.site===String(site)&&row===previousRow&&hud.querySelector('.station-tools');
@@ -119435,7 +119849,7 @@ const FarmUI=(()=>{
           if(pan){CountryMap.banner(view,hud);town.movePins(f,site,hud);}
         }
       }else{
-        hud.innerHTML=heading(f,site,prefs,tool,view.areas[site]?.pier)+(view.flight?'':site==='farm'?markerMarkup(f)+farmDock(f):workDock(f,site,tool,prefs.hints,changing));
+        hud.innerHTML=heading(f,site,prefs,tool,view.areas[site]?.pier)+(view.flight?'':site==='farm'?markerMarkup(f)+farmDock(f):workDock(f,site,tool,prefs.hints,changing,false,rowCue));
         showShelves(previousRails);
       }
       if(b&&(changing||tool==='sow'&&!b.crop)){
@@ -119796,13 +120210,17 @@ async function startFarm(){
   FarmHost.settings(prefs,storedPrefs);
   void FarmHost.writeSettings(prefs);
   FieldArt.install(frame);
-  const view=await FarmView.create(canvas),ui=FarmUI.create(view,prefs),aim=FarmAim.create(view);
+  const view=await FarmView.create(canvas),aim=FarmAim.create(view),ui=FarmUI.create(view,prefs,aim);
   view.footings=FarmFootings.create(view);
   const projects=view.construction;
   view.rig.quality(prefs.quality);
   FarmHost.progress(.91);
   let practice=FarmHost.debug&&!!storedPrefs?.practice,main=null,trial=null;
-  const returning=new WeakMap();
+  const returning=new WeakMap(),training=new WeakMap();
+  function coachFor(data){
+    if(!training.has(data))training.set(data,FarmCoach.create());
+    return training.get(data);
+  }
   function recover(raw){
     try{
       const data=reloadFarm(raw?.farm);
@@ -119811,6 +120229,7 @@ async function startFarm(){
       const elapsed=clamp(Date.now()-raw.at,0,ESTATE.away);
       if(Number.isFinite(elapsed))advance(data,data.now+elapsed);
       projects.recover(data,raw.construction);
+      training.set(data,FarmCoach.create(raw));
       if(elapsed>=60000&&data.begun)returning.set(data,{site:raw.lastPlace??'farm'});
       return data;
     }catch{return null;}
@@ -119820,7 +120239,7 @@ async function startFarm(){
   trial=FarmHost.debug?recover(read(tryKey)):null;
   if(!trial)practice=false;
   let f=practice?trial:main;
-  let site='farm',tool='',held=null,nextSave=0,lastSave=0,lastDraw=-Infinity,hint=null,hintKey='',lastHintCheck=-1e4,
+  let site='farm',tool='',held=null,nextSave=0,lastSave=0,lastDraw=-Infinity,coach=coachFor(f),
     dirty=true,hiddenAt=0,lastWidth=0,lastHeight=0,previousWorker=null,staleUI=true,flashAt=0;
   let tail=null,pulseAt=-1e4,lastDelivery=f.town?.deliveries||0,tipErrors=0;
   const pages=FarmNotebook.create(ui,view),sources=pages.stack;
@@ -119835,7 +120254,7 @@ async function startFarm(){
   function showNews(manualId){
     if(!f.town||(!manualId&&f.news)||ui.open||held||view.flight||FarmHost.busy||FarmHost.paused||document.hidden)return false;
     if(!news.open(f,manualId||nextNews(f),news.preview||!!manualId,!!manualId))return false;
-    clearTail();moments.cue(null,performance.now());ui.clearNotice();
+    clearTail();aim.cancelRetry();moments.cue(null,performance.now());ui.clearNotice();
     resetHint();SFX.stop();SFX.ui();save();return true;
   }
   async function receiveNews(){
@@ -119866,7 +120285,7 @@ async function startFarm(){
     if(t-pulseAt<64)return;
     pulseAt=t;haptic(5);SFX.impact('wood',x);
   }
-  let wall=performance.now(),now=f.now,scale=1,advanceBy=0,lastUse=wall;
+  let wall=performance.now(),now=f.now,scale=1,advanceBy=0;
   function calibrate(){wall=performance.now();now=f.now;advanceBy=0;}
   function freeGap(i,p){
     if(site!==i||view.flight||ui.open||document.hidden)return true;
@@ -119903,7 +120322,8 @@ async function startFarm(){
   function save(){
     if(dev&&rootKey!==dev.saveKey(CFG.SAVE)){nextSave=0;return;}
     const at=Date.now();
-    const ok=write(practice?tryKey:rootKey,{at,farm:farmSave(f),construction:projects.save(f),lastPlace:site});
+    const ok=write(practice?tryKey:rootKey,{at,farm:farmSave(f),construction:projects.save(f),lastPlace:site,
+      trainingMs:coach.spent,farmSteps:coach.steps});
     const savedPrefs={...prefs,practice};
     if(FarmHost.portable)delete savedPrefs.lang;
     write(rootKey+'.prefs',savedPrefs,true);
@@ -119912,11 +120332,14 @@ async function startFarm(){
     if(practice)trial=f;else main=f;
   }
   function schedule(){if(!nextSave)nextSave=performance.now()+340;}
+  function checkpoint(tag,task,mode='tap'){
+    if(!practice&&!f.unlockAll&&f.town&&coach.note(tag,task,mode,FarmHost.farmStep))schedule();
+  }
   function startClock(){
     if(!f.begun){calibrate();f.begun=true;}
     clock();
   }
-  let replay=false,arrival=null,binTick=-1;
+  let readyForPlay=false,replay=false,arrival=null,binTick=-1;
   function showReturn(last){
     if(last&&prefs.hints&&FarmSteps.resume(f,last.site)){
       view.resume=last;staleUI=true;
@@ -119926,7 +120349,9 @@ async function startFarm(){
   function clearReturn(){
     if(view.resume){view.resume=null;staleUI=true;}
   }
-  function resetHint(){replay=false;lastUse=performance.now();hint=null;hintKey='';dirty=true;}
+  function resetHint(){
+    replay=false;pointed=null;coach.reset();illuminate(null);dirty=true;
+  }
   function notice(s){ui.notice(s);dirty=true;}
   function haptic(ms){
     try{if(prefs.vibration&&navigator.userActivation?.hasBeenActive)navigator.vibrate?.(ms);}catch{}
@@ -119945,7 +120370,7 @@ async function startFarm(){
     const finishedCut=force&&site==='bakery'&&available[0]==='load';
     const next=!finishedCut&&available.includes(tool)?tool:available[0]||'';
     if(next!==tool){
-      tool=next;resetHint();
+      tool=next;tipErrors=0;resetHint();
       if(tool)log('event','tool',tool);
     }
   }
@@ -119958,6 +120383,7 @@ async function startFarm(){
   }
   function modal(id='',focus=null,restore=null){
     if(held)release();
+    aim.cancelRetry();
     // Both historical deep links now lead to the same in-place picker.
     if(id==='seeds'||id==='extraSeeds'){
       const b=f.beds[site];
@@ -120072,7 +120498,7 @@ async function startFarm(){
     enabled=!!enabled;
     if(enabled===practice)return enabled;
     if(held)release();
-    save();pages.forget();practice=enabled;
+    save();pages.forget();aim.clear(true);practice=enabled;
     if(practice){
       if(!trial)trial=makePractice(main);
       f=trial;
@@ -120081,7 +120507,7 @@ async function startFarm(){
       f=recover(read(rootKey))||main;
     }
     previousWorker=f.worker?.i??null;lastDelivery=f.town?.deliveries||0;
-    calibrate();visit('farm',true);save();
+    coach=coachFor(f);calibrate();visit('farm',true);save();
     const level=reputation(f).level;
     FarmHost.reset(level,levelTag(level));FarmHost.wallet(f.coins);
     notice(enabled?'Test farm unlocked':'Your farm');log('event','unlock',enabled);return enabled;
@@ -120092,10 +120518,10 @@ async function startFarm(){
       rootKey=dev.newRun(CFG.SAVE);tryKey=rootKey+'.preview';
       practice=false;prefs.hints=true;prefs.labels=false;
     }
-    pages.forget();
+    pages.forget();aim.clear(true);
     f=practice?makePractice():makeHomestead();
     if(!practice){trial=null;prefs.favorites.length=0;write(tryKey,null);}
-    previousWorker=null;lastDelivery=0;scale=1;calibrate();visit('farm',true);save();
+    coach=coachFor(f);previousWorker=null;lastDelivery=0;scale=1;calibrate();visit('farm',true);save();
     FarmHost.reset(1,levelTag(1));FarmHost.wallet(f.coins);
     if(dev)loop(performance.now(),true);
     log('event','reset',practice?'practice':'farm');
@@ -120119,6 +120545,7 @@ async function startFarm(){
     const origins=f.town&&a.type==='order'?moments.origins(f,a):null;
     const r=act(f,a);
     if(!r)return null;
+    if(a.type==='seed'&&a.i===0&&!f.stats.orders&&f.beds[0].cycle===1)checkpoint('packet','sow');
     FarmHost.wallet(f.coins-(r.reward||0),a.type);
     if(r.reward)FarmHost.wallet(f.coins,'rewarded_order_double');
     if(!practice){
@@ -120622,19 +121049,19 @@ async function startFarm(){
       case 'skipReturn':clearReturn();break;
       case 'showGesture':
         // Replay the next reachable motion without moving the camera or resetting lessons.
-        replay=true;lastUse=performance.now()-CFG.HINT_MS;break;
+        replay=true;break;
       case 'dropBill':
         if(t.errand)t.intro['dismissed.'+t.errand]=true;
         t.errand=null;t.rev++;view.boardTrip=null;schedule();break;
       case 'guideTool':
-        if(tasks(f,site).includes(key)){tool=key;replay=true;lastUse=performance.now()-CFG.HINT_MS;}
+        if(tasks(f,site).includes(key)){tool=key;replay=true;}
         break;
       case 'pointAt':{
         const action=arg===undefined?key:key+':'+arg;
         const el=frame.querySelector('#hud button[data-act="'+action+'"]:enabled');
         if(el){
           if(key==='seed')el.scrollIntoView({block:'nearest',inline:'nearest'});
-          illuminate(el);lastUse=performance.now()-CFG.HINT_MS;
+          pointed=action;
         }
         else if(key==='woodMake')modal('sources',{id:'log',n:portions(f,'plank')});
         else if(key==='seed'&&f.beds[site]&&own(CROPS,arg)){
@@ -120712,7 +121139,7 @@ async function startFarm(){
     const [id,key,arg,dest]=input.split(':');
     if(id!=='resumeWork'&&id!=='dismissBuild')clearReturn();
     if(ui.tipOpen&&id!=='adviceTip'){ui.setTip(false);staleUI=true;}
-    clearTail();dirty=true;
+    clearTail();aim.cancelRetry();dirty=true;
     resetHint();
     if(id!=='mute')SFX.ui(['yard','close'].includes(id));
     log('input','button',input);
@@ -120985,7 +121412,7 @@ async function startFarm(){
         break;
       case 'returnFlour':case 'keep':command({type:id},false);break;
       case 'unpin':command({type:'unpin'},false);break;
-      case 'tool':if(tasks(f,site).includes(key)){if(held)release();tool=key;log('event','tool',tool);}break;
+      case 'tool':if(tasks(f,site).includes(key)){if(held)release();tipErrors=0;tool=key;log('event','tool',tool);}break;
       case 'seed':command({type:'seed',i:site,crop:key},false);break;
       case 'feed':command(f.stock.wheat>=CFG.FEED?{type:'feed'}:{type:'pin',slot:'feed'},false);break;
       case 'recall':case 'unwash':command({type:id},false);break;
@@ -121189,7 +121616,21 @@ async function startFarm(){
   // stroke keeps the pointer, sound and prop, but can no longer earn anything.
   function record(g){
     if(g.changed&&f.town){
-      tipErrors=0;
+      tipErrors=0;coach.learn(g.lesson);
+      if(g.site===0&&!f.stats.orders||f.stats.orders===1&&['scrub','grind'].includes(g.tool)){
+        const mode=held?.touch?.direct?'direct':g.relative?'relative':'native';
+        if(g.tool==='harvest'&&g.cycle===0&&g.output)checkpoint('harvest_12',g.tool,mode);
+        if(g.tool==='till'&&g.cycle===1&&g.done)checkpoint('till_done',g.tool,mode);
+        if(g.tool==='furrow'&&g.cycle===1){
+          const a=f.beds[0].rows;
+          if(held?.touch?.direct)checkpoint('row_direct',g.tool,mode);
+          if(a.indexOf(0)>=CFG.GROOVE||a.lastIndexOf(0)<CFG.GROOVE)checkpoint('row_1',g.tool,mode);
+          if(g.done)checkpoint('row_2',g.tool,mode);
+        }
+        if(g.tool==='sow'&&g.cycle===1&&g.done)checkpoint('sow_done',g.tool,mode);
+        if(g.tool==='scrub'&&g.done)checkpoint('wash_done',g.tool,mode);
+        if(g.tool==='grind'&&g.produced)checkpoint('first_flour',g.tool,mode);
+      }
       if(typeof g.site==='number'&&Homestead.coaching(f)){
         // Choosing to work by hand pauses the coaching, not the short first job.
         f.town.intro.helperLater=true;f.town.rev++;
@@ -121286,6 +121727,8 @@ async function startFarm(){
   }
   // Acquire the visible crown in screen space, then measure tension from that anchor.
   // This keeps the same finger travel for the near and far ends of the bed.
+  // A missed acquisition becomes an attempt only on a real pointer-up.
+  let missed=null;
   function begin(x,y,id,time){
     if(held||ui.open||view.flight)return;
     if(ui.planning){ui.setDesk();resetHint();return;}
@@ -121307,7 +121750,7 @@ async function startFarm(){
     }
     const brush=aim.sync(f,site,tool),vessel=vesselGrab();
     if(vessel&&Math.min(dist(vessel.from,[x,y]),dist(vessel.grip,[x,y]))>Math.min(57,view.rig.width*.151)){
-      tipErrors++;lastUse=time-CFG.HINT_MS+340;return;
+      missed={id,task:lesson()};return;
     }
     let p=brush?brush.p.slice():vessel?vessel.point:mapPoint(x,y);
     if(!p)return;
@@ -121325,18 +121768,19 @@ async function startFarm(){
         const d=Math.hypot(x-mix(px,tx,q),y-mix(py,ty,q))+.15*Math.hypot(x-px,y-py);
         if(d<best){best=d;found=k;}
       });
-      if(found===-1){tipErrors++;lastUse=time-CFG.HINT_MS+380;return;}
+      if(found===-1){missed={id,task:lesson()};return;}
       p=points[found].slice();
     }
     const g=startStroke(f,site,tool,p);
     if(!g){
-      tipErrors++;
+      missed={id,task:lesson()};
       if(tool==='sow'&&f.beds[site].crop){
         notice('Pick affordable seeds');modal('seeds');
       }
       return;
     }
-    held={g,id,x,y,lastX:x,lastY:y,at:time,moved:false,pull:!!options,relative:!!brush,vessel};
+    const touch=brush?aim.beginTouch(f,x,y,time):null;
+    held={g,id,x,y,lastX:x,lastY:y,at:time,moved:false,pull:!!options,relative:!!brush,vessel,touch};
     g.relative=!!brush;g.lesson=lesson();
     frame.classList.add('working');
     // Two gestures can arrive between animation frames.
@@ -121347,7 +121791,7 @@ async function startFarm(){
     SFX.start(mat,tip);
     log('input','down',{site,tool,p});
     log('fx.start','contact',tool);
-    if(tool==='water'||tool==='rubSeeds'||tapTool(tool)||HAND_END[tool]==='press'){
+    if(tool==='water'&&!touch?.candidate||tool==='rubSeeds'||tapTool(tool)||HAND_END[tool]==='press'){
       if(moveStroke(f,g,p,emit,true))record(g);
       if(tool==='water'||tool==='rubSeeds')SFX.glide(tip,0,true);
     }
@@ -121401,7 +121845,8 @@ async function startFarm(){
     const h=held;
     if(!h)return;
     const distance=Math.hypot(x-h.x,y-h.y);
-    if(!h.moved&&distance<(h.relative?2:7))return;
+    if(!h.moved&&distance<(h.touch?.candidate?CFG.RETRY_SLOP:h.relative?2:7))return;
+    const decide=h.touch?.candidate&&!h.moved;
     h.moved=true;
     if(h.belt){
       h.lastX=x;h.lastY=y;stretchBelt(h.belt,x,y);return;
@@ -121412,9 +121857,13 @@ async function startFarm(){
     // Measure the split from the initial touch in screen space. A swipe at
     // the near end should require the same travel as one on the far bark.
     const split=g.tool==='splitLog',scale=split?Math.min(view.rig.width*.39,160):clamp(view.rig.width*.236,72,109);
-    const p=h.relative?aim.steer(x-h.lastX,y-h.lastY):h.pull||split?[g.p0[0]+dx/scale,g.p0[1]+dy/scale]:
+    const p=h.relative?aim.moveTouch(h.touch,g,x,y,x-h.lastX,y-h.lastY):h.pull||split?[g.p0[0]+dx/scale,g.p0[1]+dy/scale]:
       h.vessel?mapPoint(h.vessel.start[0]+dx,h.vessel.start[1]+dy):mapPoint(x,y);
     if(!p)return;
+    if(decide){
+      if(h.touch.direct)view.effects.down(g,time);
+      if(g.tool==='water'&&moveStroke(f,g,g.p,emit,true))record(g);
+    }
     const old=g.p.slice(),travel=Math.hypot(x-h.lastX,y-h.lastY);
     h.sweep={p,x,y};
     clock(time);
@@ -121450,6 +121899,8 @@ async function startFarm(){
     if(!held)return;
     const h=held,time=performance.now(),g=h.g;
     if(commit&&Number.isFinite(x)&&Number.isFinite(y))drag(x,y,time);
+    const miss=aim.endTouch(h.touch,g,h.moved,commit,time);
+    if(miss&&g.tool==='furrow'&&g.site===0&&!f.stats.orders&&g.cycle===1)checkpoint('row_miss',g.tool,'relative');
     held=null;frame.classList.remove('working');resetHint();view.effects.up(time,g);SFX.stop();
     if(h.belt){
       const {from,over,slot}=h.belt;
@@ -121532,12 +121983,25 @@ async function startFarm(){
     log('fx.end','contact',g.tool);
     if(g.coast){f.turn+=g.coast;g.saved=false;}
     if(g.changed&&!g.saved)save();
-    if(!g.changed){tipErrors++;lastUse=time-CFG.HINT_MS+370;}
+    if(commit&&!g.changed)tipErrors++;
     syncTool(true);
     aim.sync(f,site,tool);
     ui.draw(f,site,tool,prefs);
   }
 
+  // Measure only when a new gesture is being planned. Once the canvas
+  // has captured a pointer, passing over a button is harmless.
+  function buttonBounds(){
+    const r=canvas.getBoundingClientRect(),pad=22,blocks=[];
+    for(const button of frame.querySelectorAll('button,a,input,select,textarea')){
+      const b=button.getBoundingClientRect();
+      if(!b.width||!b.height||b.right<r.left||b.left>r.right||b.bottom<r.top||b.top>r.bottom)continue;
+      const css=getComputedStyle(button);
+      if(css.visibility==='hidden'||css.pointerEvents==='none')continue;
+      blocks.push([b.left-r.left-pad,b.top-r.top-pad,b.right-r.left+pad,b.bottom-r.top+pad]);
+    }
+    return blocks;
+  }
   function suggestion(){
     if(ui.changingSeeds||ui.planning||Homestead.pause(f,site))return null;
     if(site==='farm'||VISTAS.includes(site)||!tool||view.flight)return null;
@@ -121545,18 +122009,26 @@ async function startFarm(){
     if(tool==='till'&&aim.current){
       // Try the same paths the thumb can actually reach, including its trip
       // from the last position. Missing crumbs just outside the picture wait.
+      const soil=f.beds[site].soil,marks=new Uint8Array(soil.length),radius=toolRadius(f,tool);
+      const blocks=buttonBounds();
       let best=null,credit=0;
       for(const path of tillLines(f,f.beds[site])){
-        const motion=aim.suggestion(path);if(!motion)continue;
-        const copy=clone(f),change=follow(copy,site,tool,motion.path);
+        const motion=aim.suggestion(path,f,blocks);if(!motion)continue;
+        marks.set(soil);
+        let change=0;
+        const mark=k=>{if(!marks[k]){marks[k]=1;change++;}};
+        for(let i=1;i<motion.path.length;i++){
+          const a=motion.path[i-1],b=motion.path[i],n=Math.max(1,Math.ceil(dist(a,b)/CFG.STEP));
+          for(let j=0;j<=n;j++)sampleCells(between(a,b,j/n),radius,mark);
+        }
         if(change>credit){best=motion;credit=change;}
-        if(change>=12||copy.beds[site].phase!=='till')return motion;
+        if(change>=12||sum(soil)+change>=soil.length*CFG.TILLED)return motion;
       }
       return best;
     }
     const path=nextPath(f,site,tool);
     if(!path||path.length<2)return null;
-    if(aim.current)return aim.suggestion(path);
+    if(aim.current)return aim.suggestion(path,f,buttonBounds());
     const vessel=vesselGrab();
     if(vessel)return {site,tool,path,pixels:path.map(p=>{
       const q=view.project(site,p,plane());
@@ -121572,7 +122044,7 @@ async function startFarm(){
       if(tool==='pluckMint')world[2]=world[0].slice();
     }
     const result=world.map(clampPixel);
-    return {site,tool,path,pixels:result,tap:tapTool(tool)};
+    return {site,tool,path,pixels:result,contact:tool==='sow'?result:null,tap:tapTool(tool)};
   }
   function lesson(){
     const variant=f.beds[site]?.crop||f.bakery&&site==='bakery'&&f.bakery.id||apiBusy(f,site)?.id||
@@ -121580,21 +122052,37 @@ async function startFarm(){
     const field=typeof site==='number';
     return [field?'bed':site,tool,field&&!['harvest','sow'].includes(tool)?'':variant||''].join('.');
   }
-  let prompt=null,buttonHint=null;
-  // Demonstrate a tap with the same hand and fingertip as a drag. A button
-  // has no projected world point, so take its live centre after HUD layout.
-  function tapLesson(el,time){
-    if(!el||!el.isConnected||!el.getClientRects().length)return null;
-    if(buttonHint?.el===el)return buttonHint;
+  let prompt=null,pointed=null,routeLabel=null;
+  function tapLesson(el){
     const rect=el.getBoundingClientRect(),at=frame.getBoundingClientRect();
-    const p=[rect.left-at.left+rect.width*(el.classList.contains('harvest-deliver')?.87:.66),rect.top-at.top+rect.height*.6];
-    return buttonHint={el,pixels:[p,p],tap:true,at:time};
+    if(!rect.width||!rect.height)return null;
+    const seed=el.classList.contains('seed'),marker=el.classList.contains('marker');
+    const x=marker?rect.left+rect.width*.67:rect.right-Math.min(21,rect.width*.22);
+    const y=seed?rect.top+rect.height*.22:rect.bottom-Math.min(13,rect.height*.19);
+    if(!el.contains(document.elementFromPoint(x,y)))return null;
+    const p=[x-at.left,y-at.top];
+    return {el,pixels:[p,p],tap:true};
   }
   function illuminate(el){
     if(el===prompt)return;
     prompt?.classList.remove('lesson-action');prompt=el;
-    if(el){frame.dataset.lesson=tool;el.classList.add('lesson-action');}
-    else delete frame.dataset.lesson;
+    routeLabel?.remove();routeLabel=null;
+    delete frame.dataset.lesson;
+    if(!el)return;
+    if(el.dataset.waits==='buy'){
+      // Avoid asking for more tilling or watering while pointing to the
+      // next workshop. Leave the local action and replay button intact.
+      const goal=FarmSteps.start(f,site)?.build;
+      const guide=frame.querySelector('#hud.at-bed .top-guide .hint .guide');
+      if(guide&&(goal==='wash'||goal==='mill')){
+        routeLabel=document.createElement('span');
+        routeLabel.className='lamp-lead';
+        routeLabel.textContent=FarmText.t(goal==='wash'?'Wash tub · Tap the bulb':'Mill · Tap the bulb');
+        guide.before(routeLabel);
+      }
+      return;
+    }
+    frame.dataset.lesson=tool;el.classList.add('lesson-action');
   }
   // When the goal is met, point to the next step even if more grain or
   // vegetables are available. The tool still works if the player continues.
@@ -121606,118 +122094,111 @@ async function startFarm(){
     }
     return frame.querySelector('#hud .harvest-deliver, #hud .lesson-next, #hud .workdock [data-act="openRecipe:bread"]');
   }
-  // Selection screens have no physical stroke yet. Highlight just the
-  // next useful object, and then hand the lesson over to the live gesture.
-  function entryHelp(time){
-    if(projects.current(f,site)||view.areas[site]?.viewOnly){illuminate(null);return null;}
-    if(!held&&prefs.hints&&!view.flight&&!ui.open&&ui.planning&&firstShift(f)){
-      const job=frame.querySelector('#hud .teach-choice,#hud .teach-send');
-      illuminate(job);return job&&time-lastUse>470?tapLesson(job,time):null;
-    }
-    if(held||!prefs.hints||view.flight||ui.planning||Homestead.pause(f,site)||ui.open||mapControls.moving){
-      illuminate(null);buttonHint=null;return null;
-    }
+  // Choose one action, using the HUD's current route and the real control.
+  // Never demonstrate an ad, a payment or a choice between packets.
+  function cueFor(time){
+    const town=f.town,normal=town&&!f.unlockAll,early=normal&&coach.early;
+    const manual=replay||!!pointed,correct=tipErrors>=2;
+    const stop=()=>{coach.reset();return null;};
+    if(held||fingers.size||tail||ui.open||view.flight||view.resume||mapControls.moving||
+       FarmHost.busy||FarmHost.paused||document.hidden||news.visible||projects.current(f,site)||
+       frame.classList.contains('work-won')||frame.classList.contains('level-won')||
+       view.areas[site]?.viewOnly||Homestead.pause(f,site)||
+       !manual&&(!prefs.hints||town?.intro.quietAdvice))return stop();
     const root=frame.querySelector('#hud');
-    // Only the introductory packet gets an automatic hand. Subsequent
-    // choices belong to the player unless they request a specific packet.
-    const firstSeed=root.querySelector('.first-seeds .seed:enabled');
-    if(firstSeed){
-      illuminate(firstSeed);
-      return time-lastUse>680?tapLesson(firstSeed,time):null;
-    }
-    if(ui.changingSeeds||root.querySelector('.seedtray')){
-      if(!prompt?.isConnected||!prompt.matches('.seed'))illuminate(null);
-      buttonHint=null;return null;
-    }
-    if(typeof site==='number'&&Homestead.coaching(f)){
-      const offer=root.querySelector('.hand-job');
-      illuminate(offer);return offer&&time-lastUse>510?tapLesson(offer,time):null;
-    }
-    const step=root.querySelector('[data-guide]');
-    if(step&&['other','buy','sale','next','deliver'].includes(step.dataset.guide)){
-      illuminate(null);buttonHint=null;
-      const link=step.dataset.guide==='other'&&step.querySelector('.route-step[data-act^="site:"]');
-      return link&&time-lastUse>1800&&f.stats.orders<2?tapLesson(link,time):null;
-    }
-    // Playtest 17: the same step may wait behind the lamp on a bed or a bench.
-    // The hand then shows the lamp, not a local button that says otherwise.
-    const lamp=!step&&root.querySelector('.advice-tip[data-waits]');
-    if(lamp&&['other','buy','sale','next','deliver'].includes(lamp.dataset.waits)){
-      illuminate(null);buttonHint=null;
-      return lamp.dataset.waits==='other'&&time-lastUse>1800&&f.stats.orders<2?tapLesson(lamp,time):null;
-    }
-    if(CountryMap.accepts(site)){
-      illuminate(null);
-      if(f.unlockAll||!f.town||time-lastUse<400||site!=='farm')return null;
-      const initial=root.querySelector('.marker.nudge');
-      if(initial)return tapLesson(initial,time);
-      const hire=root.querySelector('.staff-meter.meeting');
-      if(hire&&time-lastUse>1860&&time-lastUse<6000)return tapLesson(hire,time);
-      // Avoid pointing at a purchase if the player is choosing how to spend.
-      if(f.stats.orders<2&&time-lastUse>2500&&!root.querySelector('.farm-time,.first-choice,.folded-step'))
-        return tapLesson(root.querySelector('.field-note.invitation,.route-step[data-act^="site:"]'),time);
-      return null;
-    }
+    const tap=(el,delay=null,quick=false)=>{
+      if(!el||el.disabled||!el.isConnected)return stop();
+      const id='tap.'+site+'.'+(el.dataset.act||el.className)+'.'+(el.dataset.waits||'');
+      const h=coach.offer(time,id,()=>tapLesson(el),quick?0:delay,quick,!!normal&&!manual);
+      if(h&&h.el!==el){
+        const next=tapLesson(el);
+        if(!next)return stop();
+        Object.assign(h,next);
+      }
+      return h;
+    };
+    if(pointed)return tap(root.querySelector('[data-act="'+pointed+'"]'),0,true);
+    if(ui.planning)return firstShift(f)?tap(root.querySelector('.teach-choice,.teach-send'),470):stop();
+    const seed=root.querySelector('.first-seeds .seed:enabled');
+    if(seed)return tap(seed,680);
+    if(ui.changingSeeds||root.querySelector('.seedtray'))return stop();
+    if(!manual&&typeof site==='number'&&Homestead.coaching(f))return tap(root.querySelector('.hand-job'),510);
     const handoff=workHandoff();
-    if(f.town?.intro.quietAdvice||f.town?.intro[lesson()]&&tipErrors<2&&!replay&&!handoff){
-      illuminate(null);buttonHint=null;return null;
+    if(handoff&&(!manual||!f.stats.orders))return tap(handoff,585);
+    const step=root.querySelector('[data-guide]');
+    if(!manual&&!correct&&step&&step.dataset.guide!=='local'){
+      const kind=step.dataset.guide;
+      if(f.stats.orders<2){
+        if(kind==='other')return tap(step.querySelector('.route-step[data-act^="site:"]'),1800);
+        if(kind==='buy'&&early)return tap(step.querySelector('.step-go[data-act="showLot:wash"],.step-go[data-act="showLot:mill"]'));
+      }
+      if(ui.tipOpen||f.stats.orders<2||!early||kind==='timer'||kind==='deliver')return stop();
     }
-    const firstWash=tool==='selectWash'&&f.town&&!f.town.intro['wash.scrub.'];
-    const ready=time-lastUse>(firstWash?120:handoff?535:f.town?.intro[lesson()]?CFG.HINT_MS:670);
-    if(!ready||hint?.pixels?.length){illuminate(null);buttonHint=null;return null;}
-    if(!prompt?.isConnected){
-      const el=handoff||
-        root.querySelector('.workdock .actions :is(button.paper,button.primary,button.buy):enabled')||
-        root.querySelector('.workdock .actions button[data-act^="find:"]:enabled');
-      illuminate(el);
+    if(!manual&&!correct&&!step&&f.stats.orders<2){
+      const lamp=root.querySelector('.advice-tip[data-waits]');
+      if(lamp?.dataset.waits==='other')return tap(lamp,1800);
+      if(early&&lamp?.dataset.waits==='buy')return tap(lamp);
     }
-    if(!f.town||f.unlockAll||!prompt||prompt.disabled)return null;
-    // The hand is for starting work, never for automatically selling, paying
-    // or choosing between two equally valid outcomes.
-    const action=prompt.dataset.act||'';
-    const guided=handoff||/^(wash|mill|woodMake|bake|start|selectWash):/.test(action);
-    return guided&&time-lastUse>(firstWash?360:handoff?585:1480)?tapLesson(prompt,time):null;
+    if(ui.tipOpen)return stop();
+    if(CountryMap.accepts(site)){
+      if(!normal||site!=='farm')return stop();
+      const initial=root.querySelector('.marker.nudge');
+      if(initial)return tap(initial,400);
+      const hire=root.querySelector('.staff-meter.meeting');
+      if(hire)return tap(hire,1860);
+      if(f.stats.orders<2&&!root.querySelector('.farm-time,.first-choice,.folded-step')&&
+          !(town.intro.firstBed&&!f.stats.harvest))
+        return tap(root.querySelector('.field-note.invitation,.route-step[data-act^="site:"]'),2500);
+      return stop();
+    }
+    if(!tool||tool==='weed'&&f.beds[site].weedBonus)return stop();
+    const key=lesson(),first=town&&!town.intro[key];
+    if(normal&&!early&&!manual&&!correct&&!first)return stop();
+    if(tool==='waterStrip'&&!first&&f.apiary.row===f.apiary.flow.target&&!tipErrors)return stop();
+    if(!manual&&normal&&typeof site!=='number'){
+      const actions=root.querySelectorAll('.workdock .actions button:enabled');
+      const starts=Array.from(actions).filter(el=>/^(wash|mill|woodMake|bake|start|selectWash):/.test(el.dataset.act));
+      if(starts.length===1)return tap(starts[0],tool==='selectWash'?360:1480);
+    }
+    const firstPull=tool==='harvest'&&!f.stats.orders&&normal&&site===0;
+    const trace=tool==='grind'||tool==='scrub';
+    const delay=manual?0:correct?90:first?(firstPull&&!f.stock.carrot?255:trace?180:525):normal?null:CFG.HINT_MS;
+    return coach.offer(time,key,()=>{
+      const next=suggestion();
+      if(!next)return null;
+      const shorten=!trace&&(HAND_PASSES[tool]||woodStroke(tool));
+      const pixels=shorten?next.pixels.slice(0,3):next.pixels;
+      if(pixels.length<2)return null;
+      log('event','lesson',{tool,how:manual?'replay':correct?'retry':first?'first':'idle'});
+      const focus=first&&!f.unlockAll&&reputation(f).level<=6&&
+        (tool==='harvest'&&f.beds[site].crop==='corn'||tool==='gatherLog');
+      return {...next,pixels,trace:trace?tool:null,focus:!trace&&(firstPull&&!f.stock.carrot||focus||correct)};
+    },delay,manual||correct,!!normal&&!manual);
   }
   function guide(time){
-    if(projects.current(f,site)||view.areas[site]?.viewOnly||view.resume)return null;
-    if(ui.planning||Homestead.pause(f,site)||prefs.hints&&typeof site==='number'&&Homestead.coaching(f))return null;
-    if(frame.querySelector('#hud [data-guide]:not([data-guide="local"])')&&!replay&&tipErrors<2||
-       (tool==='till'||tool==='harvest'||tool==='grind'||site===0&&!f.stats.orders)&&workHandoff()){
-      hint=null;hintKey='';return null;
+    const h=cueFor(time);
+    illuminate(h?.el?.matches('.seed,.harvest-deliver,.lesson-next,.go-deliver,.step-go,.advice-tip[data-waits=buy],.workdock .actions button')?h.el:null);
+    if(h?.repeat&&!h.motion&&f.stats.orders<2)checkpoint('idle_hint',h.tool||'tap',
+      h.tap?'tap':h.absolute?'direct':h.relative?'relative':'native');
+    if(h){
+      h.motion=FarmCoach.motion(h,time,view.reduced);
+      if(h.motion.tip&&aim.current)h.motion.local=aim.preview(h);
     }
-    const first=f.town&&!f.town.intro[lesson()];
-    if(tool==='waterStrip'&&!first&&f.apiary.row===f.apiary.flow.target&&!tipErrors)return null;
-    const firstPull=tool==='harvest'&&!f.stats.orders&&f.town&&!f.unlockAll&&site===0;
-    const trace=tool==='grind'||tool==='scrub';
-    if(f.town&&!f.unlockAll&&!replay&&tipErrors<2&&(!first||f.town.intro.quietAdvice))return null;
-    const teachFocus=first&&!f.unlockAll&&f.town&&reputation(f).level<=6&&
-      (tool==='harvest'&&f.beds[site].crop==='corn'||tool==='gatherLog');
-    if(trace&&hint?.trace&&time-hint.at>2050)return null;
-    if(trace&&frame.classList.contains('work-won'))return null;
-    const delay=replay?0:tipErrors>=2?90:firstPull?(f.stock.carrot===0?255:1050):first?(trace?180:525):CFG.HINT_MS;
-    if(!prefs.hints&&!replay||CountryMap.accepts(site)||held||ui.open||time-lastUse<delay||view.flight||
-       tool==='weed'&&f.beds[site].weedBonus)return null;
-    const key=lesson();
-    if(key!==hintKey||time-lastHintCheck>3200){
-      const next=suggestion();
-      hintKey=key;lastHintCheck=time;
-      if(!next){hint=null;return null;}
-      const pixels=!trace&&(HAND_PASSES[tool]||woodStroke(tool))?next.pixels.slice(0,3):next.pixels;
-      if(!hint&&trace)log('event','lesson',{tool,how:replay?'replay':tipErrors>=2?'retry':'first'});
-      hint={pixels,at:hint?.at||time,tap:!!next.tap,trace:trace?tool:null,
-        focus:!trace&&(firstPull&&!f.stock.carrot||teachFocus||tipErrors>=2)};
-    }
-    return hint;
+    return h;
   }
   function resize(){
     if(!canvas.clientWidth||!canvas.clientHeight)return;
     const w=canvas.clientWidth,h=canvas.clientHeight;
     if(w===lastWidth&&h===lastHeight)return;
-    lastWidth=w;lastHeight=h;view.resize();staleUI=dirty=true;
+    lastWidth=w;lastHeight=h;view.resize();aim.cancelRetry();staleUI=dirty=true;
     if(held)release();
-    hint=null;hintKey='';
+    resetHint();
   }
   function loop(time=performance.now(),force=false){
+    const toolsOpen=dev&&frame.querySelector('dialog[open]');
+    const active=readyForPlay&&!toolsOpen&&!FarmHost.paused&&!document.hidden&&!FarmHost.busy&&!news.visible&&
+      !ui.open&&!view.flight&&!arrival&&!view.resume&&!ui.planning&&!ui.tipOpen&&!f.unlockAll;
+    if(coach.tick(time,active))schedule();
     if(FarmHost.paused||document.hidden&&!force)return;
     if(news.visible){if(news.due(time)&&!fingers.size)void receiveNews();return;}
     if(nextSave&&time>=nextSave)save();
@@ -121762,7 +122243,7 @@ async function startFarm(){
     // who starts watering anyway still gets the full tool and controls.
     const handingOff=site===0&&f.town&&!f.unlockAll&&!f.stats.orders&&!held&&!tail&&order(f,0).ready;
     const cursor=handingOff?null:held?.g?aim.current:aim.sync(f,site,tool);
-    const h=guide(time);
+    const h=toolsOpen?null:guide(time);
     let sprout=null;
     if(tool==='weed'&&prefs.hints&&!held&&!ui.open&&!f.beds[site].weedBonus&&h){
       const b=f.beds[site],p=b.weedPlan[nextWeed(f,b)]?.p;
@@ -121770,7 +122251,8 @@ async function startFarm(){
     }
     const visible=ui.open==='tryRoom'&&site==='willow'?EveningUI.preview(f,ui.focus):f;
     view.footings.update(visible,site,null,staleUI);
-    view.refresh(visible,handingOff?'':tail?.g.tool||tool,held?.g||tail?.g||null,time,tail?null:h,cursor,sprout,ui.open==='preview'?ui.focus:null,f);
+    view.refresh(visible,handingOff?'':tail?.g.tool||tool,held?.g||tail?.g||null,time,tail?null:h,cursor,sprout,ui.open==='preview'?ui.focus:null,f,
+      CFG.FURROW_MARKS&&prefs.hints&&!f.town?.intro.quietAdvice&&!ui.open&&!ui.tipOpen&&!ui.planning);
     if(!held?.g){
       ui.draw(f,site,tool,prefs,staleUI);staleUI=false;
       const job=projects.current(f,site);
@@ -121796,8 +122278,7 @@ async function startFarm(){
         gift.seen=true;schedule();haptic(12);SFX.complete(true);
       }
     }
-    const tapGuide=entryHelp(time);
-    moments.cue(tail||view.flight?null:h||tapGuide,time);
+    moments.cue(h,time);
     lastDraw=time;dirty=false;
   }
   let lastFrame=0,pressure=0,frameId=null,watch=null,frameEnd=0;
@@ -121858,6 +122339,10 @@ async function startFarm(){
     else if(held?.id===e.pointerId)drag(...localEvent(e),performance.now());
   }
   function end(e){
+    if(missed?.id===e.pointerId){
+      if(e.type==='pointerup'&&missed.task===lesson()&&!ui.open&&!view.flight)tipErrors++;
+      missed=null;
+    }
     if(held?.pair){
       if(![held.id,held.pair.id].includes(e.pointerId))return;
       if(e.type==='pointerup')pinchEvent(e);
@@ -121902,6 +122387,9 @@ async function startFarm(){
       ready:f.beds.map(b=>mature(f,b)),pinnedOrder:pinnedOrder(f),offers:list(openOrders(f),n=>order(f,n)),gesture:held?.g?.tool||null,
       planting:plantingPlan(f),storage:pantry(f),destination:goalStep(f),preview:ui.open==='preview'?ui.focus:null,
       credited:!!held?.g?.done,
+      teaching:{spent:coach.spent,early:coach.early,goal:coach.cue?.el?.dataset.act||coach.cue?.tool||null,
+        at:coach.cue?.at,marks:view.marks},
+      steering:{direct:aim.direct,retry:aim.waiting(performance.now()),contact:held?.touch?.direct?'direct':held?.relative?'relative':null},
       aim:aim.current?{point:aim.current.p.slice(),screen:aim.screen(),gain:aim.current.gain}:null,
       stockCount:sum(Object.values(f.stock)),viewport:[view.rig.width,view.rig.height],render:view.rig.stats,speed:scale};
   }
@@ -121957,7 +122445,10 @@ async function startFarm(){
     pressure=0;
     const sleeping=document.hidden||FarmHost.paused;
     news.suspend(sleeping,performance.now());
-    if(sleeping)fingers.clear();
+    if(sleeping){
+      fingers.clear();missed=null;aim.cancelRetry();coach.tick(performance.now(),false);
+      moments.cue(null,performance.now());resetHint();
+    }
     runFrames(!sleeping);
     if(sleeping){
       if(document.hidden&&!FarmHost.busy&&!news.visible&&!offlineAt)offlineAt=Date.now();
@@ -122008,9 +122499,19 @@ async function startFarm(){
   canvas.addEventListener('contextmenu',e=>e.preventDefault());
   canvas.addEventListener('pointerdown',press);
   canvas.addEventListener('pointermove',move);
-  canvas.addEventListener('lostpointercapture',end);
-  window.addEventListener('pointerdown',e=>{fingers.add(e.pointerId);news.timer.cancel();},true);
-  for(const name of ['pointerup','pointercancel'])window.addEventListener(name,e=>fingers.delete(e.pointerId),true);
+  canvas.addEventListener('lostpointercapture',e=>{
+    if(fingers.delete(e.pointerId)){aim.cancelRetry();resetHint();}
+    end(e);
+  });
+  window.addEventListener('pointerdown',e=>{
+    fingers.add(e.pointerId);news.timer.cancel();
+    if(coach.cue)moments.cue(null,performance.now());
+    resetHint();
+  },true);
+  for(const name of ['pointerup','pointercancel'])window.addEventListener(name,e=>{
+    fingers.delete(e.pointerId);
+    if(name==='pointercancel')aim.cancelRetry();
+  },true);
   for(const name of ['pointerup','pointercancel'])window.addEventListener(name,end);
   document.addEventListener('pointerup',e=>{if(e.isTrusted&&e.pointerType!=='mouse')SFX.init();},{capture:true,passive:true});
   let outside=false,pressed=null,lastTap=null;
@@ -122025,7 +122526,7 @@ async function startFarm(){
     const row=e.target.closest('.seedtray,.recipe-rail');
     if(row){
       pressed.drag={row,id:e.pointerId,x:e.clientX,y:e.clientY,left:row.scrollLeft};
-      illuminate(null);buttonHint=null;lastUse=performance.now();
+      resetHint();
     }
     outside=e.target.id==='overlay'&&!!ui.open;
   },true);
@@ -122069,9 +122570,9 @@ async function startFarm(){
     outside=false;
   });
   document.addEventListener('visibilitychange',visibility);
-  window.addEventListener('pagehide',()=>{if(held)release();save();});
+  window.addEventListener('pagehide',()=>{coach.tick(performance.now(),false);if(held)release();save();});
   window.addEventListener('pageshow',()=>{if(hiddenAt&&!document.hidden)visibility();});
-  window.addEventListener('blur',()=>{fingers.clear();news.timer.cancel();if(held)release();});
+  window.addEventListener('blur',()=>{fingers.clear();missed=null;news.timer.cancel();aim.cancelRetry();resetHint();if(held)release();});
   window.addEventListener('resize',()=>{FarmHost.viewport();resize();});
   window.addEventListener('orientationchange',()=>setTimeout(resize,137));
   if(window.ResizeObserver)new ResizeObserver(resize).observe(canvas);else setInterval(resize,810);
@@ -122118,7 +122619,7 @@ async function startFarm(){
   document.getElementById('loading').hidden=true;
   dev?.mount(window.ASMR_FARM,ui.pic,()=>{save();staleUI=true;loop(performance.now(),true);});
   const level=reputation(f).level;
-  FarmHost.ready(level,levelTag(level));
+  FarmHost.ready(level,levelTag(level));readyForPlay=true;
   FarmHost.screen(ui.open||site,true);
   log('event','ready',rootKey);
   runFrames(!document.hidden&&!FarmHost.paused);
