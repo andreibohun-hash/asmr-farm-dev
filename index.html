@@ -750,6 +750,7 @@ article.tracked{box-shadow:inset 0 0 0 2px #466e47,0 2px 5px #5a572620;backgroun
 .rank-info i{height:100%;display:block;transition:width .34s cubic-bezier(.15,.55,.42,1);border-radius:8px;background:linear-gradient(#ffeb85,#ffba32);box-shadow:inset 0 1px 0 #fff4ad}
 .cash-pill,.staff-meter{min-width:68px;padding:0 11px 0 5px}
 .cash-pill b,.staff-meter b{font-weight:1000;line-height:1}
+#hud[data-site=wash] .cash-pill b{min-width:2.1ch;font-variant-numeric:tabular-nums}
 .cash-pill .art{filter:drop-shadow(0 2px 1px #08130d61)}
 .farm-head .staff-meter{gap:4px;padding-left:3px;color:#fff4c8;min-width:64px;font-size:15px}
 .farm-head .head-menu{border-radius:16px;width:43px}
@@ -781,6 +782,7 @@ article.tracked{box-shadow:inset 0 0 0 2px #466e47,0 2px 5px #5a572620;backgroun
   width:12px;height:10px;clip-path:polygon(0 0,100% 0,50% 100%);background:linear-gradient(#ffe8b8 24%,#b47635 30%)}
 #hud .marker.bright,#hud .marker.nudge{background:var(--brass);color:#582e10;border-color:#fff1b1}
 #hud .marker.nudge{animation:none}
+#hud .map-destination{outline:3px solid #fff497;outline-offset:2px}
 #hud .marker.nudge:before{border-radius:23px;border:2px solid #fff1a7;inset:-4px;animation:pin-glow 2.3s ease-out infinite}
 @keyframes pin-glow{0%,14%{scale:.98;opacity:0}25%{opacity:1}72%,100%{scale:1.23;opacity:0}}
 #hud .marker.proposed{background:var(--enamel);color:#fff7d9;border:1.5px solid #ffecab;box-shadow:var(--base);padding:4px 11px 4px 5px;min-height:40px}
@@ -937,6 +939,15 @@ article.tracked{box-shadow:inset 0 0 0 2px #466e47,0 2px 5px #5a572620;backgroun
 .moment-layer{position:absolute;inset:0;pointer-events:none;z-index:2;overflow:hidden}
 .moment-layer>*{position:absolute;left:0;top:0;pointer-events:none}
 .flight-icon{width:30px;height:30px;display:grid;place-items:center;filter:drop-shadow(0 2px 3px #55310d7a)}
+.flight-icon.wash-coin{width:34px;height:34px;z-index:4;filter:none;border-radius:50%;
+  background:radial-gradient(#ffe481,#ffdc5966 60%,#ffda4200 72%);box-shadow:0 2px 3px #4e320560}
+.wash-coin:after{content:'';position:absolute;left:2px;top:3px;width:13px;height:13px;
+  clip-path:polygon(50% 0,61% 36%,100% 50%,61% 62%,50% 100%,37% 62%,0 50%,37% 36%);background:#fffde4}
+#hud .cash-pill[data-received]{border-color:#fff39c;background:linear-gradient(#4c814b,#165138);
+  box-shadow:0 0 0 3px #ffc44d,0 0 0 5px #fff4957d,var(--base)}
+#hud .cash-pill[data-received^="+"]:after{content:attr(data-received);position:absolute;top:calc(100% + 6px);left:50%;
+  transform:translateX(-50%);color:#58340c;background:var(--brass);border:2px solid #fff4bc;border-radius:19px;
+  font-size:17px;font-weight:1000;line-height:1.04;box-shadow:0 2px 0 #794414;padding:4px 10px;pointer-events:none}
 .field-burst i{display:block;position:absolute;left:-7px;top:-7px;width:14px;height:14px;
   clip-path:polygon(50% 0,62% 36%,100% 50%,62% 64%,50% 100%,38% 64%,0 50%,38% 36%);background:radial-gradient(white 22%,#fff5b4 35%,#ffc855 81%)}
 .field-burst i:nth-child(3n){scale:.65;background:white}
@@ -1427,6 +1438,8 @@ article.tracked{box-shadow:inset 0 0 0 2px #466e47,0 2px 5px #5a572620;backgroun
 #hud .batch-title .batch-extra{display:inline-flex;align-items:center;font-size:15px;gap:3px;color:#865329}
 @media(prefers-reduced-motion:no-preference){
  .result-ribbon.leaving{animation:work-away .195s ease-in both}
+ .result-ribbon:is(.tool-result,.wash-sale).leaving{animation:work-fade .195s ease-in both}
+ @keyframes work-fade{to{opacity:0}}
  @keyframes work-away{to{opacity:0;translate:-50% -9px;scale:.98}}
 }
 
@@ -1759,13 +1772,15 @@ article.tracked{box-shadow:inset 0 0 0 2px #466e47,0 2px 5px #5a572620;backgroun
 
 /* Transfer receipts stay on the same layer as the existing work seal. */
 .result-ribbon:is(.wash-sale,.order-paid,.helper-arrival,.build-progress){top:calc(var(--t) + 71px);z-index:2;gap:10px}
-.result-ribbon.wash-sale{top:calc(var(--t) + clamp(90px,14dvh,126px))}
+.result-ribbon.wash-sale{top:40%;background:linear-gradient(160deg,#2c664c,#0f3f35);border-color:#ffe183}
 .result-ribbon :is(.sale-target,.sale-lot),.result-ribbon>b{display:flex;align-items:center;gap:3px}
 .result-ribbon>b{gap:1px;font-size:21px;color:#ffe092;font-weight:1000}
 .result-ribbon>b .coins{display:inline-flex;align-items:center;gap:4px;color:#ffe092;font-size:21px}
 .result-ribbon .sale-lot{color:#fff1c8;font-size:16px;font-weight:950}
 .result-ribbon.wash-sale div{gap:1px}
 .result-ribbon.wash-sale .sale-target{padding:0 4px}
+.result-ribbon.wash-sale>b{background:#113929;border-radius:21px;padding:8px 10px;color:#ffdf72}
+.result-ribbon.wash-sale>b .coins{font-size:23px}
 .goods-flight{display:grid;place-items:center;width:42px;height:42px;background:#fff6dc;
  border:1.5px solid #ffe6aa;border-radius:50%;box-shadow:0 4px 10px #512e1370;z-index:3}
 .goods-flight b{position:absolute;bottom:-6px;right:-7px;padding:3px 4px;border-radius:12px;
@@ -2291,8 +2306,42 @@ article.tracked{box-shadow:inset 0 0 0 2px #466e47,0 2px 5px #5a572620;backgroun
 #hud .top-guide .hint .replay-motion{min-width:44px;width:44px;flex:none;margin:-6px -9px -6px -7px;pointer-events:auto}
 #hud .top-guide .replay-motion::after{width:20px;height:20px;font-size:14px;color:#ffe299}
 #hud .top-guide .guide{min-width:0;line-height:1.13}
-#hud .top-guide .lamp-lead{min-width:0;line-height:1.13;color:#fff4bb;text-wrap:balance}
-#hud .top-guide .lamp-lead+.guide{display:none}
+/* Turn the resting work label into a real route. Keep the replay button
+   and leave the field free for a player who wants to keep working. */
+#hud .route-shortcut{display:none}
+#frame.route-open #hud .advice-tip{visibility:hidden;pointer-events:none}
+#frame.route-open #hud .top-guide .hint :is(.guide,.gain){display:none}
+/* Use the bulb's old space only in layouts with the tools at the bottom.
+   The pantry can occupy the right side after the last row is watered. */
+#frame.route-open #hud.at-bed:is([data-tool=harvest],:has(.workdock .tool)) .top-guide{
+  left:9px!important;right:9px!important}
+#frame.route-open #hud .top-guide .hint{
+  min-height:46px;padding:1px 5px 1px 1px;gap:3px;border-radius:26px;
+  background:#12473f;box-shadow:0 3px 0 #562d16aa,0 6px 12px #112c2261}
+#frame.route-open #hud .top-guide .hint .replay-motion{margin:0 -4px 0 -3px}
+#frame.route-open #hud .top-guide .route-shortcut{
+  display:flex;align-items:center;justify-content:center;position:relative;
+  pointer-events:auto;min-width:0;min-height:44px;gap:7px;padding:3px 8px;
+  border:2px solid #fff4bf;border-radius:24px;color:#563008;background:var(--brass);
+  font-size:clamp(16px,4.7vw,19px);text-shadow:0 1px #fff3a7;line-height:1.05;
+  box-shadow:inset 0 -3px #bc661f61,0 0 0 2px #a15711}
+#hud .route-shortcut strong{min-width:0;font-weight:950;white-space:normal;text-wrap:balance}
+#hud .route-shortcut .coins{
+  display:flex;align-items:center;gap:2px;flex:none;padding:4px 7px 4px 4px;border-radius:18px;
+  background:#69340d24;box-shadow:inset 0 1px 2px #70390f38;color:inherit;font-weight:950}
+#hud .route-arrow{display:grid;place-items:center;flex:none;width:26px;height:26px;
+  background:#19684e;color:#fff6bc;border-radius:50%;box-shadow:0 1px 0 #fff0ab}
+@media(max-width:358px){
+  #frame.route-open #hud .top-guide .route-shortcut{gap:4px;padding-inline:5px;font-size:15px}
+  #hud .route-shortcut>.farm-art{width:28px;height:28px}
+  #hud .route-shortcut .coins{padding-inline:3px 5px}
+  #hud .route-shortcut .coins .art-coin{width:17px;height:17px}
+}
+@media(prefers-reduced-motion:no-preference){
+  #frame.route-open:not(.work-won) #hud .route-shortcut:before{content:'';position:absolute;inset:-1px;pointer-events:none;
+    border-radius:inherit;border:3px solid #fff6a6;animation:routeGlow 1.15s ease-out 3}
+}
+@keyframes routeGlow{to{opacity:0;transform:scale(1.09,1.39)}}
 #hud.at-bed .workdock.has-cue .actions{margin-bottom:0}
 #hud .first-step{bottom:auto}
 #frame.work-won #hud .top-guide,#frame.on-air #hud .top-guide,#hud:has(.tip-card) .top-guide{
@@ -83775,6 +83824,7 @@ const CFG = Object.freeze({
   COACH:farmRC.config.get('ftue_hints_enabled',1)===1,
   COACH_MS:1000*Math.min(3600,farmRC.config.get('ftue_hint_window_sec',600)),
   COACH_IDLE:Math.min(30000,Math.max(500,farmRC.config.get('ftue_hint_idle_ms',3000))),
+  ROUTE_IDLE:Math.min(30000,Math.max(350,farmRC.config.get('ftue_route_idle_ms',900))),
   COACH_PASS:2450,             // One press, stroke and lift, in real time
   FURROW_MARKS:farmRC.config.get('ftue_furrow_marks_enabled',1)===1,
   DIRECT_RETRY:farmRC.config.get('direct_retry_enabled',1)===1,
@@ -93228,7 +93278,8 @@ const FarmCoach=(()=>{
         goal=id;passes=0;live=null;
         const quick=firstDelay!==null&&(force||!canRepeat||!seen.has(id));
         idle=!quick;
-        due=quick?time+firstDelay:canRepeat?time+CFG.COACH_IDLE:Infinity;
+        const delay=id.startsWith('map.')||id.startsWith('route.')?CFG.ROUTE_IDLE:CFG.COACH_IDLE;
+        due=quick?time+firstDelay:canRepeat?time+delay:Infinity;
       }
       if(live){
         if(time<live.until&&(!live.repeat||canRepeat))return live;
@@ -93247,7 +93298,7 @@ const FarmCoach=(()=>{
   }
   const milestones=['harvest_12','till_done','row_1','row_2','packet','sow_done','wash_done','first_flour',
     'row_miss','row_direct','idle_hint'];
-  const duration=h=>h.mapMark?2050:h.tap?1430:h.pixels.length===2&&!h.contact?1880:CFG.COACH_PASS;
+  const duration=h=>h.mapMark?2450:h.tap?1430:h.pixels.length===2&&!h.contact?1880:CFG.COACH_PASS;
   const fade=(t,a,b)=>{
     const x=clamp((t-a)/(b-a));
     return x*x*(3-2*x);
@@ -112174,7 +112225,7 @@ const FieldFeedback=(()=>{
       const dir=i<2?1:-1;
       const x=vertical?cx:cx+dir*(rect.width/2+22);
       const y=vertical?cy-dir*(rect.height/2+22):cy;
-      if(clear(x,y,vertical?17:12,vertical?12:17))return i;
+      if(clear(x,y,vertical?19:15,vertical?15:19))return i;
     }
     return -1;
   }
@@ -112182,25 +112233,26 @@ const FieldFeedback=(()=>{
     const {x,y,w,h,bed,side}=mark;
     const pulse=m.still?.55:(1-Math.cos(TAU*m.t/950))*.5;
     c.save();c.lineJoin=c.lineCap='round';
+    const {width,height}=view.rig;
+    c.fillStyle='#041e1959';c.fillRect(0,0,width,height);
     if(bed!==null){
       // The ground is an actual tap target, even outside the text badge.
       polygon(c,corners(view,bed));
-      c.fillStyle='#ffe58720';c.fill();
-      rim(c,7,'#70401188');rim(c,4.2,'#ffb539');rim(c,2.1,'#fff6b8');
+      c.save();c.clip();c.clearRect(0,0,width,height);c.restore();
+      c.fillStyle='#ffdf791f';c.fill();
+      rim(c,11,'#ffb3274d');rim(c,6,'#ffac29');rim(c,2.6,'#fff9b4');
     }
-    const margin=3.5+1.5*pulse;
+    const margin=4+2*pulse;
     rounded(c,x-margin,y-margin,w+2*margin,h+2*margin);
-    if(bed!==null){
-      // The translated crop name can be wider than the bed. Cut the
-      // projected rails out of the label before painting its tap ring.
-      c.save();c.clip();c.clearRect(x-margin,y-margin,w+2*margin,h+2*margin);c.restore();
-    }
-    rim(c,10,'#09291c55');rim(c,6.6,'#115641');rim(c,3.8,'#6dffcb');rim(c,1.8,'#fffde3');
+    // Keep every translated title bright, including a sign wider than its plot.
+    c.save();c.clip();c.clearRect(x-margin,y-margin,w+2*margin,h+2*margin);c.restore();
+    rim(c,13+6*pulse,'#fff48838');rim(c,9,'#0e5139');rim(c,5.3,'#68ffbf');rim(c,2.3,'#fffde3');
     if(side>=0){
       c.translate(x+w/2,y+h/2);c.rotate(side*Math.PI/2);
-      const tip=-(side%2?w:h)/2-15-5*pulse;
-      c.beginPath();c.moveTo(-11,tip-9);c.lineTo(0,tip);c.lineTo(11,tip-9);
-      rim(c,11,'#0c412f');rim(c,7.5,'#fffdda');rim(c,4.2,'#7df7c4');
+      const tip=-(side%2?w:h)/2-11-6*pulse;
+      polygon(c,[[-14,tip-15],[0,tip-11],[14,tip-15],[0,tip]]);
+      rim(c,8,'#4e2f0f');rim(c,5,'#fffcd7');
+      c.fillStyle='#ffb42c';c.fill();
     }
     c.restore();
   }
@@ -112211,7 +112263,7 @@ const FieldFeedback=(()=>{
     return typeof g.site==='number'&&g.done&&g.confirmed&&
       (g.tool==='harvest'?!!g.output:['till','furrow','sow','water','hill','weed'].includes(g.tool));
   }
-  function seal(c,x,y,size,progress){
+  function seal(c,x,y,size){
     c.save();c.translate(x,y);c.scale(size/32,size/32);
     function disk(r,dy,color){
       c.beginPath();c.arc(0,dy,r,0,TAU);c.fillStyle=color;c.fill();
@@ -112224,9 +112276,7 @@ const FieldFeedback=(()=>{
     mint.addColorStop(0,'#71e598');mint.addColorStop(.48,'#19ad79');mint.addColorStop(1,'#087454');
     disk(27.5,0,mint);rim(c,1.4,'#795523');
     c.beginPath();c.arc(0,.5,25,Math.PI*1.11,Math.PI*1.78);rim(c,2,'#ecffca8a');
-    const a=[-13,.2],b=[-3.8,9.3],d=[14,-10.4];
-    c.beginPath();c.moveTo(...a);c.lineTo(...between(a,b,clamp(progress/.33)));
-    if(progress>.33)c.lineTo(...between(b,d,(progress-.33)/.67));
+    c.beginPath();c.moveTo(-13,.2);c.lineTo(-3.8,9.3);c.lineTo(14,-10.4);
     rim(c,10,'#086845');rim(c,7.7,'#fffde8');
     c.restore();
   }
@@ -112271,44 +112321,30 @@ const FieldFeedback=(()=>{
       if(group.parent!==area.anchor)area.anchor.add(group);
       const t=now-stamp.at;
       const fade=still||until==null?1:1-ramp(now,until-210,until);
-      frame.material.opacity=still?.84:fade*ramp(t,0,124)*(1-.32*ramp(t,660,1140));
-      band.visible=!still&&t<685;
+      frame.material.opacity=still?.84:fade*ramp(t,0,124)*(1-.26*ramp(t,360,575));
+      band.visible=!still&&t<535;
       if(!band.visible)return;
-      band.position.set(0,.154,mix(d-.45,.45-d,ramp(t,0,685)));
+      band.position.set(0,.154,mix(d-.45,.45-d,ramp(t,0,535)));
       band.material.color.setHex(stamp.tool==='water'?0x71eaff:0xffe890);
-      band.material.opacity=.86*ramp(t,0,97)*(1-ramp(t,559,685));
+      band.material.opacity=.86*ramp(t,0,83)*(1-ramp(t,427,535));
     }
     return {update,hide(){group.visible=false;}};
   }
-  function sweep(c,view,stamp,t){
-    // Glints leave the twelve planting positions as the light passes.
-    for(let i=0;i<ROOTS.length;i++){
-      const q=ROOTS[i],u=clamp((t-(.5-q[1]/CFG.D)*484-(i%2)*52)/428);
-      if(u<=0||u>=1)continue;
-      const [x,y]=view.project(stamp.site,q,.134);
-      glint(c,x,y-19*u,(6+i%3)*Math.sin(Math.PI*u));
-    }
-  }
-  function complete(c,view,stamp,now,until,still){
-    const t=still?590:Math.max(0,now-stamp.at);
-    const out=still||until==null?1:1-ramp(now,until-210,until);
-    const enter=still?1:ramp(t,0,134),settle=ramp(t,755,1140);
-    c.save();c.lineJoin=c.lineCap='round';c.globalAlpha=out*enter;
-    if(!still&&t<1000)sweep(c,view,stamp,t);
-    // Hold a smaller seal in the gap between the rows as long as the
-    // same stroke continues. It can never intercept the next gesture.
-    const [x,y]=view.project(stamp.site,[0,mix(-.27,-1.27,settle)],.205);
-    const grow=ramp(t,0,195),bounce=Math.sin(Math.PI*ramp(t,80,337));
-    const radius=clamp(view.rig.width*.086,27,36)*(.52+.48*grow+.087*bounce-.30*settle);
-    seal(c,x,y,radius,still?1:ramp(t,72,303));
-    const burst=still?.51:clamp((t-95)/664);
-    if(burst>0&&burst<1)for(const dir of [-1,1]){
+  // One paint per bed geometry. The check stays fixed between the rows,
+  // even when the 3D view drops to its battery-saving cadence after lift.
+  function complete(c,view,stamp){
+    const [x,y]=view.project(stamp.site,[0,-.68],.205);
+    const radius=clamp(view.rig.width*.077,25,32);
+    c.save();c.lineJoin=c.lineCap='round';
+    seal(c,x,y,radius);
+    for(const dir of [-1,1]){
       for(let j=0;j<3;j++){
-        const a=(j-1)*.52-.08,r=radius*(1.12+.72*burst);
-        glint(c,x+dir*Math.cos(a)*r,y+Math.sin(a)*r,(j===1?6:3.8)*Math.sin(Math.PI*burst));
+        const a=(j-1)*.54-.1,r=radius*(j===1?1.56:1.39);
+        glint(c,x+dir*Math.cos(a)*r,y+Math.sin(a)*r,j===1?5.5:3.3);
       }
     }
     c.restore();
+    return [x,y];
   }
   return {map,arrowSide,finished,rails,complete};
 })();
@@ -112416,6 +112452,12 @@ const FarmMoments=(()=>{
     if(g.tool==='strap')return 'Lift the handle to start';
     if(g.tool==='waterStrip')return BLOOMS[f.apiary.row]+' honey';
     if(g.tool==='grind'&&f.stats.orders===1&&order(f,0).ready)return 'Ready to deliver';
+    // The local optional job can disagree with the actual next stop.
+    if(typeof site==='number'&&f.stats.orders===1&&['water','hill','harvest'].includes(g.tool)){
+      const build=FarmSteps.start(f,site)?.build;
+      if(build==='wash')return 'Build wash tub';
+      if(build==='mill')return 'Build mill';
+    }
     if(g.tool==='harvest'){
       const request=harvestRequest(f,g.crop);
       if(request?.ready)return request.buyer.name+'’s order is ready';
@@ -112578,7 +112620,11 @@ const FarmMoments=(()=>{
       }else SFX.impact('wood',phase===1?138:260);
     }
     function clearStamp(){
-      if(stamp&&traced===stamp){trace.hidden=true;traced=null;}
+      if(stamp){
+        stamp.enter?.cancel();stamp.fade?.cancel();
+        trace.style.removeProperty('transform-origin');
+        if(traced===stamp){trace.hidden=true;traced=null;}
+      }
       rails?.hide();
       stamp=null;
     }
@@ -112593,11 +112639,22 @@ const FarmMoments=(()=>{
     }
     function washSale(g,event){
       show('wash-sale','<span class="sale-target">'+ui.pic('basket',47)+'</span><div><strong>Sold</strong>'+
-        '<span class="sale-lot">'+ui.pic(event.id,27)+' ×'+g.sold+'</span></div><b>+'+ui.coins(event.n)+'</b>',2250);
+        '<span class="sale-lot">'+ui.pic(event.id,27)+' ×'+g.sold+'</span></div><b>+'+ui.coins(event.n)+'</b>',2030);
+      // Carrots lift into the basket just above the water. Start the gold
+      // at the amount on that same receipt, well away from the wallet.
+      const {height}=view.rig;
+      const surface=view.project('wash',[0,0],.28)[1];
+      badge.style.top=Math.round(clamp(surface-height*.073,height*.39,height*.46)-badge.offsetHeight/2)+'px';
       const target=badge.querySelector('.sale-target'),[x,y]=center(target);
       view.areas.wash.catchAt(view.local('wash',x,y,.85));
-      sourceAt(target,510);
-      if(!reduced)target.animate?.([{scale:1},{scale:1.24,offset:.35},{scale:1}],{delay:416,duration:386});
+      sourceAt(target,440);
+      source.wash=center(badge.querySelector('.art-coin')||badge.querySelector('.coins'));
+      if(!reduced){
+        badge.animate?.([{opacity:0,transform:'scale(.86)'},{opacity:1,transform:'scale(1)'}],
+          {delay:135,duration:190,easing:'ease-out',fill:'backwards'});
+        target.animate?.([{transform:'scale(1)'},{transform:'scale(1.2)',offset:.35},{transform:'scale(1)'}],
+          {delay:410,duration:310});
+      }
     }
 
     // Snapshot stock before the order advances. The strip deliberately keeps
@@ -112692,7 +112749,9 @@ const FarmMoments=(()=>{
       }
       if(!reduced){
         const to=badge.getBoundingClientRect();
-        if(from?.width&&to.width){
+        if(field){
+          badge.animate?.([{opacity:0},{opacity:1}],{duration:145,easing:'ease-out'});
+        }else if(from?.width&&to.width){
           // Keep the outside edges continuous as the seal replaces the words.
           badge.animate?.([{transform:'scale('+from.width/to.width+','+from.height/to.height+')',borderColor:'#b9d1a2'},
             {transform:'scale(1.025,1.04)',offset:.72},{transform:'scale(1)'}],
@@ -112709,13 +112768,16 @@ const FarmMoments=(()=>{
     }
     function cue(hint,t){
       if(stamp&&view.site===stamp.site&&!view.flight&&!ui.open&&rank.hidden&&!FarmHost.paused&&!document.hidden){
-        const fixed=reduced||t>=stamp.at+1140&&(stamp.held||t<workUntil-210);
-        if(fixed&&traced===stamp&&stamp.static&&stamp.w===view.rig.width&&stamp.h===view.rig.height)return;
-        stamp.static=fixed;stamp.w=view.rig.width;stamp.h=view.rig.height;
-        if(traced!==stamp){
-          trace.dataset.kind='finished';trace.hidden=false;traced=stamp;
+        if(traced===stamp&&stamp.w===view.rig.width&&stamp.h===view.rig.height)return;
+        stamp.w=view.rig.width;stamp.h=view.rig.height;
+        trace.dataset.kind='finished';trace.hidden=false;traced=stamp;
+        const [x,y]=FieldFeedback.complete(surface(),view,stamp);
+        trace.style.transformOrigin=x+'px '+y+'px';
+        if(!reduced&&!stamp.enter&&t-stamp.at<210){
+          stamp.enter=trace.animate?.([
+            {opacity:.25,transform:'scale(.67)'},{opacity:1,transform:'scale(1.075)',offset:.60},
+            {opacity:1,transform:'scale(1)'}],{duration:238,easing:'ease-out'});
         }
-        FieldFeedback.complete(surface(),view,stamp,t,stamp.held?null:workUntil,reduced);
         return;
       }
       if(!hint||frame.classList.contains('work-won')||ui.open||!rank.hidden||hint.motion?.alpha<=0){
@@ -112734,7 +112796,10 @@ const FarmMoments=(()=>{
         const receipt=badge.classList.contains('sheet-delivery');
         if((receipt?ui.open!=='orders'||ui.focus==='trades':ui.open)||!hold&&time>=workUntil)hide();
         else if(build)progress(time);
-        else if(!reduced&&!hold&&time>=workUntil-200)badge.classList.add('leaving');
+        else if(!reduced&&!hold&&time>=workUntil-200&&!badge.classList.contains('leaving')){
+          badge.classList.add('leaving');
+          if(stamp)stamp.fade=trace.animate?.([{opacity:1},{opacity:0}],{duration:workUntil-time,fill:'forwards'});
+        }
       }
       if(stamp)rails.update(view,stamp,time,stamp.held?null:workUntil,reduced);
       if(!rank.hidden&&(ui.open||time>=rankUntil)){rank.hidden=true;frame.classList.remove('level-won');}
@@ -112757,13 +112822,53 @@ const FarmMoments=(()=>{
       }
     }
     const hud=frame.querySelector('#hud');
+    // Amounts in flight are display-only. The simulation has already
+    // credited the entire batch, including market bonuses and rounding.
+    function washCoins(ticket,paid,point,delay){
+      const meter=hud.querySelector('.cash-pill');
+      if(!meter||!layer.animate||reduced)return 0;
+      const [x,y]=point,[tx,ty]=center(meter.querySelector('.art-coin')||meter);
+      const count=Math.min(paid,5),span=650,stagger=103,from=ticket.coins;
+      ticket.flights=[];
+      for(let j=0;j<count;j++){
+        const el=node('flight-icon wash-coin',layer);
+        el.innerHTML=ui.pic('coin',32);
+        ticket.flights.push(el);
+        const arc=Math.min(view.rig.width*.21,84)*(1-j*.15);
+        const keys=[];
+        for(let i=0;i<=12;i++){
+          const u=i/12,bend=Math.sin(Math.PI*u);
+          const px=mix(x,tx,u)-arc*bend,py=mix(y,ty,u)-bend*21;
+          const size=.66+.54*bend;
+          keys.push({transform:'translate3d('+(px-17)+'px,'+(py-17)+'px,0) scale('+size+') rotate('+(-22+u*52)+'deg)',
+            opacity:i?1:0});
+        }
+        const flight=el.animate(keys,{delay:delay+j*stagger,duration:span,easing:'cubic-bezier(.27,.18,.64,.85)',fill:'both'});
+        flight.onfinish=()=>{
+          el.remove();
+          if(arrival!==ticket)return;
+          ticket.coins=Math.max(ticket.coins,from+Math.round(paid*(j+1)/count));
+          meters(ticket.start,ticket.coins);
+          const wallet=hud.querySelector('.cash-pill');
+          if(wallet){
+            wallet.dataset.received='';
+            wallet.querySelector('.art-coin')?.animate?.([{transform:'scale(1.32)'},{transform:'scale(1)'}],{duration:125});
+          }
+        };
+      }
+      return delay+span+(count-1)*stagger;
+    }
+    function clearWash(){
+      arrival?.flights?.forEach(el=>el.remove());
+      hud.querySelector('.cash-pill[data-received]')?.removeAttribute('data-received');
+    }
     function meters(r,cash){
+      const text=hud.querySelector('.cash-pill b');if(text&&cash!=null)text.textContent=Homestead.balance(cash);
       const lvl=hud.querySelector('.rank-medal b'),count=hud.querySelector('.rank-info strong'),fill=hud.querySelector('.rank-info i');
       if(!lvl||!count||!fill)return;
       lvl.textContent=r.level;
       count.textContent=r.next?(r.marks-r.base)+'/'+(r.next-r.base):'Max';
       fill.style.width=(r.next?100*(r.marks-r.base)/(r.next-r.base):100)+'%';
-      const text=hud.querySelector('.cash-pill b');if(text&&cash!=null)text.textContent=Homestead.balance(cash);
     }
     // Playtest 17: a level is not a passing ribbon any more. The game
     // loop opens a card that waits for an answer, once the finger is up,
@@ -112782,12 +112887,15 @@ const FarmMoments=(()=>{
     function sync(f){
       if(!f.town)return;
       if(prev?.farm===f&&prev.xp===f.town.marks&&prev.cash===f.coins&&prev.income===f.earned){
+        if(arrival?.flights&&(view.flight||view.site!=='wash'||ui.open)){
+          clearWash();arrival=null;meters(prev.r,f.coins);
+        }
         if(arrival&&arrival.hud!==hud.firstElementChild){arrival.hud=hud.firstElementChild;meters(arrival.start,arrival.coins);}
         return;
       }
       const old=prev,r=reputation(f);
       prev={farm:f,r,xp:f.town.marks,cash:f.coins,income:f.earned};
-      clearTimeout(rankTimer);clearTimeout(flightTimer);arrival=null;
+      clearTimeout(rankTimer);clearTimeout(flightTimer);clearWash();arrival=null;
       if(old?.farm!==f){hide();pendingOrder=source=null;newLevel=waitingLevel=0;rank.hidden=true;frame.classList.remove('level-won');return;}
       // Another transaction during the coin flight can replace the animation,
       // but it must not cancel the rank card or the SDK result.
@@ -112806,8 +112914,18 @@ const FarmMoments=(()=>{
       meters(old.r,paid>0?old.cash:f.coins);
       arrival={start:old.r,coins:paid>0?old.cash:f.coins,hud:hud.firstElementChild};
       scatter('star',stars,p,list?badge.querySelector('.star-value'):hud.querySelector('.rank-medal'),wait);
-      scatter('coin',paid,p,list?badge.querySelector('.coins'):hud.querySelector('.cash-pill'),wait);
+      const wash=recent?.wash&&paid>0&&!list;
+      const lands=wash?washCoins(arrival,paid,recent.wash,wait):0;
+      if(!wash)scatter('coin',paid,p,list?badge.querySelector('.coins'):hud.querySelector('.cash-pill'),wait);
       flightTimer=setTimeout(()=>{
+        if(wash&&arrival){
+          arrival.flights?.forEach(el=>el.remove());
+          const wallet=hud.querySelector('.cash-pill');
+          if(wallet){
+            wallet.dataset.received='+'+paid;
+            setTimeout(()=>wallet.removeAttribute('data-received'),560);
+          }
+        }
         arrival=null;
         if(prev.farm!==f)return;
         SFX.reward(paid,stars);
@@ -112819,7 +112937,7 @@ const FarmMoments=(()=>{
           if(!reduced&&el)el.animate?.([{scale:1},{scale:1.14,offset:.45},{scale:1}],{duration:370});
         }
         if(waitingLevel)rankTimer=setTimeout(()=>{meters(r,f.coins);levelUp(r,independent);SFX.rankUp();},reduced?270:345);
-      },reduced?0:678+wait);
+      },wash?(lands?lands+35:0):reduced?0:678+wait);
     }
     return {hide,win,release,tick,cue,sync,sourceAt,burst,delivered,origins,handOver,built,level};
   }
@@ -115092,10 +115210,21 @@ const Homestead=(()=>{
     function tipButton(f,site,tool,prefs){
       const hidden=!tipOpen&&aside(f,site,tool,prefs);
       if(!hidden)return '';
-      // The hint hand reads what kind of step waits here, so it never
-      // points at a local shortcut that contradicts the hidden card.
       const kind=(hidden.match(/data-guide="(\w+)"/)||[])[1]||'';
-      return btn('adviceTip',lamp+'<i></i>','advice-tip','aria-label="Advice" aria-expanded="false" data-waits="'+kind+'"');
+      const help=btn('adviceTip',lamp+'<i></i>','advice-tip','aria-label="Advice" aria-expanded="false" data-waits="'+kind+'"');
+      // Reuse the current errand's safe one-tap destination. Purchases,
+      // reward prompts and decisions between orders stay on their sheets.
+      if(!CFG.COACH||!['buy','other'].includes(kind)||!prefs.hints||!FarmSteps.automatic(f))return help;
+      const d=FarmSteps.start(f,site)||FarmSteps.second(f,site);
+      if(!d)return help;
+      const cmd=d.build?'showLot:'+d.build:d.cmd;
+      if(!/^(showLot:(wash|mill)|site:\w+)$/.test(cmd)||!hidden.includes('data-act="'+cmd+'"'))return help;
+      const q=d.build?lot(f,d.build):null;
+      const label=q?q.name:d.label;
+      if(!label)return help;
+      const graphic=projectArt(q||{id:d.item,icon:d.item},32);
+      return help+btn(cmd,graphic+'<strong>'+label+'</strong>'+(q?coins(q.price):'')+
+        '<span class="route-arrow">'+arrow+'</span>','route-shortcut');
     }
     function status(f,site,tool,prefs){
       const [html,mine]=advice(f,site,tool,prefs);
@@ -116549,8 +116678,6 @@ const FarmText=(()=>{
     "Steer right · draw the second row":"Правее · проведи второй ряд",
     "Guide the hoe along the dashes":"Веди мотыгу по пунктиру",
     "Swipe along the dashes":"Веди пальцем по пунктиру",
-    "Wash tub · Tap the bulb":"Мойка · Нажми на лампочку",
-    "Mill · Tap the bulb":"Мельница · Нажми на лампочку",
     "Steer left · draw the second row":"Левее · проведи второй ряд",
     "Change seeds,":"Сменить семена,",
     "Assign":"Поручить",
@@ -119069,6 +119196,8 @@ const FarmUI=(()=>{
     if(!first&&cue){
       top.className='workdock top-guide';
       dock.classList.add('has-cue');top.append(cue);hud.append(top);
+      const shortcut=hud.querySelector('.route-shortcut');
+      if(shortcut&&cue.classList.contains('hint'))cue.prepend(shortcut);
     }
     if(typeof flushFarmLayout==='function')flushFarmLayout();
     const box=hud.getBoundingClientRect();
@@ -120135,6 +120264,11 @@ const FarmUI=(()=>{
           help.after(control);
         }
         if(!map&&!busy&&!town.planning)bottomNavigation(hud,bed);
+        // The large, always visible next step already names this destination.
+        if(hud.querySelector('.lesson-next')){
+          hud.querySelector('.advice-tip')?.remove();
+          hud.querySelector('.route-shortcut')?.remove();
+        }
         FarmText.paint(hud);
         showShelves(previousRails);
         liftGuide(hud);
@@ -120649,7 +120783,8 @@ async function startFarm(){
     if(view.resume){view.resume=null;staleUI=true;}
   }
   function resetHint(){
-    replay=false;pointed=null;coach.reset();illuminate(null);dirty=true;
+    if(!fingers.size)shortcutTo(null);
+    replay=false;pointed=null;coach.reset();illuminate(null);markDestination(null);dirty=true;
   }
   function notice(s){ui.notice(s);dirty=true;}
   function haptic(ms){
@@ -121414,6 +121549,7 @@ async function startFarm(){
   function dispatch(input,leaving=false){
     if(held?.g||FarmHost.busy||FarmHost.paused)return;
     if(news.visible)return;
+    shortcutTo(null);
     news.timer.cancel();
     if(input==='readNews'){news.read();return;}
     if(input.startsWith('doubleOrder:')||input.startsWith('purchaseCoins:')){
@@ -122286,6 +122422,10 @@ async function startFarm(){
     syncTool(true);
     aim.sync(f,site,tool);
     ui.draw(f,site,tool,prefs);
+    // The seal already names the next workshop. When it fades, present
+    // that same destination without flashing an optional job in between.
+    if(commit&&g.confirmed&&coach.early&&typeof site==='number'&&f.stats.orders===1)
+      shortcutTo(frame.querySelector('#hud .top-guide .route-shortcut[data-act^="showLot:"]'));
   }
 
   // Measure only when a new gesture is being planned. Once the canvas
@@ -122351,14 +122491,29 @@ async function startFarm(){
     const field=typeof site==='number';
     return [field?'bed':site,tool,field&&!['harvest','sow'].includes(tool)?'':variant||''].join('.');
   }
-  let prompt=null,pointed=null,routeLabel=null;
+  let prompt=null,pointed=null,shortcut=null,marked=null;
+  // Someone looking away during both pulses can still find the same
+  // destination. The thin outline goes away at the first new interaction.
+  function markDestination(el,id){
+    if(marked?.el===el&&marked?.id===id)return;
+    marked?.el.classList.remove('map-destination');
+    marked=el?{el,id}:null;
+    el?.classList.add('map-destination');
+  }
+  // Keep the destination tappable between pulses and from press to click.
+  // A demonstration is cancelled on pointerdown, before the click arrives.
+  function shortcutTo(el){
+    if(shortcut===el)return;
+    shortcut=el;frame.classList.toggle('route-open',!!el);
+  }
   function tapLesson(el,map=false,place=null){
     if(!el||el.disabled||!el.isConnected)return null;
     const rect=el.getBoundingClientRect(),at=frame.getBoundingClientRect();
     if(!rect.width||!rect.height)return null;
     const seed=el.classList.contains('seed'),marker=el.classList.contains('marker');
     const x=map?rect.left+rect.width*.5:marker?rect.left+rect.width*.67:rect.right-Math.min(21,rect.width*.22);
-    const y=map?rect.bottom-5:seed?rect.top+rect.height*.22:rect.bottom-Math.min(13,rect.height*.19);
+    const y=map?rect.bottom-5:el===shortcut?rect.top+rect.height/2:
+      seed?rect.top+rect.height*.22:rect.bottom-Math.min(13,rect.height*.19);
     if(!el.contains(document.elementFromPoint(x,y)))return null;
     const p=[x-at.left,y-at.top];
     let mapMark=null;
@@ -122380,38 +122535,28 @@ async function startFarm(){
   }
   function mapLesson(root,time){
     const route=CountryMap.waypoint(root);
-    if(!route){coach.reset();return null;}
+    if(!route){coach.reset();markDestination(null);return null;}
+    const id='map.'+site+'.'+route.dataset.act;
+    if(marked&&marked.id!==id)markDestination(null);
     const initial=route.classList.contains('nudge');
     const solve=()=>CountryMap.lesson(f,site,view,root,route,(el,place)=>tapLesson(el,true,place));
-    const h=coach.offer(time,'map.'+site+'.'+route.dataset.act,solve,initial?400:null);
+    const h=coach.offer(time,id,solve,initial?400:null);
     // The HUD may have replaced its buttons as a crop ripened. Reattach
     // the same pulse to the new hit target without restarting the timer.
-    if(h&&!h.el.isConnected){
+    if((h&&!h.el.isConnected)||(!h&&marked&&!marked.el.isConnected)){
       const next=solve();
-      if(!next){coach.reset();return null;}
-      Object.assign(h,next);
+      if(!next){coach.reset();markDestination(null);return null;}
+      if(h)Object.assign(h,next);
+      else markDestination(next.el,id);
     }
+    if(h)markDestination(h.el,id);
     return h;
   }
   function illuminate(el){
     if(el===prompt)return;
     prompt?.classList.remove('lesson-action');prompt=el;
-    routeLabel?.remove();routeLabel=null;
     delete frame.dataset.lesson;
     if(!el)return;
-    if(el.dataset.waits==='buy'){
-      // Avoid asking for more tilling or watering while pointing to the
-      // next workshop. Leave the local action and replay button intact.
-      const goal=FarmSteps.start(f,site)?.build;
-      const guide=frame.querySelector('#hud.at-bed .top-guide .hint .guide');
-      if(guide&&(goal==='wash'||goal==='mill')){
-        routeLabel=document.createElement('span');
-        routeLabel.className='lamp-lead';
-        routeLabel.textContent=FarmText.t(goal==='wash'?'Wash tub · Tap the bulb':'Mill · Tap the bulb');
-        guide.before(routeLabel);
-      }
-      return;
-    }
     frame.dataset.lesson=tool;el.classList.add('lesson-action');
   }
   // When the goal is met, point to the next step even if more grain or
@@ -122429,8 +122574,15 @@ async function startFarm(){
   function cueFor(time){
     const town=f.town,normal=town&&!f.unlockAll,early=normal&&coach.early;
     const manual=replay||!!pointed,correct=tipErrors>=2;
-    const stop=()=>{coach.reset();return null;};
+    const stop=()=>{coach.reset();markDestination(null);return null;};
     const map=CountryMap.accepts(site);
+    if(marked&&(!early||!map||manual||ui.planning))markDestination(null);
+    if(shortcut&&(!early||!prefs.hints||manual||correct||town?.intro.quietAdvice||
+       ui.open||ui.tipOpen||view.flight||held||news.visible||document.hidden))shortcutTo(null);
+    if(shortcut&&!shortcut.isConnected){
+      const current=frame.querySelector('#hud .top-guide .route-shortcut');
+      shortcutTo(current?.dataset.act===shortcut.dataset.act?current:null);
+    }
     if(held||fingers.size||tail||ui.open||view.flight||view.resume&&!map||mapControls.moving||view.coasting||
        FarmHost.busy||FarmHost.paused||document.hidden||news.visible||projects.current(f,site)||
        frame.classList.contains('work-won')||frame.classList.contains('level-won')||
@@ -122469,17 +122621,30 @@ async function startFarm(){
     if(!manual&&!correct&&step&&step.dataset.guide!=='local'){
       const kind=step.dataset.guide;
       if(f.stats.orders<2){
-        if(kind==='other')return tap(step.querySelector('.route-step[data-act^="site:"]'),1800);
-        if(kind==='buy'&&early)return tap(step.querySelector('.step-go[data-act="showLot:wash"],.step-go[data-act="showLot:mill"]'));
+        if(kind==='other')return tap(step.querySelector('.route-step[data-act^="site:"]'),early?CFG.ROUTE_IDLE:1800);
+        if(kind==='buy'&&early)return tap(step.querySelector('.step-go[data-act="showLot:wash"],.step-go[data-act="showLot:mill"]'),CFG.ROUTE_IDLE);
       }
       if(ui.tipOpen||f.stats.orders<2||!early||kind==='timer'||kind==='deliver')return stop();
     }
-    if(!manual&&!correct&&!step&&f.stats.orders<2){
-      const lamp=root.querySelector('.advice-tip[data-waits]');
-      if(lamp?.dataset.waits==='other')return tap(lamp,1800);
-      if(early&&lamp?.dataset.waits==='buy')return tap(lamp);
-    }
     if(ui.tipOpen)return stop();
+    if(early&&!manual&&!correct&&!step){
+      const el=root.querySelector('.top-guide .route-shortcut');
+      if(el){
+        const solve=()=>{
+          shortcutTo(el);
+          const next=tapLesson(el);
+          if(!next)shortcutTo(null);
+          return next;
+        };
+        const h=coach.offer(time,'route.'+site+'.'+el.dataset.act,solve);
+        if(h&&h.el!==el){
+          const next=solve();
+          if(!next)return stop();
+          Object.assign(h,next);
+        }
+        return h;
+      }
+    }
     if(!tool||tool==='weed'&&f.beds[site].weedBonus)return stop();
     const key=lesson(),first=town&&!town.intro[key];
     if(normal&&!early&&!manual&&!correct&&!first)return stop();
@@ -122506,7 +122671,7 @@ async function startFarm(){
   }
   function guide(time){
     const h=cueFor(time);
-    illuminate(!h?.mapMark&&h?.el?.matches('.seed,.harvest-deliver,.lesson-next,.go-deliver,.step-go,.advice-tip[data-waits=buy],.workdock .actions button')?h.el:null);
+    illuminate(!h?.mapMark&&h?.el?.matches('.seed,.harvest-deliver,.lesson-next,.go-deliver,.step-go,.workdock .actions button')?h.el:null);
     if(h?.repeat&&!h.motion&&f.stats.orders<2)checkpoint('idle_hint',h.tool||'tap',
       h.tap?'tap':h.absolute?'direct':h.relative?'relative':'native');
     if(h){
@@ -122834,6 +122999,7 @@ async function startFarm(){
   });
   window.addEventListener('pointerdown',e=>{
     fingers.add(e.pointerId);news.timer.cancel();
+    if(shortcut&&!e.target.closest?.('.top-guide'))shortcutTo(null);
     if(coach.cue)moments.cue(null,performance.now());
     resetHint();
   },true);
