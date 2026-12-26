@@ -819,7 +819,15 @@ article.tracked{box-shadow:inset 0 0 0 2px #466e47,0 2px 5px #5a572620;backgroun
 #frame.working .workdock .guide{opacity:.94}
 #hud .workdock .actions .chip:not(.active,.paper,.primary),#hud .tool:not(.active){border:1px solid #fff2b099;color:#fff8df;background:var(--enamel);box-shadow:var(--base)}
 #hud .workdock .actions .primary,#hud .chip.paper,#hud .tool.active,#hud .washbtn{background:var(--brass);border:1px solid #fff4c7;color:#553915;box-shadow:var(--lip)}
-#hud .workdock .actions .washbtn:only-child{padding:0 16px;max-width:unset;font-size:17px;min-height:50px}
+/* Leave room for the outer rim even with a long, two-line translation. */
+#hud .workdock .actions .washbtn:only-child{
+  padding:0 16px;max-width:calc(100% - 14px);margin-bottom:5px;font-size:17px;height:auto;min-height:50px}
+#hud .workdock .actions .washbtn:not(:only-child){
+  flex:1 1 0;min-width:0;max-width:178px;padding:0 4px;font-size:15px}
+/* Three batches share one row. Give each price its own line. */
+#hud .workdock .actions .washbtn:nth-last-child(3),
+#hud .workdock .actions .washbtn:nth-last-child(3)~.washbtn{
+  display:grid;grid-template-columns:auto auto;justify-items:center;gap:0 2px;padding:3px;height:60px}
 #hud .tool,#hud .chip{font-weight:900}
 #hud .chip:empty,#hud .hint:empty{display:none}
 .practice-tab{position:absolute;left:50%;top:calc(var(--t) + 62px);translate:-50% 0;white-space:nowrap;display:flex;align-items:center}
@@ -93298,7 +93306,7 @@ const FarmCoach=(()=>{
   }
   const milestones=['harvest_12','till_done','row_1','row_2','packet','sow_done','wash_done','first_flour',
     'row_miss','row_direct','idle_hint'];
-  const duration=h=>h.mapMark?2450:h.tap?1430:h.pixels.length===2&&!h.contact?1880:CFG.COACH_PASS;
+  const duration=h=>h.spot?2450:h.tap?1430:h.pixels.length===2&&!h.contact?1880:CFG.COACH_PASS;
   const fade=(t,a,b)=>{
     const x=clamp((t-a)/(b-a));
     return x*x*(3-2*x);
@@ -112229,7 +112237,9 @@ const FieldFeedback=(()=>{
     }
     return -1;
   }
-  function map(c,view,mark,m){
+  // The cutout follows the actual button bounds in the current language.
+  // Only a bed on the map has a second bright region on the ground.
+  function spotlight(c,view,mark,m){
     const {x,y,w,h,bed,side}=mark;
     const pulse=m.still?.55:(1-Math.cos(TAU*m.t/950))*.5;
     c.save();c.lineJoin=c.lineCap='round';
@@ -112346,7 +112356,7 @@ const FieldFeedback=(()=>{
     c.restore();
     return [x,y];
   }
-  return {map,arrowSide,finished,rails,complete};
+  return {spotlight,arrowSide,finished,rails,complete};
 })();
 
 ;
@@ -112505,14 +112515,14 @@ const FarmMoments=(()=>{
       const {width:w,height:hgt}=view.rig,c=surface();
       c.save();
       const {t,still,alpha,pressure}=m,[x,y]=m.pixel,pts=h.pixels,[sx,sy]=pts[0];
-      const size=clamp(w/376,.86,1.08),radius=(h.mapMark?8.5:h.tap?10.5:15)*size*(1.17-.23*pressure);
+      const size=clamp(w/376,.86,1.08),radius=(h.spot?8.5:h.tap?10.5:15)*size*(1.17-.23*pressure);
       const circle=(px,py,r,color,line=0)=>{
         c.beginPath();c.arc(px,py,r,0,TAU);
         if(line){c.lineWidth=line;c.strokeStyle=color;c.stroke();}
         else{c.fillStyle=color;c.fill();}
       };
       c.lineCap=c.lineJoin='round';c.globalAlpha=alpha;
-      if(h.mapMark)FieldFeedback.map(c,view,h.mapMark,m);
+      if(h.spot)FieldFeedback.spotlight(c,view,h.spot,m);
       if(h.focus){
         const light=c.createRadialGradient(sx,sy,45,sx,sy,117);
         light.addColorStop(0,'#082b2300');light.addColorStop(1,'#082b234d');
@@ -112785,10 +112795,10 @@ const FarmMoments=(()=>{
         return;
       }
       if(traced!==hint){
-        trace.dataset.kind=hint.mapMark?.bed!=null?'bed':hint.tap?'tap':hint.tool;
+        trace.dataset.kind=hint.spot?.bed!=null?'bed':hint.tap?'tap':hint.tool;
         trace.hidden=false;traced=hint;log('fx.start','gesture',trace.dataset.kind);
-      }else if(reduced&&previousMark===hint.mapMark)return;
-      previousMark=hint.mapMark;
+      }else if(reduced&&previousMark===hint.spot)return;
+      previousMark=hint.spot;
       drawCue(hint,hint.motion||FarmCoach.motion(hint,t,reduced));
     }
     function tick(time,hold){
@@ -114042,6 +114052,20 @@ const FarmSteps=(()=>{
     const grain=id==='wheat'?Math.max(0,(order.need.flour||0)-f.stock.flour)*CATALOG.flour.inputs.wheat:0;
     return Math.max(0,(order.need[id]||0)+grain-f.stock[id]);
   }
+  // Only for the map while the first tub is under construction. Choose
+  // work that will actually be the active tool on entry to this bed.
+  function duringWashBuild(f){
+    if(!automatic(f)||f.stats.orders!==1||!installed(f,'wash')||f.stats.wash)return null;
+    const q=order(f,0);
+    if(q.need.flour&&harvestNeed(f,q,'wheat')){
+      const cut=ripe(f,'wheat');
+      if(cut>=0)return {target:cut,item:'wheat',label:'Cut wheat'};
+      const water=find(f,(b,i)=>b.crop==='wheat'&&tasks(f,i)[0]==='water');
+      if(water>=0)return {target:water,item:'wheat',label:'Water the wheat'};
+    }
+    const bed=find(f,(b,i)=>b.crop==='carrot'&&tasks(f,i)[0]==='water');
+    return bed<0?null:{target:bed,item:'carrot',label:'Water'};
+  }
   // Prefer harvesting to replanting. A crop in another plot counts as
   // committed until it is actually picked. Do not promise future customers.
   function second(f,site){
@@ -114186,7 +114210,7 @@ const FarmSteps=(()=>{
     if(store&&missing<=CFG.POWER_LIMIT)option('getMaterial',missing,missing*store.buy,missing);
     return ways;
   }
-  return {start,second,harvestNeed,surplus,conflict,shortfall,nextBed,helperBed,automatic,packetMs,materials,resume};
+  return {start,second,harvestNeed,duringWashBuild,surplus,conflict,shortfall,nextBed,helperBed,automatic,packetMs,materials,resume};
 })();
 
 ;
@@ -115013,7 +115037,16 @@ const Homestead=(()=>{
       const job=view.construction.current(f,d.target);
       if(job){
         const q=job.kind==='land'?{icon:'hoe',name:title(job.site)}:BUILDINGS[job.kind];
-        return strip(btn('site:'+job.site,projectArt(q,31)+caption(q.name,timeTag(f,job.start+job.span))+arrow,'step-main')+tuck(),
+        const timer=timeTag(f,job.start+job.span);
+        // Keep the paid tub's countdown alongside an immediately playable
+        // task. The normal completion receipt supersedes it on the next draw.
+        if(job.kind==='wash'&&d.work==='selectWash'&&CountryMap.accepts(site)){
+          const task=FarmSteps.duringWashBuild(f);
+          if(task)return strip(btn('site:'+task.target,art(task.item,31)+
+            caption(task.label,'<span>'+q.name+'</span> · '+timer)+arrow,'step-main route-step')+tuck(),
+            'at-top','data-guide="other"');
+        }
+        return strip(btn('site:'+job.site,projectArt(q,31)+caption(q.name,timer)+arrow,'step-main')+tuck(),
           'at-top','data-guide="timer"');
       }
       const here=d.target===site;
@@ -115297,9 +115330,15 @@ const Homestead=(()=>{
         const [x,y]=v.screen(...p);
         const margin=word?48:26;
         const pinX=id==='mint'?Math.min(v.width*.102,x):x;
-        const markup=(ico?(ico==='plus'?'<i class="build-plus">'+plus+'</i>':art(ico,word?25:29)):'')+word;
+        // A timer is a live description. Keep the station's translated
+        // accessible name stable as the seconds change.
+        const clock=cls==='busy'?'yard-clock-'+id:'';
+        const label=clock?'aria-label="'+title(id)+'" aria-describedby="'+clock+'"':
+          'aria-label="'+title(id)+' '+word.replace(/<[^>]*>/g,'').trim()+'"';
+        const markup=(ico?(ico==='plus'?'<i class="build-plus">'+plus+'</i>':art(ico,word?25:29)):'')+
+          (clock?'<span id="'+clock+'">'+word+'</span>':word);
         out.push(btn(cmd||'site:'+id,markup,'marker yard-pin '+cls,
-          'data-map style="left:'+clamp(pinX,margin,v.width-margin)+'px;top:'+clamp(y+dy,125,v.height-116)+'px" aria-label="'+title(id)+' '+word.replace(/<[^>]*>/g,'').trim()+'"'));
+          'data-map style="left:'+clamp(pinX,margin,v.width-margin)+'px;top:'+clamp(y+dy,125,v.height-116)+'px" '+label));
       };
       f.beds.slice(0,4).forEach((b,i)=>{
         if(!b)return;
@@ -122511,27 +122550,32 @@ async function startFarm(){
     const rect=el.getBoundingClientRect(),at=frame.getBoundingClientRect();
     if(!rect.width||!rect.height)return null;
     const seed=el.classList.contains('seed'),marker=el.classList.contains('marker');
+    // Deliberately narrow. Ordinary shelves and mixed batches are choices.
+    const starter=seed&&el.closest('.first-seeds');
+    const batch=el.dataset.act==='wash:carrot'&&!f.stats.wash&&
+      el.closest('.actions')?.querySelectorAll('.washbtn:enabled').length===1;
+    const visit=el.dataset.act==='site:wash'&&el.closest('.built-away');
     const x=map?rect.left+rect.width*.5:marker?rect.left+rect.width*.67:rect.right-Math.min(21,rect.width*.22);
     const y=map?rect.bottom-5:el===shortcut?rect.top+rect.height/2:
       seed?rect.top+rect.height*.22:rect.bottom-Math.min(13,rect.height*.19);
     if(!el.contains(document.elementFromPoint(x,y)))return null;
     const p=[x-at.left,y-at.top];
-    let mapMark=null;
-    if(map){
-      // Do not outline a sign if the route note has covered its title.
-      if(!el.contains(document.elementFromPoint(x,rect.top+rect.height*.5))||
-         !el.contains(document.elementFromPoint(x,rect.top+6)))return null;
+    let spot=null;
+    if(map||starter||batch||visit){
+      // Check the whole height too, in case another control covers the title.
+      for(const dy of [6,rect.height/2,rect.height-6])
+        if(!el.contains(document.elementFromPoint(rect.left+rect.width/2,rect.top+dy)))return null;
       const clear=(cx,cy,w,h)=>{
         if(cx-w<at.left||cx+w>at.right||cy-h<at.top||cy+h>at.bottom)return false;
         for(const dx of [-w,0,w])for(const dy of [-h,0,h])
           if(document.elementFromPoint(cx+dx,cy+dy)!==canvas)return false;
         return true;
       };
-      mapMark={x:rect.left-at.left,y:rect.top-at.top,w:rect.width,h:rect.height,
+      spot={map,x:rect.left-at.left,y:rect.top-at.top,w:rect.width,h:rect.height,
         side:marker?FieldFeedback.arrowSide(rect,clear):-1,
         bed:typeof place==='number'&&f.beds[place]?place:null};
     }
-    return {el,pixels:[p,p],tap:true,mapMark};
+    return {el,pixels:[p,p],tap:true,spot};
   }
   function mapLesson(root,time){
     const route=CountryMap.waypoint(root);
@@ -122614,6 +122658,12 @@ async function startFarm(){
     const seed=root.querySelector('.first-seeds .seed:enabled');
     if(seed)return tap(seed,680);
     if(ui.changingSeeds||root.querySelector('.seedtray'))return stop();
+    // The tub may finish while the player is working in a different bed.
+    // Never cut a stroke, cover a replay or open the building automatically.
+    if(early&&!manual&&!correct&&!ui.tipOpen&&typeof site==='number'&&f.stats.orders===1&&FarmSteps.automatic(f)){
+      const ready=root.querySelector('.built-away .step-main[data-act="site:wash"]');
+      if(ready)return tap(ready,CFG.ROUTE_IDLE);
+    }
     if(!manual&&typeof site==='number'&&Homestead.coaching(f))return tap(root.querySelector('.hand-job'),510);
     const handoff=workHandoff();
     if(handoff&&(!manual||!f.stats.orders))return tap(handoff,585);
@@ -122671,7 +122721,7 @@ async function startFarm(){
   }
   function guide(time){
     const h=cueFor(time);
-    illuminate(!h?.mapMark&&h?.el?.matches('.seed,.harvest-deliver,.lesson-next,.go-deliver,.step-go,.workdock .actions button')?h.el:null);
+    illuminate(!h?.spot&&h?.el?.matches('.seed,.harvest-deliver,.lesson-next,.go-deliver,.step-go,.workdock .actions button')?h.el:null);
     if(h?.repeat&&!h.motion&&f.stats.orders<2)checkpoint('idle_hint',h.tool||'tap',
       h.tap?'tap':h.absolute?'direct':h.relative?'relative':'native');
     if(h){
@@ -122882,7 +122932,7 @@ async function startFarm(){
       planting:plantingPlan(f),storage:pantry(f),destination:goalStep(f),preview:ui.open==='preview'?ui.focus:null,
       credited:!!held?.g?.done,
       teaching:{spent:coach.spent,early:coach.early,goal:coach.cue?.el?.dataset.act||coach.cue?.tool||null,
-        at:coach.cue?.at,marks:view.marks,mapTap:coach.cue?.mapMark?coach.cue.pixels[0].slice():null},
+        at:coach.cue?.at,marks:view.marks,mapTap:coach.cue?.spot?.map?coach.cue.pixels[0].slice():null},
       steering:{direct:aim.direct,retry:aim.waiting(performance.now()),contact:held?.touch?.direct?'direct':held?.relative?'relative':null},
       aim:aim.current?{point:aim.current.p.slice(),screen:aim.screen(),gain:aim.current.gain}:null,
       stockCount:sum(Object.values(f.stock)),viewport:[view.rig.width,view.rig.height],render:view.rig.stats,speed:scale};
