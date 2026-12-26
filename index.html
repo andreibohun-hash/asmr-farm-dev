@@ -83749,8 +83749,6 @@ const CFG = Object.freeze({
   TURN_MS:106,                  // Tool body response, independent of the contact point
   LIFT_MS:345,                 // Follow-through never locks out another gesture
   DROP_MS:254,                 // Fall from the packet to the furrow
-  WEED_FORK:.247,              // Distance at which a moving fork hooks a stem
-  WEED_LIFT:.395,              // Travel after the fork reaches the root
   WEED_LEAVES:1500,            // First graspable pair of leaves
   WEED_FLOWER:5000,            // Time to unfold, independent of watering
   WASH_EDGE:.442,              // Outer bristles soften the dirt
@@ -83867,11 +83865,15 @@ const CFG = Object.freeze({
   GRAPHICS_PROFILE:graphicsPreset<=3?graphicsPreset:0, // Auto, safe, light, full
   GRAPHICS_PREWARM:farmRC.config.get('graphics_prewarm_enabled',1)===1,
   CAP_DPR:2,
+  BALANCED_DPR:1.65,           // Keep lighting and AA on the first step down
   SMALL_DPR:1.35,
-  FRAME_PIXELS:{full:1500000,light:800000,safe:540000},
+  FRAME_PIXELS:{full:1500000,balanced:1050000,light:800000,safe:540000},
   SOFT_LIMIT:35,               // Stable 30 FPS is fine
   PRESSURE_MS:1200,
-  HARD_FRAME_MS:800,
+  PRESSURE_CAP_MS:240,         // One expensive transition is not sustained load
+  HARD_FRAME_MS:800,           // Fast escape after two consecutive stalls
+  SMOOTH_FRAME_MS:22,          // Require headroom for a more expensive view
+  RECOVER_MS:8000,             // Foreground time before trying one step up
   WATCH:180,                   // At most one rescue between real animation frames
   WARM_DELAY:160,
   WARM_BATCH:4,
@@ -89656,7 +89658,10 @@ function startStroke(f,site,tool,p){
     if(tool==='grate'&&Math.abs(p[0])>.83)return null;
     g.batch=f.kitchen;
   }
-  if(tool==='weed')g.grab=nearest(b.weedPlan.map(w=>w.p),p,k=>weedReady(f,b,k),CFG.WEED_FORK);
+  if(tool==='weed'){
+    g.grab=nearest(b.weedPlan.map(w=>w.p),p,k=>weedReady(f,b,k),CFG.PICK);
+    if(g.grab<0)return null;
+  }
   if(tool==='grind'&&dist(p,[Math.cos(f.turn)*1.13,Math.sin(f.turn)*1.13])>.54)return null;
   if(tool==='apple')g.grab=nearest(APPLES,p,k=>!f.tree.picked[k],.61);
   if(tool==='harvest'&&!cutCrop(b.crop))g.grab=nearest(ROOTS,p,k=>!b.picked[k]&&growth(f,b,k)>=1,.57);
@@ -90150,47 +90155,24 @@ function sampleStroke(f,g,p,emit,pour){
         }
       }
     }
-  }else if(t==='weed'){
-    // Sweep the entire segment so a brisk pass cannot jump over a stem.
-    if(g.grab<0){
-      const samples=clamp(Math.ceil(travel/CFG.STEP),1,160);
-      for(let j=1;j<=samples;j++){
-        const tip=between(a,p,j/samples);
-        const hit=nearest(b.weedPlan.map(w=>w.p),tip,k=>weedReady(f,b,k),CFG.WEED_FORK);
-        if(hit>=0){g.grab=hit;g.p0=tip;break;}
-      }
-    }
-    if(g.grab<0)return 0;
-    const w=b.weedPlan[g.grab];
-    // Lever the root loose, then tug back along the approach. A newly
-    // gripped loose root can be pulled in any direction.
-    const d=dist(g.p0,p);
-    if(!w.loose){
-      g.pull=Math.min(.57,d/CFG.WEED_LIFT*.57);
-      if(g.pull>=.57){
-        w.loose=true;g.aligned=true;g.changed++;
-        g.lever=[(p[0]-g.p0[0])/d,(p[1]-g.p0[1])/d];g.peak=d;
-      }
-    }else{
-      const s=g.lever?(p[0]-g.p0[0])*g.lever[0]+(p[1]-g.p0[1])*g.lever[1]:0;
-      g.peak=Math.max(g.peak||0,s);
-      g.pull=.57+.43*clamp((g.lever?g.peak-s:d)/.277);
-    }
-    if(g.pull===1&&!b.weeds[g.grab]){
-      b.weeds[g.grab]=1;b.weedBonus=true;w.pulled=f.now;g.changed++;
-      emit('weed',w.p,g.grab,w.kind);finishContact(f,g,emit);g.done=true;
-    }
-  }else if(t==='apple'||(t==='harvest'&&!cutCrop(b.crop))){
+  }else if(t==='weed'||t==='apple'||(t==='harvest'&&!cutCrop(b.crop))){
+    // A single plant is held from pointer-down. Passing another stem
+    // mid-swipe cannot grab it or turn weeding into a crop harvest.
     if(k<0)return 0;
     const cob=t==='harvest'&&b.crop==='corn';
     const len=t==='apple'?dist(g.p0,p):cob?Math.max(0,p[1]-g.p0[1]):
       Math.max(0,g.p0[1]-p[1])+.42*Math.abs(g.p0[0]-p[0]);
-    g.pull=clamp(len/(t==='apple'?.42:cob?CFG.SNAP_COB:b.crop==='potato'?CFG.DIG:CFG.PULL));
+    g.pull=clamp(len/(t==='apple'?.42:cob?CFG.SNAP_COB:t==='harvest'&&b.crop==='potato'?CFG.DIG:CFG.PULL));
     if(g.pull===1){
       if(t==='apple'&&takeFruit(f,'apple',k)){
         g.changed++;emit('pluck',APPLES[k],k,'apple');
         if(f.tree.until)emit('basket',null,APPLES.length,'apple');
       }else if(t==='harvest')takeRoot(f,b,g,k,emit);
+      else if(t==='weed'&&weedReady(f,b,k)){
+        const w=b.weedPlan[k];
+        b.weeds[k]=1;b.weedBonus=true;w.pulled=f.now;g.changed++;
+        emit('weed',w.p,k,w.kind);finishContact(f,g,emit);
+      }
       g.done=true;
     }
   }else{
@@ -90315,7 +90297,7 @@ function nextPath(f,site,t){
   }
   if(t==='weed'){
     const w=b.weedPlan[nextWeed(f,b)];if(!w)return null;
-    const [x,z]=w.p;return [w.p.slice(),[x,z+(z< -1.32?.65:-.65)],w.p.slice()];
+    return pull(w.p);
   }
   if(t==='apple'){
     const p=APPLES[f.tree.picked.indexOf(0)];return p?[p,[p[0],p[1]+.63]]:null;
@@ -93001,7 +92983,7 @@ const FarmAim=(()=>{
   const horizontal=t=>t==='sawLog'||t==='ripSlat';
   const apiSweep=t=>t==='wipeGlass'||t==='drizzle';
   const guided=t=>t==='furrow'||t==='hill';
-  const relative=(f,i,t)=>apiSweep(t)||hotRoll(t)||spreading(t)||t==='till'||guided(t)||t==='weed'||t==='water'||t==='waterMint'||t==='scrub'||t==='shear'||t==='scrape'||t==='sprinkle'||
+  const relative=(f,i,t)=>apiSweep(t)||hotRoll(t)||spreading(t)||t==='till'||guided(t)||t==='water'||t==='waterMint'||t==='scrub'||t==='shear'||t==='scrape'||t==='sprinkle'||
     (t==='harvest'&&['wheat','oats'].includes(f.beds[i]?.crop));
 
   function create(view){
@@ -93040,10 +93022,9 @@ const FarmAim=(()=>{
         const batch=spreading(t)?FRUIT_SURFACE[t]?orchardJob(f,i):meadowJob(f,i):null;
         const gap=t==='furrow'?f.beds[i].rows.indexOf(0):-1;
         const row=gap<0?null:ROWS[gap],last=row?ROWS.findLast((p,k)=>p[0]===row[0]&&!f.beds[i].rows[k]):null;
-        const spot=t==='weed'?nextPath(f,i,t):null;
         // Rest at the near end of the unfinished ridge, including after reload.
         const ridge=t==='hill'?nextPath(f,i,t)?.at(-1):null;
-        const saved=ridge||(spot?[spot[0][0],clamp(spot[0][1]+(spot[1][1]<spot[0][1]?.43:-.43),-1.92,1.92)]:row?[row[0],Math.min(last[1],1.83)]:t==='wipeGlass'?f.springs.roof.p:apiSweep(t)?(apiBusy(f,i)?.progress?apiBusy(f,i).p:nextPath(f,i,t)[0]):
+        const saved=ridge||(row?[row[0],Math.min(last[1],1.83)]:t==='wipeGlass'?f.springs.roof.p:apiSweep(t)?(apiBusy(f,i)?.progress?apiBusy(f,i).p:nextPath(f,i,t)[0]):
           Object.hasOwn(API_HEIGHT,t)?nextPath(f,i,t)[0]:hotRoll(t)?nextPath(f,i,t)[0]:batch?.progress?batch.p:t==='scrape'?f.kitchen?.spoon:t==='sprinkle'?f.bakery?.dust.at(-1):null);
         current={site:i,tool:t,cycle:f.beds[i]?.cycle,p:saved?.slice()||rest(t),height,limit,gain};
       }
@@ -93260,7 +93241,7 @@ const FarmAim=(()=>{
       const direct=directSuggestion(f,path,blocks);
       if(direct)return direct;
       const from=screen(),ends=path.map(p=>project(point(project(bounds(p)))));
-      if(!hotRoll(current.tool)&&!['hill','weed'].includes(current.tool)&&dist(from,ends.at(-1))<dist(from,ends[0]))ends.reverse();
+      if(!hotRoll(current.tool)&&current.tool!=='hill'&&dist(from,ends.at(-1))<dist(from,ends[0]))ends.reverse();
       // Skip the short backtrack over soil the blade has already covered.
       if(current.tool==='furrow'&&Math.abs(current.p[0]-path[0][0])<.17&&
         Math.abs(current.p[1]-point(ends[0])[1])<CFG.CUT+.05)ends.shift();
@@ -93413,23 +93394,6 @@ const Implements=(()=>{
     m.ring(a,r,.003,c,v,24);m.ring(b,top,.003,c,v,24);
   }
   // Forged, slightly dished hoe plate. The worn cutting edge is polished.
-  // Pair of polished tines. The little brass bridge frames the root.
-  function weeder(parent){
-    const {wood,steel,trim,finish}=stock(true);
-    for(const s of [-1,1]){
-      const root=[0,.124,.266],arm=[.084*s,.064,.148];
-      steel.bar(root,arm,.033,'63584a',.023,9);
-      steel.bar(arm,[.071*s,.003,-.085],.024,'d5c7a6',.007,9);
-      trim.bar([.083*s,.082,.14],[.074*s,.029,-.045],.005,'fff1c9',.003,6);
-    }
-    const a=[0,.12,.241],b=[.17,.29,.505],end=[.65,.716,1.23];
-    steel.bar(a,b,.039,'867766',.056,13);
-    trim.bar(b,[.236,.35,.602],.069,'e3af54',.066,15);
-    wood.bar([.232,.346,.60],end,.064,'b36836',.087,16);
-    wood.ball(end,[.084,.093,.092],'bf7739',14);
-    trim.bar([.59,.66,1.136],[.611,.68,1.169],.088,'efbc65',.088,16);
-    finish(parent);
-  }
   function hoe(parent,kind,wide=false){
     const {wood,steel,trim,body,finish}=stock(true);
     const cut=kind==='furrow',dig=kind==='dig',w=(cut?.116:dig?.179:.249)*(wide?1.32:1),h=dig?.32:.173;
@@ -93700,7 +93664,7 @@ const Implements=(()=>{
     parent.add(k.mesh());
   }
   function artifact(name,variant){
-    const fn={weeder,hoe:p=>hoe(p,'till',variant),furrow:p=>hoe(p,'furrow'),dig:p=>hoe(p,'dig'),
+    const fn={hoe:p=>hoe(p,'till',variant),furrow:p=>hoe(p,'furrow'),dig:p=>hoe(p,'dig'),
       can:p=>can(p,variant),bag:p=>bag(p,variant),hook,brush,shears,basket:p=>basket(p,variant)};
     return built(name+'-'+variant,fn[name]);
   }
@@ -93859,7 +93823,7 @@ const TouchFX=(()=>{
         a.anchor.add(node);
       }
       const crop=f.beds[loc]?.crop;
-      const name=({weed:'weeder',till:'hoe',hill:'hoe',furrow:'furrow',sow:crop?'bag':'',water:'can',waterMint:'can',
+      const name=({till:'hoe',hill:'hoe',furrow:'furrow',sow:crop?'bag':'',water:'can',waterMint:'can',
         harvest:cutCrop(crop)?'hook':crop==='potato'?'dig':'',shear:'shears',scrub:'brush'})[t]||'';
       const style=name==='can'?(f.bend?.nozzle?'rose':!!f.upgrades.can):name==='hoe'?!!f.upgrades.hoe:name==='bag'?crop:false;
       const newKey=t+'-'+name+'-'+style;
@@ -94069,15 +94033,6 @@ const TouchFX=(()=>{
         case 'hoe':case 'furrow':{
           prop.position.y=Math.max(h,mix(-.27,.121,ease((Math.abs(p[1])-1.866)/.151)));
           prop.rotation.set(.043+.046*swing,.139*mirror-.51*handTurn,-handTurn*.065);
-          break;
-        }
-        case 'weeder':{
-          const q=soften('liftRoot',active&&g.grab>=0?g.pull:0,time,52);
-          if(active&&g.grab>=0&&!g.done){
-            const w=g.p0;
-            prop.position.set(mix(w[0],p[0],.28),y(w)+q*q*.173,mix(w[1],p[1],.28));
-          }
-          prop.rotation.set(-.073+q*.244,.12-.23*handTurn,-q*.185);
           break;
         }
         case 'dig':{
@@ -109569,30 +109524,41 @@ const FarmConstruction=(()=>{
 
 // src/graphics.js
 'use strict';
-// Decide before asking the browser for a WebGL context. An absent estimate
-// is common in WebView and is not evidence that the hardware is fast.
+// Decide before asking for a WebGL context. A missing memory estimate is
+// common on phones. Use the other signal when it is available.
 const FarmGraphics=(()=>{
   function profile({safe,mobile,cores,memory},choice='auto',preset=CFG.GRAPHICS_PROFILE){
     if(safe||choice==='eco')return 'safe';
     if(choice==='high')return 'full';
     if(preset)return ['auto','safe','light','full'][preset];
     if(cores>0&&cores<=2||memory>0&&memory<=2)return 'safe';
-    if(!mobile||cores>=8&&memory>=8)return 'full';
+    if(!mobile||cores>=6&&(!memory||memory>=6))return 'full';
     return 'light';
   }
+  const steps=['safe','light','balanced','full'];
+  function adjust(device,choice,tier,up,preset=CFG.GRAPHICS_PROFILE){
+    if(device.safe||choice!=='auto')return tier;
+    const index=steps.indexOf(tier);
+    if(!up)return steps[Math.max(0,index-1)];
+    const start=profile(device,choice,preset);
+    // Unknown or rounded hardware estimates can earn detail after a
+    // smooth run. Never override a safe start or a Launcher ceiling.
+    const ceiling=!preset&&start==='light'?'full':start;
+    return steps[Math.min(index+1,steps.indexOf(ceiling))];
+  }
   function scale(tier,dpr,width,height){
-    const cap=tier==='full'?CFG.CAP_DPR:tier==='light'?CFG.SMALL_DPR:1;
+    const cap=tier==='full'?CFG.CAP_DPR:tier==='balanced'?CFG.BALANCED_DPR:tier==='light'?CFG.SMALL_DPR:1;
     return Math.min(dpr||1,cap,Math.sqrt(CFG.FRAME_PIXELS[tier]/Math.max(1,width*height)));
   }
 
   // Use elapsed foreground time rather than requiring 48 frames from a
   // renderer that may be producing only one or two frames per second.
-  function frameClock({draw,active,lower,gap},driver=window){
+  function frameClock({draw,active,lower,raise,playing,gap},driver=window){
     let frame=null,timer=null,generation=0,last=null,finished=0,rescued=false;
-    let pressure=0,pending=false;
+    let pressure=0,pending=false,stall=false,smooth=0,raisedAt=-Infinity,retry=CFG.RECOVER_MS;
     const now=()=>driver.performance.now();
     function reset(){
-      pressure=0;pending=false;last=null;finished=now();rescued=false;
+      pressure=smooth=0;pending=stall=false;last=null;finished=now();rescued=false;
     }
     function run(on){
       if(on===(frame!==null))return;
@@ -109610,12 +109576,27 @@ const FarmGraphics=(()=>{
         last=time;rescued=false;
         if(dt>=500)gap(Math.round(dt));
         if(!pending){
-          pressure=Math.max(0,pressure+(dt>CFG.SOFT_LIMIT?dt:-dt));
-          pending=dt>=CFG.HARD_FRAME_MS||pressure>=CFG.PRESSURE_MS;
+          pressure=Math.max(0,pressure+(dt>CFG.SOFT_LIMIT?Math.min(dt,CFG.PRESSURE_CAP_MS):-dt));
+          pending=stall&&dt>=CFG.HARD_FRAME_MS||pressure>=CFG.PRESSURE_MS;
+          stall=dt>=CFG.HARD_FRAME_MS;
         }
         // A live gesture or camera move can postpone the change without
         // losing the signal when the next animation frame is fast again.
-        if(pending&&lower()){pressure=0;pending=false;}
+        if(pending){
+          smooth=0;
+          if(lower()){
+            // If a better profile proved too costly, back off before retrying.
+            retry=time-raisedAt<CFG.RECOVER_MS?CFG.RECOVER_MS*4:CFG.RECOVER_MS;
+            pressure=0;pending=stall=false;
+          }
+        }else if(raise){
+          // A static overlay draws only occasionally, so its rAF rate
+          // cannot tell us whether the live scene has any GPU headroom.
+          smooth=pressure||!playing()?0:Math.max(0,smooth+(dt<=CFG.SMOOTH_FRAME_MS?dt:-dt*3));
+          if(smooth>=retry&&raise()){
+            raisedAt=time;smooth=0;retry=CFG.RECOVER_MS;
+          }
+        }
         try{draw(time,dt>0&&dt<=CFG.SOFT_LIMIT);}finally{finished=now();}
       }
       frame=driver.requestAnimationFrame(tick);
@@ -109629,7 +109610,7 @@ const FarmGraphics=(()=>{
     }
     return {run,reset};
   }
-  return {profile,scale,frameClock};
+  return {profile,adjust,scale,frameClock};
 })();
 
 ;
@@ -109642,12 +109623,13 @@ const FarmView=(()=>{
     const mobile=FarmHost.portable||window.matchMedia('(pointer: coarse)').matches;
     const device={mobile,safe:FarmHost.safe,cores:navigator.hardwareConcurrency,memory:navigator.deviceMemory};
     let tier=FarmGraphics.profile(device,choice),recovering=false;
+    const detailed=()=>tier==='full'||tier==='balanced';
     // The full profile resolves its own MSAA texture. Don't allocate a second
     // multisampled surface for the final copy or for low-end WebViews.
     function makeRenderer(surface,context=null){
       const r=new T.WebGLRenderer({canvas:surface,context,antialias:false,alpha:false,
         powerPreference:tier==='safe'?'low-power':'default'});
-      r.shadowMap.enabled=tier==='full';r.shadowMap.type=T.PCFShadowMap;
+      r.shadowMap.enabled=detailed();r.shadowMap.type=T.PCFShadowMap;
       r.shadowMap.autoUpdate=false;
       r.toneMapping=T.ACESFilmicToneMapping;r.toneMappingExposure=.95;
       return r;
@@ -109658,9 +109640,8 @@ const FarmView=(()=>{
     scene.fog=new T.FogExp2(0xf8e8bf,.0105);
     const sun=new T.DirectionalLight(0xffedc1,3.63);
     const fill=new T.HemisphereLight(0xfffaff,0xd4ac76,.70);
-    sun.castShadow=tier==='full';
-    const edge=mobile?1024:2048;
-    sun.shadow.mapSize.set(edge,edge);
+    sun.castShadow=detailed();
+    sun.shadow.mapSize.set(2048,2048);
     sun.shadow.radius=2.28;sun.shadow.bias=-.00015;sun.shadow.normalBias=.009;
     sun.shadow.camera.near=.7;sun.shadow.camera.far=45;
     scene.add(fill,sun,sun.target,camera);
@@ -109686,11 +109667,13 @@ const FarmView=(()=>{
         minFilter:T.LinearMipMapLinearFilter,magFilter:T.LinearFilter,generateMipmaps:true,
         samples,depthTexture:new T.DepthTexture(1,1)});
     }
-    let target=tier==='full'?lensTarget():null,sky=null,lighting=0;
+    let target=detailed()?lensTarget():null,sky=null,lighting=0,skyPending=false;
     function loadSky(){
+      if(!detailed())return;
       const request=++lighting;
-      if(tier==='full')Paint.sky().then(texture=>{
-        if(request===lighting)sky=texture;
+      skyPending=true;
+      Paint.sky().then(texture=>{
+        if(request===lighting){sky=texture;skyPending=false;}
         else texture?.dispose();
       });
     }
@@ -109727,7 +109710,7 @@ const FarmView=(()=>{
     function focus(distance,strength=1){settings.distance.value=distance;settings.strength.value=strength;}
     let optical=!!target,redrawShadow=true,warmed=false,batches=null;
     function releaseTargets(){
-      ++lighting;
+      ++lighting;skyPending=false;
       batches=null;warmed=false;optical=false;
       scene.environment=null;fill.intensity=1.13;
       sky?.dispose();sky=null;
@@ -109736,27 +109719,34 @@ const FarmView=(()=>{
       sun.shadow.mapPass?.dispose();sun.shadow.mapPass=null;
     }
     function selectTier(next){
-      if(tier===next||recovering)return;
-      releaseTargets();
+      if(tier===next||recovering)return false;
+      const hadDetail=detailed();
       tier=next;redrawShadow=true;
-      sun.castShadow=renderer.shadowMap.enabled=tier==='full';
-      if(tier==='full'){
+      // Full and balanced only differ in pixel count. Keep the warmed
+      // materials, reflection map, shadows and lens when resizing.
+      if(hadDetail!==detailed())releaseTargets();
+      sun.castShadow=renderer.shadowMap.enabled=detailed();
+      if(detailed()&&!hadDetail){
         target=lensTarget();optical=!!target;
         settings.im.value=target?.texture;settings.dep.value=target?.depthTexture;
         loadSky();
       }
       resize();log('event','render.'+tier,renderer.getPixelRatio());
+      return true;
     }
     function quality(next){
       choice=next;
       selectTier(FarmGraphics.profile(device,next));
     }
     function lighten(){
-      if(choice==='auto'&&tier!=='safe')selectTier(tier==='full'?'light':'safe');
+      return selectTier(FarmGraphics.adjust(device,choice,tier,false));
+    }
+    function improve(){
+      return selectTier(FarmGraphics.adjust(device,choice,tier,true));
     }
     function lost(){
       if(recovering)return;
-      recovering=true;releaseTargets();tier='safe';
+      recovering=true;releaseTargets();tier='safe';choice='eco';
       sun.castShadow=renderer.shadowMap.enabled=false;
     }
     function restored(){
@@ -109852,7 +109842,7 @@ const FarmView=(()=>{
       return items;
     }
     function warm(limit=CFG.WARM_BATCH){
-      if(!CFG.GRAPHICS_PREWARM||warmed||(tier==='full'&&!sky)||recovering||scene.environment)return false;
+      if(!CFG.GRAPHICS_PREWARM||warmed||skyPending||recovering||scene.environment)return false;
       const saved=renderer.getRenderTarget();
       try{
         batches??=visibleMaterials();
@@ -109893,15 +109883,16 @@ const FarmView=(()=>{
       // the programs already drawn in the yard instead of linking every
       // close-up material inside pointerup. Tilling and watering always
       // get the detailed soil with its wetness mask.
-      const preview=firstHarvest&&(mobile||tier!=='full')&&CFG.GRAPHICS_PREWARM&&!warmed&&!scene.environment;
+      const preview=firstHarvest&&(mobile||!detailed())&&CFG.GRAPHICS_PREWARM&&!warmed&&!scene.environment;
       if(!yard&&!preview&&batches){batches=null;warmed=true;}
       // If the player taps immediately, use the existing light. Baking a
       // missing reflection probe synchronously here blocked the first input.
-      if(sky&&!scene.environment&&!preview&&(!yard||!mobile)){
+      const detailedYard=detailed()&&(!mobile||warmed||!!scene.environment);
+      if(sky&&!scene.environment&&!preview&&(!yard||detailedYard)){
         scene.environment=sky;scene.environmentIntensity=.45;fill.intensity=.70;
       }
       try{
-        const simple=preview||yard&&(mobile||tier!=='full');
+        const simple=preview||yard&&!detailedYard;
         scene.traverseVisible(simple?yardPose:updatePose);
         if(optical)renderer.setRenderTarget(target);
         renderer.render(scene,camera);stats={...renderer.info.render};
@@ -109914,8 +109905,8 @@ const FarmView=(()=>{
       if(optical)renderer.render(lensScene,lensCam);
     }
     resize();
-    return {scene,get renderer(){return renderer;},render,camera,quality,lighten,warm,lost,restored,replaceSurface,
-      get tier(){return tier;},get low(){return tier!=='full';},resize,canvasPoint,shadow,pose,screen,ground,local,project,sun,fill,focus,settings,
+    return {scene,get renderer(){return renderer;},render,camera,quality,lighten,improve,warm,lost,restored,replaceSurface,
+      get tier(){return tier;},get low(){return !detailed();},resize,canvasPoint,shadow,pose,screen,ground,local,project,sun,fill,focus,settings,
       get stats(){return stats;}, optics(enabled){optical=enabled&&!!target;},
       get width(){return width;},get height(){return height;},get aspect(){return ar;}};
   }
@@ -112986,7 +112977,7 @@ const FarmMoments=(()=>{
       const cue=frame.querySelector('.top-guide> :is(.hint,.oven-stage)');
       const from=cue?.getBoundingClientRect();
       const field=FieldFeedback.finished(g);
-      const picture=field?ui.pic(g.tool==='water'?'can':g.tool==='harvest'||g.tool==='sow'?g.crop:'hoe',39):seal;
+      const picture=field?ui.pic(g.tool==='water'?'can':['harvest','sow','weed'].includes(g.tool)?g.crop:'hoe',39):seal;
       show('tool-result',picture+'<div><strong>'+sealTitle(f,g)+'</strong>'+(sub?'<small>'+sub+'</small>':'')+'</div>'+
         (!field&&item&&CATALOG[item]?ui.pic(item,37):''),1570);
       if(field){
@@ -116853,7 +116844,7 @@ const FarmText=(()=>{
     "Mound":"Окучь",
     "Drag anywhere · up and back":"Окучить: вверх и обратно",
     "Weed":"Прополи",
-    "Hook a weed, then pull back":"Подцепи сорняк и потяни обратно",
+    "Pull the weed up":"Потяни сорняк вверх",
     "Helper at work":"Помощник занят",
     "Grind":"Смели",
     "Turn the handle":"Крути ручку",
@@ -117668,7 +117659,6 @@ const FarmText=(()=>{
     "Finish the large batch":"Закончи большую партию",
     "Lower the crate first":"Сначала опусти ящик",
     "Pick affordable seeds":"Выбери семена по карману",
-    "Pull back to lift the root":"Потяни обратно за корень",
     "Ease back to finish":"Плавно верни назад",
     "Tap to set in place":"Нажми для фиксации",
     "Pull back to pour":"Потяни на себя, чтобы налить",
@@ -119219,7 +119209,7 @@ const FarmUI=(()=>{
     sow:['Plant','Sow along both rows','crop'],
     water:['Water','Drag anywhere to water','water'],
     hill:['Mound','Drag anywhere · up and back','hill'],
-    weed:['Weed','Hook a weed, then pull back','leaf'],
+    weed:['Weed','Pull the weed up','leaf'],
     harvest:['Harvest','Pull the tops up','harvest'],
     rest:['Growing','Growing','crop'],
     worker:['Helper','Helper at work','hill'],
@@ -122354,6 +122344,7 @@ async function startFarm(){
     const b=f.beds[site];
     if(tool==='apple')return [APPLES,k=>!f.tree.picked[k],.06];
     if(tool==='pluckMint')return [TIPS,()=>true,0];
+    if(tool==='weed')return [b.weedPlan.map(w=>w.p),k=>weedReady(f,b,k),.085];
     if(tool==='harvest'&&!cutCrop(b.crop))return [ROOTS,k=>!b.picked[k]&&growth(f,b,k)>=1,b.crop==='corn'?.45:.077];
     return null;
   }
@@ -122512,7 +122503,7 @@ async function startFarm(){
         if(!ok(k))return;
         const [u,v]=point;
         const [px,py]=pullTarget(point,dy,k);
-        const height=tool==='apple'||tool==='pluckMint'||f.beds[site]?.crop==='corn'?0:tool==='weed'?.22:.35;
+        const height=tool==='weed'?.22:tool==='apple'||tool==='pluckMint'||f.beds[site]?.crop==='corn'?0:.35;
         const [tx,ty]=height?view.project(site,point,view.areas[site].y(u,v)+dy+height):[px,py];
         const q=clamp(((x-px)*(tx-px)+(y-py)*(ty-py))/Math.max(1,(tx-px)**2+(ty-py)**2));
         const d=Math.hypot(x-mix(px,tx,q),y-mix(py,ty,q))+.15*Math.hypot(x-px,y-py);
@@ -122560,7 +122551,7 @@ async function startFarm(){
     const beat=soft?.51:woodStroke(t)||t==='plane'?.58:g.relative?.84:.68;
     if(stop){
       g.contact=0;pulseAt=time;haptic(9);
-      SFX.impact(HAND_END[t]==='pour'?'glass':t==='weed'?'soil':'wood',x);
+      SFX.impact(HAND_END[t]==='pour'?'glass':'wood',x);
       return;
     }
     if(!d||!amount||time-pulseAt<(turn?69:109))return;
@@ -122576,7 +122567,7 @@ async function startFarm(){
     const kind=HAND_END[t],ready=g.aligned||kind&&handReady(t,q);
     let text='';
     if(ready){
-      text=t==='weed'?'Pull back to lift the root':kind==='press'?g.aligned?'Ease back to finish':'Tap to set in place':
+      text=kind==='press'?g.aligned?'Ease back to finish':'Tap to set in place':
         kind==='pour'?'Pull back to pour':kind==='taut'?'Pull back to tighten':'Pull back to lift';
     }else if(t==='chopCarrot'||t==='sliceCitrus'||t==='chop'){
       const total=cutCount(t);
@@ -122618,11 +122609,10 @@ async function startFarm(){
     h.sweep={p,x,y};
     clock(time);
     h.sweep=null;
-    const was=f.turn,progress=g.batch?.progress,grip=g.grab,dir=g.strokeDir,aligned=g.aligned;
+    const was=f.turn,progress=g.batch?.progress,dir=g.strokeDir,aligned=g.aligned;
     const amount=g.done?followThrough(g,p):moveStroke(f,g,p,emit);
     if(amount)g.movingAt=time;
     feelWork(g,amount,time,x*400/view.rig.width,old,dir,aligned);
-    if(g.tool==='weed'&&grip<0&&g.grab>=0&&!g.done){haptic(5);SFX.impact('soil',x*400/view.rig.width);}
     if(g.tool==='grind'&&Math.trunc(f.turn/(Math.PI/2))!==Math.trunc(was/(Math.PI/2)))detent();
     else if(amount&&!g.done&&!own(API_ROTARY,g.tool)&&progress>=0&&g.batch?.progress>progress){
       const soft=['crush','melt','meltApple','crystallize','grate','pressJuice','roll','sprinkle'].includes(g.tool);
@@ -123107,16 +123097,21 @@ async function startFarm(){
     moments.cue(h,time);
     lastDraw=time;dirty=false;
   }
+  function adaptGraphics(up){
+    if(prefs.quality!=='auto')return true;
+    if(held||fingers.size||view.flight||view.coasting||news.visible||up&&ui.open)return false;
+    if(up?view.rig.improve():view.rig.lighten()){
+      dirty=staleUI=true;
+      diagnostic(up?'tier_up':'tier_down');
+    }
+    return true;
+  }
   const frames=FarmGraphics.frameClock({
     active:()=>!glBlocked&&!document.hidden&&!FarmHost.paused&&!FarmHost.busy,
+    playing:()=>prefs.quality==='auto'&&view.rig.tier!=='full'&&!ui.open&&!news.visible&&!view.flight,
     gap:ms=>diagnostic('frame_gap',ms),
-    lower(){
-      if(prefs.quality!=='auto'||view.rig.tier==='safe')return true;
-      if(held||fingers.size||view.flight||view.coasting||news.visible)return false;
-      view.rig.lighten();dirty=staleUI=true;
-      diagnostic('tier_down');
-      return true;
-    },
+    lower:()=>adaptGraphics(false),
+    raise:()=>adaptGraphics(true),
     draw(time,spare){
       loop(time);
       if(spare&&(site==='farm'||site===0)&&!held&&!fingers.size&&!ui.open&&!news.visible&&!FarmHost.busy&&
